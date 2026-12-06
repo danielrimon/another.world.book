@@ -59,7 +59,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { MUS
 const BADGES = [
   ["fire_first", "🔥", "עבר/ה את הטקס", "סיום ראשון של טקס האש"],
   ["fire_clean", "🛡️", "בלי כווייה", "מסלול שלם בלי אף פגיעה"],
-  ["fire_gold", "🥇", "מדליית זהב", "סיום בזמן זהב – פותח קטע מ\"ליל הסער\""],
+  ["fire_gold", "🥇", "מדליית זהב", "סיום בזמן זהב ובלי פגיעה"],
   ["fire_hard", "💀", "לוחם/ת תופת", "עבר/ה את הטקס ברמה קשה"],
   ["fire_levels", "⛰️", "כל הרמות", "סיים/ה קל, בינוני וקשה"],
   ["fire_dist", "🧭", "ארבעת המחוזות", "סיים/ה מסלול בכל ארבעת המחוזות"],
@@ -520,7 +520,7 @@ window.initFire = () => {
   async function finish(el, ok) {
     S.done = true; cancelAnimationFrame(raf); MUS.halt();
     ok ? SND.fx.win() : SND.fx.lose();
-    let medal = "", newPb = false, gold = false;
+    let medal = "", newPb = false, gold = false, unlocked = false;
     const lvN = LV[S.lv], where = S.daily ? "באתגר היומי" : S.dist !== "all" ? `ב${DIST[S.dist].n}, רמה ${lvN}` : `ברמה ${lvN}`;
     if (ok) { await saveScore("fire", S.key, +el.toFixed(2), "low");
       gold = el <= S.base * 1.12 && !S.hits;
@@ -531,12 +531,14 @@ window.initFire = () => {
       if (S.dist !== "all" && addSet("fire_ds", S.dist).length >= 4) award("fire_dist");
       if (S.daily) award("fire_daily");
       window.addXP && addXP(40 + (gold ? 100 : el <= S.base * 1.35 ? 60 : 30) + (S.hits ? 0 : 30), "טקס האש");
-      if (gold) { LS.set("storm_unlock", true); award("fire_gold"); const sx = $("#stormx"); if (sx) sx.innerHTML = stormExcerpt(); } }
+      if (gold) award("fire_gold");
+      if (S.lv === "hard" && S.dist !== "all") addSet("fire_hd", S.dist);
+      unlocked = window.checkStormUnlock ? checkStormUnlock() : false; }
     ov.classList.remove("hide"); stage.classList.remove("playing");
     ov.innerHTML = `<div class="in"><h2 style="color:${ok ? "var(--gold)" : "#ff8a8a"}">${ok ? gx("עברת את טקס האש!") : "האש ניצחה הפעם"}</h2>
      <p class="lead" style="margin:10px auto">${ok ? `${gx("סיימת")} את המסלול ${where} בתוך <b>${el.toFixed(2)}</b> שניות.${S.pen ? ` (מתוכן ${S.pen.toFixed(1)} שניות עונשין)` : ""}<br>${gx("עכשיו את/ה לוחם/ת חדש/ה בצי\"ח.")}` : gx("שעון החול התרוקן לפני שסיימת את המסלול. רק מי שאמיץ, בטוח ומאמין...")}</p>
      ${ok ? `<div class="medal">${medal}${newPb ? `<span>שיא אישי חדש!</span>` : ""}</div>` : ""}
-     ${gold ? `<button class="btn fire reward" id="freward">🎁 ${gx("פתח/י את הפרס: קטע בלעדי מ\"ליל הסער\"")}</button><br>` : ok ? `<p class="note">${gx("סיים/י בלי פגיעה ובזמן זהב כדי לפתוח קטע בלעדי מ\"ליל הסער\".")}</p>` : ""}
+     ${unlocked ? `<button class="btn fire reward" id="freward">🎁 ${gx("פתח/י את הפרס: קטע בלעדי מ\"ליל הסער\"")}</button><br>` : ok && !LS.get("storm_unlock", false) ? (() => { const P = stormProgress(); return `<p class="note">🎁 ${gx("הפרס – קטע בלעדי מ\"ליל הסער\"")}: ${P.ds.length}/4 ${gx("מחוזות ברמה קשה")} · ${gx("המסע אל ליל הסער")} ${P.quest ? "✓" : gx("עוד לא הושלם")}</p>`; })() : ""}
      <button class="btn fire" id="fagain">עוד ניסיון</button> <button class="btn ghost" id="frules">תפריט ומסלולים</button>${ok ? ` <button class="btn ghost" id="fshare">העתקת התוצאה</button>` : ""}</div>`;
     const rw = $("#freward"); if (rw) rw.onclick = () => openModal(`<div class="excerpt" style="padding:8px">${stormExcerpt()}</div>`);
     const sh = $("#fshare"); if (sh) sh.onclick = () => copyText(`🔥 ${gx("עברתי")} את טקס האש ${where} ב־${el.toFixed(2)} שניות (${medal}). מי ${gx("מעז/מעזה")} לנסות? – עולם אחר מאת דניאל רימון`, sh);

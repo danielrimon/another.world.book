@@ -765,3 +765,4 @@ body.qnoscroll{overflow:hidden}
 .qtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin:4px 0 2px}.qtag.quest{background:#5a2a14;color:#ffd7a8;border:1px solid #c26a2a}.qtag.trade{background:#1f3a24;color:#bfe8c6;border:1px solid #4f9a5c}
 .qbag .qtag{display:table;margin:4px auto 4px}
 .qbackopt{margin-top:12px;font-size:14px}.qnone{margin-top:12px;padding:12px;border:1px dashed #c26a2a;border-radius:12px;text-align:center}
+.xreq{list-style:none;padding:0;margin:10px 0 16px}.xreq li{padding:6px 0;color:var(--mute)}.xreq li.ok{color:#9fe0a8}

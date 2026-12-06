@@ -721,7 +721,7 @@ function play(t) {
 
 /* ---------- סיום ---------- */
 function ending() {
-  st.fin = 1; st.ch = CH.length - 1; save(); hud(); QM("action");
+  st.fin = 1; st.ch = CH.length - 1; save(); hud(); QM("action"); setTimeout(() => window.checkStormUnlock && checkStormUnlock(), 1500);
   const flash = $("#flash"); if (flash) { flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on"); }
   const lines = ["(הברק האדום מכה בהר. האוויר רועד, והאבנים בוערות באור לבן.)", "מי שמחזיק באש, במגן, במלח ובברק... לא ציפיתי לך כל כך מוקדם.", "שרדת את הלילה הזה. אבל ליל הסער האמיתי עוד לא התחיל.", "כשהוא יגיע – אני אחפש אותך."];
   talk("storm", lines, () => {
