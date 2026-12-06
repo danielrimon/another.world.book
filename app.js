@@ -508,22 +508,22 @@ R.author = () => `<div class="band"><div class="wrap"><div class="author">
 /* ---------- הפונטים ---------- */
 const FONT_BUY = "https://pay.grow.link/NzU2OTA~ec313ee25d12a75e6dd7b11b9d1523de-NDQwODcxOA";
 const FONTS = [
-  { id: "kishuf", fam: "Kishuf", n: "כישוף", en: "RFX Kishuf", sample: "עולם אחר", keys: "ACDEFHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  { id: "kishuf", fam: "Kishuf", n: "כישוף", en: "RFX Kishuf", ver: 2, sample: "עולם אחר", keys: "ACDEFHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
     t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: טירה, ינשוף, קלחת, ספר לחשים, מגילות ומגן.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
-  { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", ver: 2, sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
     t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים.", note: "" }
 ];
 R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "שני פונטים עבריים שעיצב דניאל רימון. כתבו משהו ותראו איך הוא נראה.")}
  <p style="margin:-6px 0 18px"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונטים</a></p>
  <section class="ftest card">
-  <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small>${f.en}</small></button>`).join("")}</div>
+  <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small></button>`).join("")}</div>
   <label class="fl" for="ftxt">כתבו כאן</label>
   <textarea id="ftxt" rows="2" dir="rtl" spellcheck="false" style="font-family:Kishuf">עולם אחר</textarea>
   <div class="fctl"><label>גודל <input type="range" id="fsize" min="24" max="160" value="72"> <output id="fsizeo">72</output></label>
    <div class="fcol" role="group" aria-label="צבע">${["#e8c27a", "#ffffff", "#ff8a3c", "#9ad0ff", "#c9a8ff"].map((c, i) => `<button type="button" data-c="${c}" style="--c:${c}" class="${i ? "" : "on"}" aria-label="צבע ${i + 1}"></button>`).join("")}</div>
    <button type="button" class="btn ghost" id="fclear">ניקוי</button></div>
  </section>
- ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2 style="font-family:${f.fam}">${f.n}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
+ ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
   <p class="lead">${f.t}</p>${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
   <p><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
