@@ -338,8 +338,8 @@ document.addEventListener("click", e => { const r = e.target.closest("[data-play
 /* ---------- עדכונים ---------- */
 let UPD = [], updAssets = null, UPD_HID = [];
 const ytId = u => (String(u).match(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,15})/) || [])[1];
-const safeUrl = u => /^https:\/\/[^\s"'<>]+$/.test(u || "") ? u : "";
-const safeImg = u => /^(https:\/\/[^\s"'<>]+|\/_blob\/[\w-]+|img\/[\w\/.-]+)$/.test(u || "") ? u : "";
+const safeUrl = u => /^(https:\/\/[^\s"'<>]+|#[\w\/-]+)$/.test(u || "") ? u : "";
+const safeImg = u => /^(https:\/\/[^\s"'<>]+|\/_blob\/[\w-]+|img\/[\w\/.-]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)$/.test(u || "") ? u : "";
 async function loadUpdates() {
   let list = (window.UPDATES || []).map(u => Object.assign({ static: 1 }, u));
   if (window.Store && Store.ready) { try { const q = await Store.db.collection("updates").get(); let hid = [];
@@ -359,7 +359,7 @@ const updCard = (u, adm, short) => { const y = ytId(u.video), img = safeImg(u.im
     return `<article class="upd">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3><p>${esc(ex)}</p><a class="btn ghost umore" href="#updates/${esc(k)}">לקריאה בהרחבה ←</a></div></article>`; }
   return `<article class="upd${short === false && !adm ? " full" : ""}" id="upd-${esc(k)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" data-zoom="${esc(img)}">` : ""}${y ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${esc(u.title)}" loading="lazy" allowfullscreen></iframe></div>` : ""}
    <div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3><div class="utext">${updBody(u.text)}</div>
-   ${link ? `<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">${esc(u.linkText || "לקישור")}</a>` : ""}${!y && safeUrl(u.video) ? ` <a class="btn ghost" href="${esc(safeUrl(u.video))}" target="_blank" rel="noopener">▶ לסרטון</a>` : ""}
+   ${link ? `<a class="btn ghost" href="${esc(link)}"${link[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(u.linkText || "לקישור")}</a>` : ""}${!y && safeUrl(u.video) ? ` <a class="btn ghost" href="${esc(safeUrl(u.video))}" target="_blank" rel="noopener">▶ לסרטון</a>` : ""}
    ${adm && isOwner.v ? `<div class="uadm"><button class="uedit" data-uedit="${esc(k)}" type="button">✏️ עריכה</button><button class="udel" data-udel="${esc(u.id || "")}" data-usid="${esc(u.sid || "")}">מחיקה</button></div>` : ""}${u.edited ? `<small class="uedited">נערך ${fmtWhen({ at: u.edited })}</small>` : ""}</div></article>`; };
 const updList = (n, adm, short) => { const L = n ? UPD.slice(0, n) : UPD; return L.length ? L.map(u => updCard(u, adm, short)).join("") : `<p class="note">עוד אין עדכונים.</p>`; };
 window.updList = updList;
@@ -385,7 +385,7 @@ document.addEventListener("click", async e => {
   if (e.target.id === "u_go") {
     const t = $("#u_t").value.trim(), err = $("#u_err"); if (!t) { err.textContent = "נא לכתוב כותרת"; return; }
     const l = $("#u_l").value.trim(), v = $("#u_v").value.trim();
-    if ((l && !safeUrl(l)) || (v && !safeUrl(v))) { err.textContent = "קישורים חייבים להתחיל ב־https://"; return; }
+    if ((l && !safeUrl(l)) || (v && !safeUrl(v))) { err.textContent = "קישורים חייבים להתחיל ב־https://, או # לעמוד באתר (למשל #fonts)"; return; }
     if (!window.Store || !Store.ready) { err.textContent = "אין חיבור למאגר כרגע. נסו לרענן את הדף."; return; }
     e.target.disabled = true; $("#u_ok").textContent = "מפרסם...";
     try {
