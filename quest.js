@@ -35,7 +35,7 @@ const NPC = {
   guard: { n: "שומר כחול", r: "בשער הצהוב", img: "img/av/guard.jpg" },
   ov: { n: "ליידי אוב", r: "רואה עתידות ונסתרות", img: "img/av/ladyov.jpg" },
   merchant: { n: "סוחר בשוק", r: "שוק הבשר בתל־אביב", img: "img/npc/merchant.jpg" },
-  trader: { n: "סוחרת מנמל אפקה", r: "רביבים", img: "img/npc/stavseller.jpg" },
+  trader: { n: "סוחרת מנמל אפקה", r: "רביבים", img: "img/npc/avivseller.jpg" },
   pirate: { n: "שודד ים", r: "נמל אפקה", img: "img/av/pirate.jpg" },
   dorian: { n: "דוריאן", r: "קשת המורדים · מדבר בשפת הסימנים", img: "img/av/dorian.jpg" },
   ruler: { n: "בן השליטים", r: "אורח מתל־משווה", img: "img/av/ruler.jpg" },
