@@ -159,7 +159,7 @@ window.initFire = () => {
   const ov = $("#fov");
   const intro = () => {
     ov.classList.remove("hide"); stage.classList.remove("playing");
-    ov.innerHTML = `<div class="in"><details class="rules" ${LS.get("fire_seen", false) ? "" : "open"}><summary><img src="img/card_torch.webp" alt="" class="rulesemb"><h3 class="k" style="font-size:32px">דף ההסברים – אתגר טקס האש</h3></summary><p><button type="button" class="btn ghost" data-zoom="img/fire_poster.jpg">🗺 לוח 30 המתקנים</button></p>
+    ov.innerHTML = `<div class="in"><details class="rules" ${LS.get("fire_seen", false) ? "" : "open"}><summary><img src="img/card_torch.webp" alt="" class="rulesemb"><h3 class="k" style="font-size:32px">דף ההסברים – אתגר טקס האש</h3></summary>
      <ol><li>המסלול עשוי מתקני עץ – והוא בוער. שעון החול מתהפך: <b>שתי דקות</b>.</li>
      <li><kbd>→</kbd> <kbd>←</kbd> – לעבור נתיב ולהתחמק מזרדים בוערים, גדמים וצמיגים.</li>
      <li><kbd>↑</kbd> – לקפוץ מעל קורה. מול קיר, רשת או סולם – <b>לחיצות מהירות</b> על <kbd>↑</kbd>.</li>
