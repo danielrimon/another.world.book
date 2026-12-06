@@ -24,6 +24,10 @@ const Q_ITEMS = {
   stormbook: { n: "סדרי התנהגות בליל הסער", t: "ספר הדרכה מאת תאי אואל – על הלילה, על התפילות ועל מעשי הפולחן.", img: "img/it/m/oldbook.webp" },
   psword: { n: "חרב שודדי הים", t: "חרב מעוקלת עם גולגולות על הניצב – מתנה משודדי הים שגונבים מהאליטה ונותנים לנזקקים.", img: "img/it/psword.webp" },
   arrow: { n: "חץ", t: "חץ בודד עם נוצות אפורות.", img: "img/it/arrow.webp?v=2" },
+  l_ov: { n: "מכתב מליידי אוב", t: "חתום בשעווה סגולה. מיועד לדלינדה, באחוזת אגם האודם.", img: "img/it/letter.webp?v=2", letter: { to: "דלינדה · אחוזת אגם האודם (תל־סתיו)", body: "דלינדה, האבנים נפלו פעמיים באותו סדר – ובפעם השלישית הברק הופיע לפני הזמן. מי שמביא לך את המכתב הזה מחפש את פרח האש. תשמרי עליו. – א." } },
+  l_madrich: { n: "מכתב מהמדריך", t: "מכתב מקופל בחותמת הקיבוץ. מיועד למפקד המחנה בתל־סתיו.", img: "img/it/letter.webp?v=2", letter: { to: "מפקד המחנה · המחנה בתל־סתיו", body: "למפקד המחנה, מחזור החניכים שלנו סיים את האימונים. הם מוכנים לטקס האש – חלקם מוכנים יותר מדי. בקשתי היא שתשלחו מלווים עד עין־הרים. – המדריך, עין־נחלים" } },
+  l_seller: { n: "מכתב מסוחרת השוק", t: "הזמנה בכתב יד מעוגל. מיועדת לסוחר בשוק הבשר בתל־אביב.", img: "img/it/letter.webp?v=2", letter: { to: "הסוחר · שוק הבשר, תל־אביב", body: "שלום לך, אחרי מצעד האסיף יישארו אצלי שני שקים של מלח לבן ושלוש צנצנות ריבת תות. אם אתה רוצה אותם לפני ליל הסער – שלח עגלה. במחיר של שנה שעברה, לא שקל יותר. – סוחרת השוק" } },
+  l_chanich: { n: "מכתב מהחניך", t: "מכתב שנכתב בחיפזון. מיועד ללוחמת המורדים בעין־צוקים.", img: "img/it/letter.webp?v=2", letter: { to: "לוחמת המורדים · עין־צוקים", body: "אם המכתב הזה הגיע אלייך – סימן שמישהו מבחוץ עוד מוכן לעזור. אני בסדר. אני מתאמן. אני לא שוכח מאיפה באתי. אל תשלחי תשובה עם אותו שליח. – החניך" } },
   scroll: { n: "מגילת רמז", t: "מגילה קטנה עם רמז. משתמשים בה במקום רמז רגיל – בלי לאבד נקודות. נעלמת אחרי שימוש.", img: "img/it/scroll.webp" },
   quiver: { n: "אשפת החצים", t: "אשפה מלאה בחצים, מתנה מלוחמי עין־צוקים.", img: "img/it/quiver.webp" }
 };
@@ -109,13 +113,13 @@ const PK = () => QPERK[avId()] || {};
 const canEnter = k => { const A = ACCESS[k]; if (!A) return true; return A.allow.includes(avId()) || (k === "nechalim" && st.lied) || (k === "ruby" && st.masked); };
 /* ---------- השוק בתל־אביב ---------- */
 const PRICE = { psword: 80, arrow: 10, stormbook: 15, oldbook: 50, candle: 15, apple: 8, jam: 25, log: 18, basket: 20, saltbag: 35, oblivion: 70, hourglass: 40, pirates: 60, stone: 20, sevivon: 50, bow: 45, mask: 35, knives: 55, quiver: 30, scroll: 15 };
-const KEEP = ["flower", "shield", "salt", "dagger", "key"];
+const KEEP = ["flower", "shield", "salt", "dagger", "key", "l_ov", "l_madrich", "l_seller", "l_chanich"];
 /* חפץ שדמות עוד מבקשת במפורש – שמור למשימה */
 const needBy = k => TASKS.find(t => !st.done[t.id] && t.type === "give" && typeof t.want === "string" && t.want === k && !(t.flag && !(st.flags || {})[t.flag]) && !(t.out && canEnter(t.out)) && !(inside(t.at) && !canEnter(inside(t.at))));
 const isQuestItem = k => KEEP.includes(k) || !!needBy(k);
 const itemTag = k => KEEP.includes(k) ? `<span class="qtag quest">🎯 חפץ נבואה – למשימות</span>` : needBy(k) ? `<span class="qtag quest">🎯 דרוש למשימה: ${esc(needBy(k).n)}</span>` : PRICE[k] ? `<span class="qtag trade">🪙 אפשר למכור ולסחור</span>` : "";
 const SHOP = [{ k: "arrow", p: 12 }, { k: "stormbook", p: 20 }, { k: "scroll", p: 25 }, { k: "stone", p: 30 }, { k: "candle", p: 12 }, { k: "apple", p: 6 }, { k: "log", p: 15 }];
-const USES = { stormbook: "כשמישהו ישאל מי כתב אותו – פשוט פותחים ומסתכלים על הכריכה.", oldbook: "בשאלות מתוך הספרים: פותחים אותו ושתי תשובות שגויות נעלמות.", candle: "בחידות חיפוש: מדליקים אותו ושני אריחים שגויים מחשיכים.", apple: "חניך רעב בקיבוץ ישמח לקבל אותו.", jam: "חניך רעב בקיבוץ ישמח לקבל אותה. וגם נמכרת יפה.", log: "במחנה בתל־סתיו צריכים עצים למדורה.", basket: "נמכר בשוק.", saltbag: "נמכר בשוק במחיר טוב.", hourglass: "+10 שניות לכל שאלה במבחנים עם זמן – כל עוד הוא בתרמיל.", stone: "בחידות חיפוש: זורקים אותו כדי לפוצץ אריח אחד שגוי.", scroll: "במקום רמז רגיל – בלי לאבד נקודות.", mask: "תחפושת: נכנסים איתה לאחוזת אגם האודם.", oblivion: "אחרי טעות: כולם שוכחים אותה והנקודות חוזרות. ובשער עין־נחלים – השומר שוכח שתפס אותך משקר." };
+const USES = { l_ov: "להעביר לדלינדה. אפשר גם לקרוא – אבל החותם יישבר.", l_madrich: "להעביר למפקד המחנה בתל־סתיו. אפשר גם לקרוא – אבל החותם יישבר.", l_seller: "להעביר לסוחר בשוק של תל־אביב. אפשר גם לקרוא – אבל החותם יישבר.", l_chanich: "להעביר ללוחמת המורדים בעין־צוקים. אפשר גם לקרוא – אבל החותם יישבר.", stormbook: "כשמישהו ישאל מי כתב אותו – פשוט פותחים ומסתכלים על הכריכה.", oldbook: "בשאלות מתוך הספרים: פותחים אותו ושתי תשובות שגויות נעלמות.", candle: "בחידות חיפוש: מדליקים אותו ושני אריחים שגויים מחשיכים.", apple: "חניך רעב בקיבוץ ישמח לקבל אותו.", jam: "חניך רעב בקיבוץ ישמח לקבל אותה. וגם נמכרת יפה.", log: "במחנה בתל־סתיו צריכים עצים למדורה.", basket: "נמכר בשוק.", saltbag: "נמכר בשוק במחיר טוב.", hourglass: "+10 שניות לכל שאלה במבחנים עם זמן – כל עוד הוא בתרמיל.", stone: "בחידות חיפוש: זורקים אותו כדי לפוצץ אריח אחד שגוי.", scroll: "במקום רמז רגיל – בלי לאבד נקודות.", mask: "תחפושת: נכנסים איתה לאחוזת אגם האודם.", oblivion: "אחרי טעות: כולם שוכחים אותה והנקודות חוזרות. ובשער עין־נחלים – השומר שוכח שתפס אותך משקר." };
 const CH = [
   { n: "פרק א׳ · הברק האדום", goal: "לגלות למה הברק האדום הופיע מעל הים", start: "aviv" },
   { n: "פרק ב׳ · הבית", goal: "לחזור לקיבוץ עין־נחלים ולמצוא את המגן", start: "nechalim" },
@@ -383,6 +387,27 @@ const TASKS = [
     pre: ["יש ספר שכל קיבוץ שומר: \"סדרי התנהגות בליל הסער\". ספר הדרכה על הלילה, על התפילות ועל מעשי הפולחן.", "לפני שנעמוד במעגל – אני רוצה לדעת שקראת עליו. אולי מישהו בדרך כבר סיפר לך מי כתב אותו? תבדוק ביומן."],
     q: "מי כתב את \"סדרי התנהגות בליל הסער\"?", ans: ["תאי אואל", "אואל"], hint: "רמז: שמו מתחיל ב־ת׳, ושם המשפחה ב־א׳.",
     post: ["נכון. עכשיו אפשר לגשת למעגל האבנים."] },
+  /* ---- מכתבים בין ערים ---- */
+  { id: "m_ov1", ch: 0, at: "ta_revivim", npc: "ov", n: "מכתב לאחוזה", type: "talk", req: ["a_ov"], pts: 15, bonus: 1, item: "l_ov",
+    pre: ["עוד דבר. יש לי מכתב שצריך להגיע לדלינדה, באחוזת אגם האודם שבתל־סתיו.", "אל תפתח אותו. דלינדה תדע אם פתחת."] },
+  { id: "m_ov2", ch: 2, at: "s_ruby", npc: "delinda", n: "המכתב מליידי אוב", type: "give", want: "l_ov", req: ["m_ov1"], pts: 40, bonus: 1, coins: 40, letter: 1,
+    ask: "יש לך משהו בשבילי?", wrong: "לא, לא את זה.",
+    post: ["(דלינדה בוחנת את החותם הסגול, ואז קוראת בשקט.)", "היא תמיד יודעת את מי לשלוח. קח – על הדרך הארוכה."] },
+  { id: "m_md1", ch: 1, at: "k_gate", npc: "madrich", n: "מכתב למפקד", type: "talk", pts: 15, bonus: 1, item: "l_madrich",
+    pre: ["אתה ממשיך לתל־סתיו? אז תעשה לי טובה.", "את המכתב הזה צריך למסור למפקד המחנה שם. אל תאבד אותו."] },
+  { id: "m_md2", ch: 2, at: "s_camp", npc: "oslo", n: "המכתב מעין־נחלים", type: "give", want: "l_madrich", req: ["m_md1"], pts: 40, bonus: 1, coins: 35, letter: 1,
+    ask: "מה הבאת לי?", wrong: "זה לא מכתב.",
+    post: ["(המפקד קורא, מקמט את המצח, ומכניס את המכתב לכיס.)", "המחזור הזה יהיה מעניין. קח – שכר שליח."] },
+  { id: "m_sl1", ch: 2, at: "s_market", npc: "seller", n: "מכתב לתל־אביב", type: "talk", pts: 15, bonus: 1, item: "l_seller",
+    pre: ["אתה חוזר לתל־אביב? יש לי הזמנה בשביל הסוחר בשוק הבשר.", "בדואר זה לוקח שבוע. איתך – אולי יומיים."] },
+  { id: "m_sl2", ch: 2, at: "ta_solta", npc: "merchant", n: "ההזמנה מתל־סתיו", type: "give", want: "l_seller", req: ["m_sl1"], pts: 35, bonus: 1, coins: 30, letter: 1,
+    ask: "מכתב? ממי?", wrong: "את זה אני לא קונה – וגם לא מקבל.",
+    post: ["(הסוחר קורא ומחייך.) המחיר של שנה שעברה, היא אומרת. תמיד אותו דבר.", "קח – על הטרחה."] },
+  { id: "m_ch1", ch: 1, at: "k_gate", npc: "chanicha", n: "מכתב סודי", type: "talk", req: ["o_flags"], pts: 15, bonus: 1, item: "l_chanich",
+    pre: ["(החניך מסתכל לצדדים, ומושיט לך מכתב מקופל.)", "יש מישהי בעין־צוקים – לוחמת. תן לה את זה. רק לה."] },
+  { id: "m_ch2", ch: 3, at: "n_tsukim", npc: "rebel", n: "המכתב מעבר לגדר", type: "give", want: "l_chanich", req: ["m_ch1"], pts: 45, bonus: 1, coins: 30, item: "scroll", letter: 1,
+    ask: "יש לך משהו בשבילי?", wrong: "לא זה.",
+    post: ["(היא קוראת, ומחזיקה את המכתב רגע ארוך.)", "תודה. קח את המגילה הזאת – ואל תספר לאף אחד שהיית כאן."] },
   { id: "d_altar", ch: 3, at: "n_seara", npc: "water", n: "מעגל האבנים", type: "altar", req: ["d_rebel", "e_signs", "e_supply", "e_book"], pts: 80, end: 1,
     pre: ["הגעת בזמן. השמיים כבר אדומים.", "על האבנים יש ארבעה שקעים. ליידי אוב אמרה לך את הסדר, נכון?", "הנח את ארבעת הסימנים – לפי הנבואה."],
     order: ["flower", "shield", "salt", "dagger"] }
@@ -429,7 +454,7 @@ function hud() {
 }
 const has = k => st.items[k] && !st.gave[k];
 let CURGIVE = null;
-const itemPic = (k, cls) => { const it = Q_ITEMS[k]; return `<span class="${cls}" title="${esc(it.n)}">${it.img ? `<img src="${it.img}" alt="${esc(it.n)}">` : `<i>${it.ico}</i>`}</span>`; };
+const itemPic = (k, cls) => { const it = Q_ITEMS[k]; const src = it.letter && st && (st.opened || {})[k] ? "img/it/letter_open.webp?v=2" : it.img; return `<span class="${cls}" title="${esc(it.n)}">${it.img ? `<img src="${src}" alt="${esc(it.n)}">` : `<i>${it.ico}</i>`}</span>`; };
 
 /* ---------- מפה ---------- */
 function drawMap() {
@@ -586,7 +611,8 @@ function runTask(t) {
 function finish(t, ok, gained) {
   if (!ok) return;
   const P = PK(); gained = Math.round(gained * (P.all || 1) * (t.type === "code" ? P.code || 1 : 1) * (t.type === "bookq" ? P.book || 1 : 1) * (["c_mask", "c_spirit"].includes(t.id) ? P.parade || 1 : 1));
-  const coin = (t.coins || 0) + (P.coinEach || 0); st.coins = (st.coins || 0) + coin; t._coin = coin;
+  const broken = t.letter && (st.opened || {})[t.want];
+  const coin = Math.round((t.coins || 0) * (broken ? .5 : 1)) + (P.coinEach || 0); if (broken) window.toast && toast("✉️", "החותם היה שבור", "המקבל שם לב – קיבלת רק חצי שכר."); st.coins = (st.coins || 0) + coin; t._coin = coin;
   st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save();
   if (window.SND) SND.fx.win();
   const after = () => {
@@ -795,8 +821,11 @@ function bag(t) {
   const okFor = k => t && (t.want === "any" ? !(t.noKeep && isQuestItem(k)) : [].concat(t.want).includes(k)), none = t && !have.some(okFor);
   openModal(`<div class="qpop"><img src="img/it/ui_bag.webp" alt="" class="qpopico"><h3>התרמיל</h3>
    ${t ? (t.npc ? `<p class="qask">${pic(NPC[t.npc].img, NPC[t.npc].n, "qaskp")}<span><b>${esc(NPC[t.npc].n)}</b> ${g("מבקש/ת")}: ${esc(t.ask)}</span></p>` : `<p class="qask"><span class="qaskp qletter">🔒</span><span>${esc(t.ask)}</span></p>`) : ""}
-   ${have.length ? `<div class="qbag">${have.map(k => `<div>${itemPic(k, "qbig")}<b>${esc(Q_ITEMS[k].n)}</b>${itemTag(k)}<small>${esc(Q_ITEMS[k].t)}</small>${USES[k] ? `<small class="quse">✦ ${esc(USES[k])}</small>` : ""}${t && t.noKeep && isQuestItem(k) ? `<button class="btn ghost" type="button" disabled>שמור למשימה</button>` : t ? `<button class="btn fire qgive" data-k="${k}" type="button">${t.npc ? "לתת ל" + esc(NPC[t.npc].n) : "להשתמש"}</button>` : ""}</div>`).join("")}</div>` : `<p>התרמיל ריק. החפצים שתמצאו במסע יופיעו כאן.</p>`}
+   ${have.length ? `<div class="qbag">${have.map(k => `<div>${itemPic(k, "qbig")}<b>${esc(Q_ITEMS[k].n)}</b>${itemTag(k)}<small>${esc(Q_ITEMS[k].t)}</small>${USES[k] ? `<small class="quse">✦ ${esc(USES[k])}</small>` : ""}${Q_ITEMS[k].letter ? `<button class="btn ghost qread" data-k="${k}" type="button">${(st.opened || {})[k] ? "📖 לקרוא שוב" : "✉️ לפתוח ולקרוא"}</button>` : ""}${t && t.noKeep && isQuestItem(k) ? `<button class="btn ghost" type="button" disabled>שמור למשימה</button>` : t ? `<button class="btn fire qgive" data-k="${k}" type="button">${t.npc ? "לתת ל" + esc(NPC[t.npc].n) : "להשתמש"}</button>` : ""}</div>`).join("")}</div>` : `<p>התרמיל ריק. החפצים שתמצאו במסע יופיעו כאן.</p>`}
    <p class="note">🪙 ${st.coins || 0} שקלים חזקים · ${have.length} חפצים בתרמיל${gone.length ? ` · ${gone.length} ${gone.length > 1 ? "נמסרו" : "נמסר"} לדמויות: ${gone.map(k => Q_ITEMS[k].n).join(", ")}` : ""}</p><p class="qgfb" id="qgfb" role="status"></p>${none ? `<div class="qnone"><p>אין לך בתרמיל משהו שמתאים לבקשה הזאת.</p><button class="btn fire" id="qnoneback" type="button">→ ${t._back ? "חזרה לאפשרויות הקודמות" : "לחזור אחר כך"}</button></div>` : ""}</div>`);
+  document.querySelectorAll(".qread").forEach(b => b.onclick = () => { const k = b.dataset.k, L = Q_ITEMS[k].letter; st.opened = st.opened || {}; const first = !st.opened[k]; st.opened[k] = 1; save();
+    openModal(`<div class="qpop qletter"><div class="eyebrow">${first ? "שברת את החותם" : "המכתב פתוח"}</div><img class="qletimg" src="img/it/letter_open.webp?v=2" alt=""><h3>${esc(Q_ITEMS[k].n)}</h3><p class="note">אל: ${esc(L.to)}</p><blockquote>${esc(L.body)}</blockquote><p class="note">${first ? "החותם שבור. מי שיקבל את המכתב יראה את זה." : ""}</p><button class="btn ghost" id="qletback" type="button">→ חזרה לתרמיל</button></div>`);
+    $("#qletback").onclick = () => bag(t); });
   if (!t) return;
   const nb = $("#qnoneback"); if (nb) nb.onclick = () => { $("#modal").classList.add("hide"); st.giving = null; CURGIVE = null; save(); if (t._back) play(t._back); else openSpot(st.spot || t.at); };
   document.querySelectorAll(".qgive").forEach(b => b.onclick = () => {
