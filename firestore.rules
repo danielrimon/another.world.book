@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() { return request.auth != null && request.auth.uid == "UYBoSTxEuCSmcaG7Dn8S7k0P2Kn2"; }
+    function self(id) { return request.auth != null && request.auth.uid == id; }
+    match /{col}/{id} {
+      allow read: if col in ["fire", "quiz", "players", "updates"] || owner()
+                  || (col in ["signups", "contacts", "messages"] && self(id));
+      allow write: if owner()
+                   || (col in ["fire", "quiz", "players", "signups", "contacts", "messages"] && self(id)
+                       && request.resource.size() < 60);
+    }
+  }
+}

@@ -1,0 +1,425 @@
+/* ============ חשבון שחקן, מאגר דמויות, יתרונות, פרופיל, עדכונים ============ */
+{
+const $ = window.$, esc = window.esc, LS = window.LS;
+
+/* ---------- יתרונות ---------- */
+const PERK_TXT = {
+  time: v => `+${v} שניות לשעון החול בטקס האש`, speed: v => `ריצה מהירה ב־${Math.round((v - 1) * 100)}%`,
+  pen: v => `עונש קטן ב־${Math.round((1 - v) * 100)}% על כל פגיעה`, fireRes: v => v === 0 ? "חסינות מלאה לאש" : `חצי עונש מאש`,
+  shield: v => v > 1 ? `${v} מגנים שסופגים פגיעות` : "מגן שסופג פגיעה אחת", climb: v => `טיפוס מהיר ב־${Math.round((1 - v) * 100)}%`,
+  swing: v => `טבעות וגשרים מהירים ב־${Math.round((1 - v) * 100)}%`, jump: v => "קפיצה ארוכה יותר", duck: v => "זחילה ארוכה יותר",
+  qtime: v => `+${v} שניות לכל שאלה בחידון`, hints: v => v > 1 ? `${v} רמזים נוספים בחידון` : "רמז נוסף בחידון",
+  second: v => "ניסיון שני פעם אחת בחידון", streak: v => `בונוס רצף ×${v} בחידון`
+};
+const perkList = P => Object.entries(P || {}).map(([k, v]) => PERK_TXT[k] ? PERK_TXT[k](v) : "").filter(Boolean);
+
+const UNIT_PERK = {
+  "תופת": { jump: 1.35 }, "שנהב": { qtime: 4 }, "אפיק": { hints: 1 }, "נופים": { pen: .75 }, "כתר": { shield: 1 }, "לילך": { streak: 1.5 },
+  "כידון": { duck: 1.35 }, "אומץ": { time: 10 }, "פטיש": { climb: .75 }, "להבה": { fireRes: .5 }, "מעוף": { speed: 1.06 }, "עוגן": { second: 1 },
+  "קורנס": { swing: .75 }, "צדפים": { time: 5, qtime: 2 }
+};
+const FACTION = [
+  { id: "west", n: "הפלג המערבי", city: "תל־אביב", flag: "img/flag_aviv.webp", lead: "אושר חן", P: { pen: .7 } },
+  { id: "north", n: "הפלג הצפוני", city: "תל־חורף", flag: "img/flag_horef.webp", lead: "דובה מילק", P: { climb: .7 } },
+  { id: "east", n: "הפלג המזרחי", city: "תל־סתיו", flag: "img/flag_stav.webp", lead: "אליאן גריטלין", P: { swing: .7, duck: 1.2 } },
+  { id: "south", n: "הפלג הדרומי", city: "תל־קיץ", flag: "img/flag_kaits.webp", lead: "אלברט נאמן זמורה", P: { time: 12 } }
+];
+const CYCL = [
+  { id: "earth", n: "מחזורית של אם האדמה", img: "img/av/earth.jpg", t: "מגדלת צמחים בנגיעה ושומרת על האיזון. בכל עולם, מי שיושבת בכינוס היא מחזורית של אם האדמה.", P: { time: 8 } },
+  { id: "wind", n: "מחזורית של אם הרוח", img: "img/av/wind.jpg", t: "קלה כנוצה. אם הרוח לקחה אליה מחזורי אחד שקטע את מעגל חייו, והשאירה אחריו רק נוצה מכנפיו.", P: { speed: 1.08 } },
+  { id: "firec", n: "מחזורית של האש", img: "img/av/firec.jpg", t: "האש היא הכוח היתום מאם. מי שנושאת אותה בכפות ידיה – האש אינה פוגעת בה.", P: { fireRes: 0 } },
+  { id: "water", n: "מחזורית של אם המים", img: "img/av/water.jpg", t: "זורמת ומתחדשת, כמו המים עצמם. סבלנית מכולם – והזמן עובד לטובתה.", P: { qtime: 5 } }
+];
+const POWERS = [
+  { re: /בדיד|לבד|נטיש|לאבד|אובדן/, n: "קריאת מחשבות", t: "לעולם לא תהיו לבד באמת – אתם שומעים את מחשבותיהם של אחרים.", P: { hints: 1, qtime: 3 } },
+  { re: /מים|ים|טביע|גשם|שחי|נהר/, n: "שליטה במים", t: "מי שלמד לשלוט בפחד מהמים – המים מצייתים לו.", P: { second: 1, qtime: 2 } },
+  { re: /(^|[\s,.])[בהמלוש]?אש($|[\s,.])|שריפ|נשרף|להבה|כוויה/, n: "שליטה באש", t: "הלהבות שמפחידות אותך ייכנעו לך.", P: { fireRes: 0 } },
+  { re: /גובה|נפיל|ליפול|טיס|תהום/, n: "תעופה", t: "מי שמפחד ליפול – לומד לעוף.", P: { jump: 1.5 } },
+  { re: /חושך|חשכה|לילה|צל|עלטה/, n: "ראיית לילה", t: "החושך כבר לא מסתיר ממך דבר.", P: { hints: 1, duck: 1.2 } },
+  { re: /מוות|למות|מחל|דם|כאב/, n: "ריפוי עצמי", t: "הגוף שלך מתאחה מהר מכל פצע.", P: { shield: 2 } },
+  { re: /כישלון|להיכשל|טעות|לטעות/, n: "עצירת הזמן", t: "רגע אחד של שקט, כשהכול קופא סביבך.", P: { time: 12 } },
+  { re: /עכביש|נחש|כלב|חרק|חיה|חיות|עכבר/, n: "שליטה בחיות", t: "גם היצורים המפחידים מכולם מקשיבים לך.", P: { pen: .6 } },
+  { re: /רעם|ברק|סער|רוח|סופה/, n: "שליטה ברוח", t: "הסערה כבר אינה מאיימת – היא נושאת אותך.", P: { speed: 1.1 } },
+  { re: /שקר|אמת|לשקר|בגיד/, n: "ראיית האמת", t: "כמו שי דבראל – אי אפשר לשקר לך.", P: { hints: 2 } }
+];
+const powerFor = fear => { const f = String(fear || ""); const hit = POWERS.find(p => p.re.test(f)); if (hit) return hit; let h = 7; for (const c of f) h = (h * 31 + c.charCodeAt(0)) >>> 0; return POWERS[h % POWERS.length]; };
+const GUARD_CITY = [["aviv", "תל־אביב – הכחולים"], ["stav", "תל־סתיו – הירוקים"], ["horef", "תל־חורף"], ["kaits", "תל־קיץ"], ["mashve", "תל־משווה"]];
+
+const CR = n => (window.CREATURES || []).find(c => c.n.startsWith(n))?.t || "";
+const AVATARS = [
+  { id: "soldier_m", img: "img/av/soldier_m.jpg", n: "לוחם צי\"ח", side: "soldier", t: "לוחם בצבא ישראלי חזק – צבא ההגנה הלאומי. אחרי טקס האש, כל חניך מצטרף לאחת מ־14 היחידות. היחידה שתבחר תיתן לך יתרון משלה." },
+  { id: "soldier_f", img: "img/av/soldier_f.jpg", n: "לוחמת צי\"ח", side: "soldier", t: "לוחמת בצבא ישראלי חזק. גם חניכות הקיבוצים עוברות את טקס האש ומתגייסות ליחידות. היחידה שתבחרי תיתן לך יתרון משלה." },
+  { id: "rebel", img: "img/av/rebel.jpg", n: "מגן – לוחם המורדים", side: "rebel", t: "המורדים קוראים לעצמם \"המגינים\": מגן דוד על הדגל ותקווה ישנה בלב. בחרו פלג – כל פלג פועל אחרת ונותן יתרון אחר." },
+  { id: "cyclical", book: "salt", img: "img/av/earth.jpg", n: "המחזוריים", side: "cyclical", t: CR("המחזוריים") + " בחרו מבין ארבע המחזוריות." },
+  { id: "ruler", book: "sand", img: "img/av/ruler.jpg", n: "בני השליטים", side: "ruler", t: CR("בני השליטים") + " הכוח של בני השליטים נולד מהפחד הגדול ביותר שלהם – ספרו לנו ממה אתם מפחדים, ונגלה את הכוח שלכם." },
+  { id: "guard", book: "sand", img: "img/av/guard.jpg", n: "שומר/ת הגלימות", side: "guard", t: CR("מסדר הגלימות") + " בחרו את העיר שעליה אתם שומרים.", P: { shield: 1 } },
+  { id: "pirate", book: "salt", img: "img/av/pirate.jpg", n: "שודד/ת ים של \"הגאולה\"", t: CR("שודדי הים"), P: { speed: 1.04, pen: .85 } },
+  { id: "wild_m", book: "sand", img: "img/av/wild_m.jpg", n: "איש פרא", t: CR("אנשי הפרא"), P: { pen: .6 } },
+  { id: "wild_f", book: "sand", img: "img/av/wild_f.jpg", n: "אשת פרא", t: CR("אנשי הפרא"), P: { pen: .6 } },
+  { id: "spirit", img: "img/av/spirit.jpg", n: "איש/אשת הרוח", t: "משרתי המקדשים של הרוח, בגלימות כהות ורקומות. הם מקבלים את העולים לרגל במקדש קול־רוח ממלמלים \"כוח, אומץ, ביטחון, אמונה\".", P: { qtime: 3, hints: 1 } },
+  { id: "navigator", img: "img/av/navigator.jpg", n: "שומר/ת המגילות", t: "גרסה נוספת של משרתי הרוח: איש/אשת רוח שנושא/ת את המגילות העתיקות של המקדש ושומר/ת על הידע ועל הטקסים.", P: { second: 1 } },
+  { id: "parade", book: "salt", img: "img/av/parade.jpg", n: "צועד/ת מצעד האסיף", t: "גלימה שחורה ומסכת גולגולת מעוטרת בעלים אדומים. במצעד אסור לדבר, ואסור להשאיר דבר מאחור.", P: { duck: 1.25, time: 4 } },
+  /* דמויות נעולות – נפתחות בנקודות עולם */
+  { id: "ladyov", book: "sand", img: "img/av/ladyov.jpg", n: "ליידי אוב", lock: 400, t: "רואה עתידות ונסתרות מחומת רביבים. האבנים שלה לא משקרות.", P: { hints: 2, qtime: 5 } },
+  { id: "delinda", book: "salt", img: "img/av/delinda.jpg", n: "דלינדה", lock: 900, t: "מנהלת האחוזה המסתורית, נווטת שיודעת לחצות בין עולמות.", P: { second: 1, hints: 1, time: 8 } },
+  { id: "storm", book: "salt", img: "img/av/storm.jpg", n: "הרוח הסוערת", lock: 1600, t: "מנהיגת מסדר הרוחות במקדש קול־רוח. מעטים ראו את פניה – ופחות מזה שרדו לספר.", P: { speed: 1.1, shield: 1, fireRes: .5, qtime: 4 } },
+  { id: "author", img: "img/av/author.jpg", n: "דניאל רימון", owner: 1, t: "הסופר. מי שכתב את העולם הזה – ויודע איך הוא ייגמר.", P: { time: 15, shield: 2, hints: 2, second: 1 } }
+];
+window.AVATARS = AVATARS;
+const AV = id => AVATARS.find(a => a.id === id) || AVATARS[0];
+
+/* ---------- נקודות עולם ודרגות ---------- */
+const RANKS = [[0, "טירון/ית"], [150, "חניך/ה"], [400, "לוחם/ת"], [800, "מפקד/ת"], [1400, "גיבור/ת"], [2200, "אגדה"]];
+const xp = () => LS.get("xp", 0);
+const rankOf = v => { let r = RANKS[0][1]; for (const [m, n] of RANKS) if (v >= m) r = n; return gx(r); };
+window.addXP = (n, why) => {
+  const before = xp(), after = before + Math.max(0, Math.round(n)); LS.set("xp", after);
+  const newly = AVATARS.filter(a => a.lock && before < a.lock && after >= a.lock);
+  newly.forEach(a => toast("🔓", "דמות חדשה נפתחה!", a.n));
+  syncProfile();
+};
+const toast = (ic, title, sub) => { const t = document.createElement("div"); t.className = "toast"; t.innerHTML = `<span class="ti">${ic}</span><div><b>${esc(title)}</b><br>${esc(sub)}</div>`; document.body.appendChild(t); requestAnimationFrame(() => t.classList.add("on")); setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 500); }, 3800); };
+window.toast = toast;
+
+/* ---------- חשבון ---------- */
+let ACC = LS.get("acct", null);
+const isOwner = { v: false };
+(async () => { try { if (window.ANON) return; const u = window.claude && claude.use ? await claude.use("user") : null; isOwner.v = !!(u && await u.isOwner()); if (isOwner.v) document.dispatchEvent(new Event("owner-ready")); } catch (e) {} })();
+window.getAccount = () => ACC;
+/* התאמה לפי הספרים שהמשתמש סימן שקרא */
+const BOOK_N = { fire: "טקס האש", sand: "החול זוכר", salt: "העיר ביער עצי המלח", storm: "ליל הסער" };
+const BOOK_IMG = { fire: "img/book_fire.webp", sand: "img/book_sand.webp", salt: "img/book_salt.webp", storm: "img/card_storm.webp" };
+window.ACC_READ = () => ACC ? (ACC.read || {}) : null;
+window.readBooks = () => { const r = (ACC && ACC.read) || (draft && draft.read) || {}; return r; };
+window.hasRead = k => !k || k === "storm" ? true : isOwner.v || !!readBooks()[k];
+const bookOK = a => !a.book || hasRead(a.book);
+const unlocked = a => a.owner ? isOwner.v : bookOK(a) && (!a.lock || xp() >= a.lock);
+/* בחירת ספרים עם עטיפות */
+const bookPick = (pre, read) => `<div class="bpick">${BOOKS4.map(([k, n]) => `<label class="bpk${read && read[k] ? " on" : ""}"><input type="checkbox" data-${pre}="${k}" ${read && read[k] ? "checked" : ""}><img src="${BOOK_IMG[k]}" alt="" loading="lazy"><span>${n}</span><i>${read && read[k] ? "✓ קראתי" : "לא קראתי"}</i></label>`).join("")}</div>`;
+document.addEventListener("change", e => { const c = e.target.closest(".bpk input"); if (!c) return; const l = c.closest(".bpk"); l.classList.toggle("on", c.checked); l.querySelector("i").textContent = c.checked ? "✓ קראתי" : "לא קראתי";
+  if (c.dataset.rr !== undefined) { readDraft(); const g = document.querySelector("#v-games .avsec .avgrid"); if (g) g.outerHTML = gallery(draft?.avatar); } });
+window.getPerks = () => {
+  if (!ACC) return {};
+  const a = AV(ACC.avatar), P = Object.assign({}, a.P || {});
+  if (a.side === "soldier" && ACC.sub) Object.assign(P, UNIT_PERK[ACC.sub] || {});
+  if (a.side === "rebel") Object.assign(P, (FACTION.find(f => f.id === ACC.sub) || {}).P || {});
+  if (a.side === "cyclical") Object.assign(P, (CYCL.find(f => f.id === ACC.sub) || {}).P || {});
+  if (a.side === "ruler") Object.assign(P, powerFor(ACC.fear).P);
+  return P;
+};
+const avImg = () => { if (!ACC) return ""; const a = AV(ACC.avatar); return a.side === "cyclical" ? (CYCL.find(c => c.id === ACC.sub) || CYCL[0]).img : a.img; };
+window.avImg = avImg; window.accAvatar = () => isOwner.v && (!ACC || ACC.avatar === "author") ? "author" : ACC ? ACC.avatar : "";
+const fillContact = () => { const cx = document.getElementById("contactx"); if (cx) cx.innerHTML = contactBox(); };
+setTimeout(fillContact, 0);
+window.contactBox = () => {
+  if (!ACC) return `<section class="contact card"><h3>יצירת קשר</h3><p>כדי לשלוח הודעה לדניאל צריך משתמש באתר, כי התשובה נשלחת למייל שלכם.</p><a class="btn fire" href="#games">להרשמה</a></section>`;
+  return `<section class="contact card"><h3>יצירת קשר</h3><p class="note">ההודעה תישלח בשם ${esc(ACC.nick)}, והתשובה תגיע למייל ${esc(ACC.email || "")}.</p>
+   <label>נושא<input id="c_sub" maxlength="120" autocomplete="off"></label>
+   <label>תוכן ההודעה<textarea id="c_body" rows="6" maxlength="3000"></textarea></label>
+   <button class="btn fire" id="c_send" type="button">שליחה</button> <span class="note" id="c_ok" role="status"></span></section>`;
+};
+document.addEventListener("click", async e => {
+  if (e.target.id !== "c_send") return;
+  const sub = $("#c_sub").value.trim(), body = $("#c_body").value.trim(), ok = $("#c_ok");
+  if (!sub || !body) { ok.textContent = "נא למלא נושא ותוכן."; return; }
+  if (!window.Store || !Store.ready) { ok.textContent = "השליחה אפשרית כרגע רק למבקרים שמחוברים ל־Claude. נסו שוב אחר כך."; return; }
+  e.target.disabled = true; ok.textContent = "שולח...";
+  try { const ref = Store.db.doc("messages/" + Store.uid); const cur = await ref.get().catch(() => null); const prev = (cur && cur.exists && cur.data().list) || [];
+    await ref.set({ nick: ACC.nick, mail: ACC.email || "", list: prev.concat({ at: new Date().toISOString(), subject: sub, body }).slice(-30) });
+    $("#c_sub").value = ""; $("#c_body").value = ""; ok.textContent = "ההודעה נשלחה ✓ דניאל יענה למייל שלך.";
+  } catch (x) { ok.textContent = "השליחה נכשלה. נסו שוב."; }
+  e.target.disabled = false;
+}); window.accNick = () => (ACC && ACC.nick) || "";
+const subText = A => {
+  const a = AV(A.avatar);
+  if (a.side === "soldier") return A.sub ? `יחידת ${A.sub}` : "";
+  if (a.side === "rebel") { const f = FACTION.find(f => f.id === A.sub); return f ? `${f.n} · ${f.city}` : ""; }
+  if (a.side === "cyclical") return (CYCL.find(c => c.id === A.sub) || {}).n || "";
+  if (a.side === "ruler") return A.power ? `כוח: ${A.power}` : "";
+  if (a.side === "guard") return (GUARD_CITY.find(c => c[0] === A.sub) || [, ""])[1];
+  return "";
+};
+const saveAcc = a => {
+  ACC = a; LS.set("acct", a);
+  if (window.setPlayer) setPlayer({ name: a.nick, age: a.age || null, gender: a.gender, at: a.at });
+  syncProfile(); refreshWho();
+};
+async function syncProfile() {
+  const S = window.Store; if (!ACC || !S || !S.ready) return;
+  try {
+    const pub = { nick: ACC.nick, avatar: ACC.avatar, img: avImg(), side: AV(ACC.avatar).n, sub: subText(ACC), gender: ACC.gender, xp: xp(), read: ACC.read || {}, contact: !!ACC.allowContact, at: ACC.at };
+    if (ACC.allowContact && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(ACC.email || "")) pub.mail = ACC.email;
+    await S.db.doc("players/" + S.uid).set(pub);
+    await S.db.doc("contacts/" + S.uid).set({ email: ACC.email || "", nick: ACC.nick, news: !!ACC.newsletter, read: ACC.read || {}, at: ACC.at });
+  } catch (e) {}
+}
+document.addEventListener("store-ready", syncProfile);
+const refreshTab = () => { const t = $("#tabme"); if (!t) return; const img = ACC ? avImg() : isOwner.v ? "img/av/author.jpg" : ""; t.href = ACC || isOwner.v ? "#me" : "#games"; t.querySelector(".tme").innerHTML = img ? `<img src="${img}" alt="">` : `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`; t.lastElementChild.textContent = ACC ? "האזור שלי" : isOwner.v ? "לוח בקרה" : "הרשמה"; };
+const refreshWho = () => { refreshTab(); const w = $("#whoami"); if (!w) return; w.innerHTML = ACC ? `<a href="#me" class="mechip" title="האזור האישי"><img src="${avImg()}" alt=""><span>${esc(ACC.nick)} · האזור שלי</span></a>` : isOwner.v ? `<a href="#me" class="mechip"><img src="img/av/author.jpg" alt=""><span>לוח הבקרה</span></a>` : `<a href="#games" class="mechip"><span>הרשמה</span></a>`; };
+
+/* בלוק חשבון בתוך המשחקים (מחליף את טופס השם) */
+window.playerBlock = () => ACC
+  ? `<div class="pblock acchip"><img src="${avImg()}" alt=""><div><b>${esc(ACC.nick)}</b> · ${esc(gx(AV(ACC.avatar).n))}${subText(ACC) ? ` · ${esc(subText(ACC))}` : ""}<br><small>${esc(perkList(getPerks()).join(" · ") || "ללא יתרון מיוחד")}</small></div><a href="#me" class="pchg">פרופיל</a></div>`
+  : `<div class="pblock acchip need"><div><b>כדי לשחק צריך משתמש</b><br><small>בוחרים דמות, כינוי ויתרון – לוקח דקה.</small></div><a class="btn fire" href="#games">להרשמה</a></div>`;
+window.ensurePlayer = () => { if (ACC) return true; location.hash = "#games"; return false; };
+
+/* ---------- בחירת דמות ---------- */
+const avCard = (a, sel) => { const ok = unlocked(a); return `<button type="button" class="avc${sel === a.id ? " on" : ""}${ok ? "" : " locked"}" data-av="${a.id}"><img src="${a.img}" alt="${esc(a.n)}" loading="lazy"><b>${esc(gx(a.n))}</b>${!bookOK(a) ? `<i>📖 לקוראי ${BOOK_N[a.book]}</i>` : a.lock ? `<i>${ok ? "🔓 נפתחה" : `🔒 ${a.lock} נק'`}</i>` : a.owner ? `<i>✒️ הסופר בלבד</i>` : ""}</button>`; };
+const gallery = sel => `<div class="avgrid">${AVATARS.filter(a => !a.owner || isOwner.v).map(a => avCard(a, sel)).join("")}</div>`;
+function aboutAvatar(id, pick) {
+  if (window.MUS && MUS.track) { MUS.track.choose = "audio/choose.mp3"; if (MUS.want !== "choose" && MUS.want !== "create") MUS.play("choose"); }
+  const a = AV(id), ok = unlocked(a);
+  const extra = a.side === "cyclical" ? `<div class="subgrid">${CYCL.map(c => `<div class="subc"><img src="${c.img}" alt=""><b>${c.n}</b><p>${c.t}</p><small>${perkList(c.P).join(" · ")}</small></div>`).join("")}</div>` : "";
+  openModal(`<div class="avabout"><img src="${a.img}" alt="${esc(a.n)}"><div><div class="eyebrow">${a.book && a.book !== "fire" ? `מתוך "${BOOK_N[a.book]}" · ` : ""}${a.lock ? (ok ? "דמות שנפתחה" : `נפתחת ב־${a.lock} נקודות עולם`) : "מאגר הדמויות"}</div><h3>${esc(gx(a.n))}</h3><p>${esc(gx(a.t))}</p>
+    ${a.P ? `<div class="perks">${perkList(a.P).map(p => `<span>✦ ${esc(p)}</span>`).join("")}</div>` : a.side ? `<p class="note">היתרון נקבע לפי הבחירה הבאה.</p>` : ""}
+    ${pick && ok ? `<button class="btn fire" data-pick="${a.id}">לבחור בדמות הזו</button>` : !ok ? (!bookOK(a) ? `<p class="note">📖 הדמות הזו מגיעה מ"${BOOK_N[a.book]}". ${gx("סמן/סמני")} שקראת את הספר ${ACC ? "באזור האישי" : "בטופס ההרשמה"} כדי לבחור בה.</p>` : `<p class="note">${gx("צבור/צברי")} נקודות עולם במשחקים כדי לפתוח. יש לך ${xp()}.</p>`) : ""}</div></div>${extra}`);
+}
+/* בחירה משנית: יחידה / פלג / מחזורית / פחד / עיר */
+function subPicker(id, done) {
+  if (window.MUS && MUS.track) { MUS.track.create = "audio/create.mp3"; if (MUS.want !== "create") MUS.play("create"); }
+  const a = AV(id);
+  if (!a.side || a.side === undefined) return done({});
+  if (a.side === "soldier") openModal(`<h3>בחירת יחידה בצי"ח</h3><p class="note">כל יחידה נותנת יתרון אחר במשחקים.</p><div class="unitpick">${UNITS.map(u => `<button type="button" class="upk" data-sub="${esc(u.n)}"><img src="${u.flag}" alt=""><div><b>יחידת ${esc(u.n)}</b><i>"${esc(u.m)}"</i><p>${esc(u.t)}</p><small>✦ ${esc(perkList(UNIT_PERK[u.n]).join(" · "))}</small></div></button>`).join("")}</div>`);
+  if (a.side === "rebel") openModal(`<h3>באיזה פלג תילחמו?</h3><p class="note">ארבעת הפלגים, לפי דגלי הערים. כל פלג נותן יתרון אחר.</p><div class="unitpick">${FACTION.map(f => { const F = (window.FACTIONS || []).find(x => x.n === f.n) || {}; return `<button type="button" class="upk" data-sub="${f.id}"><img src="${f.flag}" alt=""><div><b>${f.n} · ${f.city}</b><i>בהנהגת ${esc(f.lead)}</i><p>${esc(F.t || "")}</p><small>✦ ${esc(perkList(f.P).join(" · "))}</small></div></button>`; }).join("")}</div>`);
+  if (a.side === "cyclical") openModal(`<h3>איזו מחזורית?</h3><div class="unitpick">${CYCL.map(c => `<button type="button" class="upk tall" data-sub="${c.id}"><img src="${c.img}" alt=""><div><b>${c.n}</b><p>${c.t}</p><small>✦ ${perkList(c.P).join(" · ")}</small></div></button>`).join("")}</div>`);
+  if (a.side === "guard") openModal(`<h3>על איזו עיר אתם שומרים?</h3><div class="unitpick">${GUARD_CITY.map(([id, n]) => `<button type="button" class="upk" data-sub="${id}"><img src="img/flag_${id}.webp" alt=""><div><b>${n}</b></div></button>`).join("")}</div>`);
+  if (a.side === "ruler") {
+    openModal(`<h3>מה הפחד הכי גדול שלך?</h3><p>${gx("בני השליטים לומדים לשלוט בפחד שלהם – ומשם נולד הכוח. כתוב/כתבי בכנות, והכוח שלך יתגלה.")}</p><textarea id="fearin" maxlength="160" rows="3" placeholder="למשל: שאשאר לבד, ליפול מגובה, החושך..."></textarea><div class="perr" id="fearerr"></div><button class="btn fire" id="fearok">לגלות את הכוח</button><div id="fearout"></div>`);
+    $("#fearok").onclick = () => { const f = $("#fearin").value.trim(); if (f.length < 2) { $("#fearerr").textContent = "כתבו משהו קצר"; return; } const p = powerFor(f);
+      $("#fearout").innerHTML = `<div class="power"><div class="eyebrow">הכוח שלך</div><h3>${p.n}</h3><p>${p.t}</p><small>✦ ${perkList(p.P).join(" · ")}</small><br><button class="btn fire" id="fearuse">זה הכוח שלי</button></div>`;
+      $("#fearuse").onclick = () => done({ fear: f, power: p.n }); };
+    return;
+  }
+  $("#mbody").querySelectorAll(".upk").forEach(b => b.onclick = () => done({ sub: b.dataset.sub }));
+}
+
+/* ---------- עמוד המשחקים + הרשמה ---------- */
+let draft = null;
+R_games = () => {
+  const lb = ACC ? `<div class="accbar"><img src="${avImg()}" alt=""><div><div class="eyebrow">${gx("משחק/ת בתור")}</div><h3>${esc(ACC.nick)}</h3><p>${esc(gx(AV(ACC.avatar).n))}${subText(ACC) ? " · " + esc(subText(ACC)) : ""} · ${rankOf(xp())} · <b>${xp()}</b> נקודות עולם</p><small>${esc(perkList(getPerks()).join(" · "))}</small></div><a class="btn ghost" href="#me">הפרופיל שלי</a></div>` : "";
+  return `<div class="band"><div class="wrap">${head("עולם אחר", "המשחקים", "בחרו משחק. כל משחק צובר נקודות עולם – הן פותחות דמויות מהספרים, ולכל דמות יתרון משלה.")}
+  ${lb}
+  <div class="gamecards"><a class="gcard wide" href="#quest" style="--bg:url(img/quest_cover.jpg)"><div><div class="eyebrow">חדש · משחק הרפתקה · 4 פרקים</div><h3 class="sr">מסע אל ליל הסער</h3><p>עלילה חדשה בעולם של הספרים: נוסעים בין תל־אביב, תל־סתיו והקיבוצים, פוגשים דמויות, פותרים חידות ואוספים חפצים לפני שהסערה מגיעה.</p><span class="btn fire">לצאת למסע</span></div></a><a class="gcard" href="#fire" style="--bg:url(img/fire_game.jpg)"><div><div class="eyebrow">משחק פעולה · 2 דקות</div><h3>משחק טקס האש</h3><p>30 מתקנים, ארבעה מחוזות, אתגר יומי ומדליית זהב שפותחת קטע מ"ליל הסער".</p><span class="btn fire">לשחק</span></div></a>
+   <a class="gcard" href="#quiz" style="--bg:url(img/ladyov.jpg)"><div><div class="eyebrow">חידון · 10 שאלות</div><h3>חידון ליידי אוב</h3><p>שאלות לפי ספר, שלוש רמות, ובסוף – נבואה אישית מהאבנים.</p><span class="btn fire">לשחק</span></div></a></div>
+  ${ACC ? "" : `<div class="regwrap">`}${ACC ? "" : regForm()}
+  <section class="avsec"><h2>מאגר הדמויות</h2><p class="lead">${ACC ? "לחצו על דמות כדי לקרוא עליה. דמויות מהספרים נפתחות בנקודות עולם." : "לחצו על דמות כדי לקרוא עליה ולבחור בה."}</p>${gallery(ACC ? ACC.avatar : draft?.avatar)}</section>${ACC ? "" : `</div>`}
+  </div></div>`;
+};
+const regForm = () => `<section class="reg" id="reg"><div class="eyebrow">הרשמה</div><h2>יצירת משתמש</h2>
+  <p>כדי לשחק ${gx("צריך/צריכה")} משתמש: כינוי לטבלת השיאים, מייל ודמות.</p>
+  <form class="regf" onsubmit="return false">
+   <label>כינוי<input id="r_nick" maxlength="24" autocomplete="nickname" value="${esc(draft?.nick || "")}"></label>
+   <label>מייל<input id="r_mail" type="email" maxlength="80" autocomplete="email" value="${esc(draft?.email || "")}"></label>
+   <div class="pg">${[["m", "זכר"], ["f", "נקבה"], ["x", "אחר"]].map(([v, l]) => `<label><input type="radio" name="r_g" value="${v}" ${(draft?.gender || "x") === v ? "checked" : ""}> ${l}</label>`).join("")}</div>
+   <fieldset class="rbooks"><legend>אילו ספרים ${gx("קראת")}?</legend><p class="note">הדמויות והחידונים נפתחים לפי הספרים שקראתם – בלי ספוילרים.</p>${bookPick("rr", draft?.read)}</fieldset>
+   <div class="chosen" id="r_av">${draft?.avatar ? chosenHtml(draft) : `<span class="note">בחרו דמות ממאגר הדמויות ←</span>`}</div>
+   <label class="consent"><input type="checkbox" id="r_ok"> ${gx("אני מסכים/מסכימה")} ליצור משתמש באתר. הכינוי, הדמות והניקוד יוצגו בטבלאות השיאים. המייל לא יוצג לאף אחד, אלא אם ${gx("אבחר/אבחר")} לאפשר הודעות בפרופיל.</label>
+   <div class="perr" id="r_err" role="alert"></div>
+   <button class="btn fire" id="r_go" type="button">יצירת המשתמש</button></form></section>`;
+const chosenHtml = d => { const a = AV(d.avatar), tmp = ACC; ACC = d; const s = `<img src="${avImg()}" alt=""><div><b>${esc(gx(a.n))}</b>${subText(d) ? `<br><small>${esc(subText(d))}</small>` : ""}<br><small>✦ ${esc(perkList(getPerks()).join(" · ") || "")}</small></div>`; ACC = tmp; return s; };
+const readDraft = () => { if (!$("#r_nick")) return; const rd = {}; document.querySelectorAll("[data-rr]").forEach(c => rd[c.dataset.rr] = c.checked); draft = Object.assign(draft || {}, { read: rd, nick: $("#r_nick").value.trim(), email: $("#r_mail").value.trim(), gender: (document.querySelector("input[name=r_g]:checked") || {}).value || "x" }); };
+
+document.addEventListener("click", e => {
+  const c = e.target.closest(".avc"); if (c) { readDraft(); aboutAvatar(c.dataset.av, !!$("#reg") || !!$("#mepick")); return; }
+  const p = e.target.closest("[data-pick]");
+  if (p) {
+    const id = p.dataset.pick;
+    subPicker(id, sub => {
+      $("#modal").classList.add("hide");
+      if ($("#mepick") && ACC) { saveAcc(Object.assign({}, ACC, { avatar: id, sub: sub.sub || null, fear: sub.fear || null, power: sub.power || null })); route2(); return; }
+      draft = Object.assign(draft || {}, { avatar: id, sub: sub.sub || null, fear: sub.fear || null, power: sub.power || null });
+      const ch = $("#r_av"); if (ch) { ch.innerHTML = chosenHtml(draft); $("#reg").scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
+    if (!AV(id).side) { $("#modal").classList.add("hide"); }
+    return;
+  }
+  if (e.target.id === "r_go") {
+    readDraft(); const d = draft || {};
+    const err = !d.nick ? "נא לבחור כינוי" : !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(d.email || "") ? "נא לכתוב מייל תקין" : !d.avatar ? "נא לבחור דמות" : !unlocked(AV(d.avatar)) ? "הדמות שבחרת שייכת לספר שלא סימנת שקראת" : !$("#r_ok").checked ? "צריך לאשר את יצירת המשתמש" : "";
+    $("#r_err").textContent = err; if (err) return;
+    saveAcc(Object.assign({ at: new Date().toISOString(), newsletter: false, allowContact: false }, d)); draft = null;
+    toast("✨", "המשתמש נוצר!", "אפשר לשחק. בפרופיל אפשר להוסיף עוד פרטים.");
+    route2(); scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+const route2 = () => { const v = (location.hash.slice(1) || "portal").split("/")[0]; const el = $("#v-" + v); if (el && R2[v]) el.innerHTML = R2[v](); refreshWho(); };
+
+/* ---------- פרופיל ---------- */
+const BOOKS4 = [["fire", "טקס האש"], ["sand", "החול זוכר"], ["salt", "העיר ביער עצי המלח"], ["storm", "ליל הסער"]];
+const R_me = () => (isOwner.v ? adminPanel() : "") + R_me0();
+const adminPanel = () => { setTimeout(loadAdmin, 0); return `<div class="band"><div class="wrap"><section class="admin" id="adminp"><div class="eyebrow">✒️ רק לדניאל</div><h2>לוח הבקרה של הסופר</h2>
+  <div class="astats" id="a_stats"><span>טוען נתונים...</span></div>
+  <div class="ph2"><h3>הנרשמים</h3><div><button class="btn ghost" id="a_copy" type="button">העתקת המיילים של מי שביקש עדכון על "ליל הסער"</button> <span class="note" id="a_cok"></span></div></div>
+  <div class="atable" id="a_list"></div>
+  <h3 style="margin-top:26px">הודעות מהאתר</h3><div class="amsgs" id="a_msgs"><p class="note">טוען...</p></div>
+  <div class="card asettings"><h3>הגדרות</h3><p>${"לראות את האתר כמו מבקר שלא מחובר ל־Claude: בלי לוח הבקרה, בלי המשתמש שלך ובלי שמירה במאגר. התצוגה נשארת עד שסוגרים את הלשונית, או עד שלוחצים \"חזרה לתצוגה שלי\"."}</p><button class="btn ghost" type="button" onclick="setAnon(true)">👁 צפייה כמבקר אנונימי</button></div>
+  <h3 style="margin-top:26px">פרסום עדכון</h3>${updForm()}
+  <h3 style="margin-top:26px">העדכונים באתר</h3><div class="updgrid" data-updlist="0" data-admin>${updList(0, true)}</div></section></div></div>`; };
+let ADMIN = { rows: [] };
+async function loadMsgs(rows) {
+  const box = $("#a_msgs"); if (!box) return;
+  try { const ms = await Store.db.collection("messages").get(); const L = [];
+    ms.docs.forEach(d => { const v = d.data() || {}; (v.list || []).forEach(m => L.push(Object.assign({ uid: d.id, nick: v.nick, mail: v.mail }, m))); });
+    L.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    box.innerHTML = L.length ? L.map(m => `<article class="amsg"><div class="amh"><b>${esc(m.subject || "(בלי נושא)")}</b><time>${fmtWhen({ at: m.at })}</time></div><div class="amf">${esc(m.nick || "")} · <a href="mailto:${esc(m.mail || "")}?subject=${encodeURIComponent("Re: " + (m.subject || ""))}">${esc(m.mail || "")}</a></div><p>${esc(m.body || "").replace(/\n/g, "<br>")}</p></article>`).join("") : `<p class="note">עוד אין הודעות.</p>`;
+  } catch (e) { box.innerHTML = `<p class="note">טעינת ההודעות נכשלה.</p>`; }
+}
+async function loadAdmin() {
+  const st = $("#a_stats"); if (!st) return;
+  if (!window.Store || !Store.ready) { st.innerHTML = "<span>אין חיבור למאגר כרגע. נסו לרענן את הדף.</span>"; return; }
+  try {
+    const [pl, ct, fi, qu] = await Promise.all(["players", "contacts", "fire", "quiz"].map(c => Store.db.collection(c).get().catch(() => ({ docs: [] }))));
+    const P = {}; pl.docs.forEach(d => P[d.id] = d.data());
+    const rows = ct.docs.map(d => Object.assign({ id: d.id }, d.data(), { p: P[d.id] || {} })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    pl.docs.forEach(d => { if (!rows.find(r => r.id === d.id)) rows.push({ id: d.id, nick: d.data().nick, p: d.data() }); });
+    ADMIN.rows = rows;
+    loadMsgs(rows);
+    const news = rows.filter(r => r.news).length, readN = k => rows.filter(r => (r.read || r.p.read || {})[k]).length;
+    st.innerHTML = [["נרשמים", rows.length], ["רוצים עדכון על ליל הסער", news], ["שיחקו טקס האש", fi.docs.length], ["שיחקו בחידון", qu.docs.length], ["קראו טקס האש", readN("fire")], ["קראו החול זוכר", readN("sand")], ["קראו העיר ביער", readN("salt")]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+    const fmt = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ""; };
+    $("#a_list").innerHTML = rows.length ? `<table><thead><tr><th>כינוי</th><th>מייל</th><th>דמות</th><th>נק'</th><th>קרא</th><th>עדכון</th><th>הצטרף</th></tr></thead><tbody>${rows.map(r => `<tr><td><button class="plink" data-player="${esc(r.id)}" data-pname="${esc(r.nick || r.p.nick || "")}">${esc(r.nick || r.p.nick || "")}</button></td><td dir="ltr">${esc(r.email || "")}</td><td>${esc(r.p.side || "")}${r.p.sub ? " · " + esc(r.p.sub) : ""}</td><td>${+r.p.xp || 0}</td><td>${BOOKS4.filter(([k]) => (r.read || r.p.read || {})[k]).map(x => esc(x[1])).join(", ")}</td><td>${r.news ? "✓" : ""}</td><td>${fmt(r.at || r.p.at)}</td></tr>`).join("")}</tbody></table>` : `<p class="note">עוד אין נרשמים.</p>`;
+  } catch (e) { st.innerHTML = "<span>טעינת הנתונים נכשלה.</span>"; }
+}
+document.addEventListener("click", async e => {
+  if (e.target.id !== "a_copy") return;
+  const list = ADMIN.rows.filter(r => r.news && r.email).map(r => r.email).join(", ");
+  try { await navigator.clipboard.writeText(list); $("#a_cok").textContent = list ? "הועתק ✓" : "אין עדיין מיילים"; } catch (x) { $("#a_cok").textContent = list; }
+});
+const R_me0 = () => {
+  if (!ACC) return `<div class="band"><div class="wrap">${head("פרופיל", "עדיין אין לך משתמש", isOwner.v ? "כדי לשחק ולבחור את הדמות שלך, הירשם בעמוד המשחקים." : "")}<a class="btn fire" href="#games">להרשמה</a></div></div>`;
+  const v = xp(), next = RANKS.find(r => r[0] > v), b = window.badgeShelf ? badgeShelf("") : "";
+  const pb = ["easy", "medium", "hard"].map(l => [l, LS.get("pb_fire_" + l, null)]).filter(x => x[1] != null);
+  return `<div class="band"><div class="wrap"><div class="meh"><img src="${avImg()}" alt="" data-zoom="${avImg()}"><div><div class="eyebrow">${rankOf(v)}</div><h2>${esc(ACC.nick)}</h2>
+   <p>${esc(gx(AV(ACC.avatar).n))}${subText(ACC) ? " · " + esc(subText(ACC)) : ""}${ACC.fear ? ` · ${gx("הפחד שלך")}: "${esc(ACC.fear)}"` : ""}</p>
+   <div class="xpbar"><i style="width:${next ? Math.round((v - RANKS.filter(r => r[0] <= v).pop()[0]) / (next[0] - RANKS.filter(r => r[0] <= v).pop()[0]) * 100) : 100}%"></i></div>
+   <p><b>${v}</b> נקודות עולם${next ? ` · עוד ${next[0] - v} לדרגת ${gx(next[1])}` : ""}</p>
+   <div class="perks">${perkList(getPerks()).map(p => `<span>✦ ${esc(p)}</span>`).join("") || "<span>ללא יתרון מיוחד</span>"}</div></div></div>
+  <div class="split" style="align-items:start;margin-top:26px"><form class="card mef" onsubmit="return false"><h3>הפרטים שלי</h3>
+   <label>כינוי<input id="m_nick" maxlength="24" value="${esc(ACC.nick)}"></label>
+   <label>מייל<input id="m_mail" type="email" maxlength="80" value="${esc(ACC.email || "")}"></label>
+   <div class="pg">${[["m", "זכר"], ["f", "נקבה"], ["x", "אחר"]].map(([v, l]) => `<label><input type="radio" name="m_g" value="${v}" ${(ACC.gender || "x") === v ? "checked" : ""}> ${l}</label>`).join("")}</div>
+   <fieldset><legend>אילו ספרים ${gx("קראת")}?</legend><p class="note">הדמויות, החידונים והציטוטים נפתחים לפי הספרים שסימנת.</p>${bookPick("rb", ACC.read)}</fieldset>
+   <label class="ck"><input type="checkbox" id="m_news" ${ACC.newsletter ? "checked" : ""}> ${gx("אני רוצה/רוצה")} לקבל מייל כש"ליל הסער" יוצא לאור</label>
+   <label class="ck"><input type="checkbox" id="m_contact" ${ACC.allowContact ? "checked" : ""}> לאפשר לשחקנים אחרים לשלוח לי הודעה במייל מטבלת השיאים</label>
+   <p class="note">כשהאפשרות כבויה, אף שחקן לא רואה את המייל שלך.</p>
+   <button class="btn fire" id="m_save" type="button">שמירה</button> <span id="m_ok" class="note"></span></form>
+   <div><div class="card"><h3>שיאים אישיים</h3>${pb.length ? pb.map(([l, t]) => `<p>טקס האש · ${({ easy: "קל", medium: "בינוני", hard: "קשה" })[l]}: <b>${t} שנ'</b></p>`).join("") : `<p class="note">עוד אין שיאים. <a href="#fire">למשחק טקס האש</a></p>`}</div>
+   <div class="card badgebox" data-f="" style="margin-top:14px">${b}</div></div></div>
+  <section class="avsec" id="mepick"><h2>החלפת דמות</h2><p class="lead">דמויות מהספרים נפתחות בנקודות עולם.</p>${gallery(ACC.avatar)}</section>
+  <p style="margin-top:24px"><button class="btn ghost" id="m_del" type="button">מחיקת המשתמש מהמכשיר</button></p></div></div>`;
+};
+document.addEventListener("click", e => {
+  if (e.target.id === "m_save") {
+    const nick = $("#m_nick").value.trim(), email = $("#m_mail").value.trim();
+    if (!nick || !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) { $("#m_ok").textContent = "נא לבדוק כינוי ומייל"; return; }
+    const read = {}; document.querySelectorAll("[data-rb]").forEach(c => read[c.dataset.rb] = c.checked);
+    saveAcc(Object.assign({}, ACC, { nick, email, gender: (document.querySelector("input[name=m_g]:checked") || {}).value || "x", read, newsletter: $("#m_news").checked, allowContact: $("#m_contact").checked }));
+    $("#m_ok").textContent = "נשמר ✓"; setTimeout(() => { route2(); const m = $("#m_ok"); if (m) m.textContent = "נשמר ✓"; }, 400);
+  }
+  if (e.target.id === "m_del" && confirmDel()) { ACC = null; LS.set("acct", null); LS.set("player", null); refreshWho(); location.hash = "#games"; }
+});
+const confirmDel = () => { const b = $("#m_del"); if (b.dataset.sure) return true; b.dataset.sure = 1; b.textContent = "בטוח? לחיצה נוספת מוחקת"; return false; };
+
+/* ---------- פרופיל שחקן מטבלת השיאים ---------- */
+window.showPlayer = async (id, name) => {
+  let p = null;
+  if (id && window.Store && Store.ready) { try { const s = await Store.db.doc("players/" + id).get(); if (s.exists) p = s.data(); } catch (e) {} }
+  if (!p && ACC && (!id || id === (window.Store || {}).uid || name === ACC.nick)) p = { nick: ACC.nick, img: avImg(), side: AV(ACC.avatar).n, sub: subText(ACC), xp: xp(), read: ACC.read || {}, contact: false };
+  if (!p) { openModal(`<h3>${esc(name || "שחקן")}</h3><p class="note">לשחקן הזה אין עדיין פרופיל ציבורי.</p>`); return; }
+  const img = /^img\/[a-z0-9_\/.-]+$/i.test(p.img || "") ? p.img : "img/av/parade.jpg";
+  const mail = p.contact && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(p.mail || "") ? p.mail : "";
+  const read = BOOKS4.filter(([k]) => p.read && p.read[k]).map(x => x[1]);
+  openModal(`<div class="avabout"><img src="${img}" alt=""><div><div class="eyebrow">${esc(rankOf(+p.xp || 0))} · ${+p.xp || 0} נקודות עולם</div><h3>${esc(p.nick)}</h3><p>${esc(p.side || "")}${p.sub ? " · " + esc(p.sub) : ""}</p>
+   ${read.length ? `<p>קרא/ה: ${esc(read.join(" · "))}</p>` : ""}
+   ${mail ? `<a class="btn fire" href="mailto:${encodeURIComponent(mail).replace(/%40/g, "@")}?subject=${encodeURIComponent("הודעה מאתר עולם אחר")}">✉ שליחת הודעה במייל</a>` : `<p class="note">השחקן לא ${"אפשר"} קבלת הודעות.</p>`}</div></div>`);
+};
+document.addEventListener("click", e => { const r = e.target.closest("[data-player]"); if (r) showPlayer(r.dataset.player, r.dataset.pname); });
+
+/* ---------- עדכונים ---------- */
+let UPD = [], updAssets = null, UPD_HID = [];
+const ytId = u => (String(u).match(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,15})/) || [])[1];
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/.test(u || "") ? u : "";
+const safeImg = u => /^(https:\/\/[^\s"'<>]+|\/_blob\/[\w-]+|img\/[\w\/.-]+)$/.test(u || "") ? u : "";
+async function loadUpdates() {
+  let list = (window.UPDATES || []).map(u => Object.assign({ static: 1 }, u));
+  if (window.Store && Store.ready) { try { const q = await Store.db.collection("updates").get(); let hid = [];
+    q.docs.forEach(d => { if (d.id === "_hidden") hid = d.data().ids || []; else list.push(Object.assign({ id: d.id }, d.data())); });
+    list = list.filter(u => !(u.static && hid.includes(u.sid))); UPD_HID = hid; } catch (e) {} }
+  UPD = list.sort((a, b) => String(b.at || b.date).localeCompare(String(a.at || a.date)));
+  document.querySelectorAll("[data-updlist]").forEach(el => el.innerHTML = updList(+el.dataset.updlist || 0, el.hasAttribute("data-admin"), el.hasAttribute("data-short")));
+}
+const fmtD = d => { const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ""; };
+const fmtWhen = u => { const at = u.at ? new Date(u.at) : null; if (at && !isNaN(at)) return `${at.getDate()}.${at.getMonth() + 1}.${at.getFullYear()} · ${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`; return fmtD(u.date); };
+const uKey = u => u.id || u.sid || "";
+/* תוכן העדכון: שורה שמתחילה ב־## היא כותרת משנה; שורה ריקה מפרידה בין פסקאות */
+const updBody = t => String(t || "").split(/\n/).reduce((o, line) => { const L = line.trim(); if (/^##\s*/.test(L)) o.push(`<h4>${esc(L.replace(/^##\s*/, ""))}</h4>`); else if (!L) o.push(""); else { if (o.length && o[o.length - 1].startsWith("<p>")) o[o.length - 1] = o[o.length - 1].replace(/<\/p>$/, "<br>" + esc(L) + "</p>"); else o.push(`<p>${esc(L)}</p>`); } return o; }, []).filter(Boolean).join("");
+const updPlain = t => String(t || "").split(/\n/).filter(l => !/^##/.test(l.trim())).join(" ").replace(/\s+/g, " ").trim();
+const updCard = (u, adm, short) => { const y = ytId(u.video), img = safeImg(u.img), link = safeUrl(u.link), k = uKey(u);
+  if (short) { const pl = updPlain(u.text), ex = pl.length > 140 ? pl.slice(0, 140).replace(/\s\S*$/, "") + "…" : pl;
+    return `<article class="upd">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3><p>${esc(ex)}</p><a class="btn ghost umore" href="#updates/${esc(k)}">לקריאה בהרחבה ←</a></div></article>`; }
+  return `<article class="upd${short === false && !adm ? " full" : ""}" id="upd-${esc(k)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" data-zoom="${esc(img)}">` : ""}${y ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${esc(u.title)}" loading="lazy" allowfullscreen></iframe></div>` : ""}
+   <div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3><div class="utext">${updBody(u.text)}</div>
+   ${link ? `<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener">${esc(u.linkText || "לקישור")}</a>` : ""}${!y && safeUrl(u.video) ? ` <a class="btn ghost" href="${esc(safeUrl(u.video))}" target="_blank" rel="noopener">▶ לסרטון</a>` : ""}
+   ${adm && isOwner.v ? `<div class="uadm"><button class="uedit" data-uedit="${esc(k)}" type="button">✏️ עריכה</button><button class="udel" data-udel="${esc(u.id || "")}" data-usid="${esc(u.sid || "")}">מחיקה</button></div>` : ""}${u.edited ? `<small class="uedited">נערך ${fmtWhen({ at: u.edited })}</small>` : ""}</div></article>`; };
+const updList = (n, adm, short) => { const L = n ? UPD.slice(0, n) : UPD; return L.length ? L.map(u => updCard(u, adm, short)).join("") : `<p class="note">עוד אין עדכונים.</p>`; };
+window.updList = updList;
+let UPD_EDIT = null;
+const updForm = () => `<form class="card updf" id="updf" onsubmit="return false"><h3 id="u_head">עדכון חדש</h3><div class="prow"><label>כותרת<input id="u_t" maxlength="90"></label><label>תאריך<input id="u_d" type="date" value="${new Date().toISOString().slice(0, 10)}"></label></div>
+   <label>תוכן<textarea id="u_x" rows="8" maxlength="6000"></textarea></label>
+   <div class="utools"><button type="button" class="btn ghost" id="u_h">+ כותרת משנה</button><span class="note">שורה שמתחילה ב־## תוצג ככותרת. שורה ריקה מתחילה פסקה חדשה.</span></div>
+   <div class="prow"><label>קישור חיצוני (https)<input id="u_l" type="url" placeholder="https://..."></label><label>טקסט לקישור<input id="u_lt" maxlength="30" placeholder="לקריאה"></label></div>
+   <div class="prow"><label>קישור לסרטון (YouTube או אחר)<input id="u_v" type="url" placeholder="https://youtu.be/..."></label><label>תמונה<input id="u_i" type="file" accept="image/*"></label></div>
+   <div class="perr" id="u_err"></div><button class="btn fire" id="u_go" type="button">פרסום העדכון</button> <button class="btn ghost hide" id="u_cancel" type="button">ביטול העריכה</button> <span class="note" id="u_ok"></span><input type="hidden" id="u_img0"></form>`;
+const updFormReset = () => { UPD_EDIT = null; ["u_t", "u_x", "u_l", "u_lt", "u_v", "u_img0"].forEach(i => { const el = $("#" + i); if (el) el.value = ""; }); const f = $("#u_i"); if (f) f.value = ""; const d = $("#u_d"); if (d) d.value = new Date().toISOString().slice(0, 10);
+  const h = $("#u_head"); if (h) h.textContent = "עדכון חדש"; const g = $("#u_go"); if (g) g.textContent = "פרסום העדכון"; const c = $("#u_cancel"); if (c) c.classList.add("hide"); };
+const R_updates = () => `<div class="band"><div class="wrap">${head("מהשטח", "עדכונים", "חדשות על הסדרה, אירועים, ראיונות והספר הרביעי.")}
+  <div class="updfull" data-updlist="0">${updList(0, false, false)}</div></div></div>`;
+document.addEventListener("click", async e => {
+  if (e.target.id === "u_h") { const ta = $("#u_x"), p = ta.selectionStart, v = ta.value, pre = v.slice(0, p), ins = (pre && !pre.endsWith("\n") ? "\n\n" : "") + "## "; ta.value = pre + ins + v.slice(p); ta.focus(); ta.selectionStart = ta.selectionEnd = p + ins.length; return; }
+  const ed = e.target.closest("[data-uedit]");
+  if (ed && isOwner.v) { const u = UPD.find(x => uKey(x) === ed.dataset.uedit); if (!u) return; UPD_EDIT = u;
+    $("#u_t").value = u.title || ""; $("#u_d").value = String(u.date || "").slice(0, 10); $("#u_x").value = u.text || ""; $("#u_l").value = u.link || ""; $("#u_lt").value = u.linkText || ""; $("#u_v").value = u.video || ""; $("#u_img0").value = u.img || ""; $("#u_i").value = "";
+    $("#u_head").textContent = "עריכת עדכון: " + (u.title || ""); $("#u_go").textContent = "שמירת השינויים"; $("#u_cancel").classList.remove("hide"); $("#u_ok").textContent = u.img ? "התמונה הקיימת תישאר, אלא אם תבחרו תמונה חדשה." : "";
+    $("#updf").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (e.target.id === "u_cancel") { updFormReset(); $("#u_ok").textContent = ""; return; }
+  if (e.target.id === "u_go") {
+    const t = $("#u_t").value.trim(), err = $("#u_err"); if (!t) { err.textContent = "נא לכתוב כותרת"; return; }
+    const l = $("#u_l").value.trim(), v = $("#u_v").value.trim();
+    if ((l && !safeUrl(l)) || (v && !safeUrl(v))) { err.textContent = "קישורים חייבים להתחיל ב־https://"; return; }
+    if (!window.Store || !Store.ready) { err.textContent = "אין חיבור למאגר כרגע. נסו לרענן את הדף."; return; }
+    e.target.disabled = true; $("#u_ok").textContent = "מפרסם...";
+    try {
+      let img = $("#u_img0").value || ""; const f = $("#u_i").files[0];
+      if (f) { updAssets = updAssets || await claude.use("assets"); if (updAssets) { const r = await updAssets.upload(f); img = r.url || "/_blob/" + r.id; } }
+      const E = UPD_EDIT, now = new Date(), dd = $("#u_d").value;
+      const fields = { title: t, date: dd || now.toISOString().slice(0, 10), text: $("#u_x").value.trim(), link: l, linkText: $("#u_lt").value.trim(), video: v, img };
+      if (E) {
+        const keepAt = E.at && String(E.at).slice(0, 10) === fields.date ? E.at : new Date(fields.date + "T" + (E.at ? new Date(E.at).toTimeString().slice(0, 5) : "12:00")).toISOString();
+        if (E.id) await Store.db.doc("updates/" + E.id).set(Object.assign({}, fields, { at: keepAt, edited: now.toISOString() }));
+        else { await Store.db.doc("updates/u" + Date.now()).set(Object.assign({}, fields, { at: keepAt, edited: now.toISOString(), from: E.sid || "" })); if (E.sid) await Store.db.doc("updates/_hidden").set({ ids: [...new Set(UPD_HID.concat(E.sid))] }); }
+        updFormReset(); $("#u_ok").textContent = "השינויים נשמרו ✓"; await loadUpdates();
+      } else {
+        const id = "u" + Date.now();
+        const at = dd && dd !== now.toISOString().slice(0, 10) ? new Date(dd + "T" + now.toTimeString().slice(0, 5)).toISOString() : now.toISOString();
+        await Store.db.doc("updates/" + id).set(Object.assign({ at }, fields));
+        updFormReset(); $("#u_ok").textContent = "פורסם ✓"; await loadUpdates();
+      }
+    } catch (x) { err.textContent = "הפרסום נכשל. נסו שוב."; }
+    e.target.disabled = false;
+  }
+  const d = e.target.closest("[data-udel]");
+  if (d && isOwner.v && $("#adminp")) { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "למחוק?"; return; }
+    try { if (d.dataset.udel) await Store.db.doc("updates/" + d.dataset.udel).delete(); else if (d.dataset.usid) await Store.db.doc("updates/_hidden").set({ ids: [...new Set(UPD_HID.concat(d.dataset.usid))] }); await loadUpdates(); } catch (x) {} }
+});
+document.addEventListener("store-ready", loadUpdates);
+document.addEventListener("owner-ready", () => { refreshWho(); const v = location.hash.slice(1); if (v === "games" || v === "me") route2(); });
+loadUpdates();
+
+/* ---------- חיבור לנתב ---------- */
+var R_games; const R2 = { games: () => R_games(), me: R_me, updates: R_updates };
+window.R2 = R2;
+const head = (eyebrow, title, lead) => `<div class="sect-h"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</div></div>`;
+addEventListener("hashchange", () => { refreshWho(); const v = location.hash.slice(1).split("/")[0]; if (R2[v] && v !== "updates") route2(); });
+refreshWho(); { const v0 = location.hash.slice(1).split("/")[0]; if (R2[v0]) { route2(); if (v0 === "updates") { const id = location.hash.split("/")[1]; if (id) setTimeout(() => { const el = document.getElementById("upd-" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("uhl"); } }, 400); } } }
+if (window.ANON) { const b = document.createElement("div"); b.className = "anonbar"; b.innerHTML = `<span>👁 תצוגת מבקר אנונימי – כך רואה את האתר מי שלא מחובר. שום דבר לא נשמר.</span><button type="button" onclick="setAnon(false)">חזרה לתצוגה שלי</button>`; document.body.appendChild(b); }
+}
