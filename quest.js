@@ -501,14 +501,14 @@ function openLoc(id) {
   if (id === "stav" && !st.stavPaid) return tollFlow(id);
   const spots = Object.entries(SPOT).filter(([sid, s]) => s.at === id && spotOpen(sid));
   const nxt = Object.keys(MAPLOC).filter(k => k !== id && hasTask(k)).map(k => MAPLOC[k].n);
-  $("#qscene").innerHTML = `<div class="qloc" style="--bg:url(${L.img})"><div><div class="eyebrow">${L.sub}</div><h3>${L.n}</h3></div><button class="qmapgo" type="button"><img src="img/it/ui_map.webp" alt="">למפה</button></div>
+  $("#qscene").innerHTML = `<div class="qloc" style="--bg:url(${L.img})"><div><div class="eyebrow">${L.sub}</div><h3>${L.n}</h3></div><div class="qlocbtns">${st.fin ? `<button class="qmapgo qnewgo" id="qnewgo" type="button"><span>✦</span>להתחיל מסע חדש</button>` : ""}<button class="qmapgo" type="button"><img src="img/it/ui_map.webp" alt="">למפה</button></div></div>
    ${nxt.length && !TASKS.some(t => avail(t) && SPOT[t.at].at === id) ? `<div class="qrumor">🗺 אין כאן משימות פתוחות. ${g("פתח/י")} את המפה – יש משימות ב: ${esc(nxt.join(", "))}.</div>` : ""}
    ${ACCESS[id] && !canEnter(id) ? `<div class="qrumor qlocked">🚫 ${esc(ACCESS[id].msg)} ${g("את/ה")} ${g("יכול/ה")} לדבר עם מי שמגיע אל הגדר.${(ACCESS[id].lie || []).includes(avId()) ? (!st.lieBan ? ` <button class="btn ghost" id="qlie" type="button">לנסות שוב בשער</button>` : has("oblivion") ? ` <button class="btn ghost qforget" id="qlie" type="button"><img src="img/it/oblivion.webp" alt="">להשתמש בנשיקת השיכחון על השומר</button>` : ` השומר זוכר את הפרצוף שלך. רק משהו שגורם לשכוח יעזור כאן.`) : ""}</div>` : ""}
    <div class="qspots">${spots.map(([sid, s]) => { const n = TASKS.filter(t => t.at === sid && avail(t)).length, lk = inside(sid) && !canEnter(inside(sid)); return `<button class="qspot${lk ? " locked" : ""}" data-s="${sid}"><img src="${s.img}" alt=""><div><b>${s.n}</b><small>${esc(s.t)}</small>${lk ? `<span class="qbadge lk">🔒 סגור בשבילך</span>` : n ? `<span class="qbadge">${n} ${n > 1 ? "משימות" : "משימה"}</span>` : ""}</div></button>`; }).join("")}</div>
    ${rumor(id)}`;
   const lb = $("#qlie"); if (lb) lb.onclick = () => { if (st.lieBan) { st.lieBan = 0; st.gave.oblivion = 1; save(); return talk("guard", ["(מגע קל בצוואר. השומר ממצמץ, מבולבל.)", "מה... מי אתה? לא ראיתי אותך פה אף פעם."], () => lieFlow(id)); } lieFlow(id); };
   $("#qscene").querySelectorAll(".qspot").forEach(b => b.onclick = () => openSpot(b.dataset.s));
-  $("#qscene").querySelector(".qmapgo").onclick = openMap; addClue("r_" + id, RUMORS[id]);
+  $("#qscene").querySelector(".qmapgo:not(.qnewgo)").onclick = openMap; const ng = $("#qnewgo"); if (ng) ng.onclick = () => { if (!ng.dataset.sure) { ng.dataset.sure = 1; ng.lastChild.textContent = "בטוח? לחיצה נוספת מתחילה מחדש"; return; } LS.set("quest", null); initQuest(); }; addClue("r_" + id, RUMORS[id]);
   scrollScene();
 }
 const RUMORS = { aviv: "שמועה ברחוב: \"ספינת הגאולה נראתה מול החוף, תחת דגל שחור. כשהיא מופיעה – משהו גדול עומד לקרות.\"", stav: "שמועה בשוק: \"בליל הסער בוחרים כאן את שומר הקורבן. אף אחד לא רוצה שיבחרו בו.\"", nechalim: "שמועה בחדר האוכל: \"השנה מגדלים בקיבוץ יותר עצים לבנייה מתמיד. מישהו מתכונן לסערה גדולה.\"", tsukim: "שמועה בין החניכות: \"בטקס האש של מחוז צפון עולים לגובה. מי שמפחדת מגבהים – שתתחיל להתאמן.\"", seara: "שמועה בין ההרים: \"בעין־סערה הרוח נשמעת אחרת. כאילו היא מדברת.\"" };
