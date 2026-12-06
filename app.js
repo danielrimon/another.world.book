@@ -145,7 +145,7 @@ const LOOKS = {
   "דוריאן": { hair: "#1a120c", eye: "#5a4a3a", long: 0, beard: 1 }, "שי דבראל": { hair: "#d8d8d8", eye: "#e8e8f0", blind: 1, beard: 1 },
   "סימון קאי": { hair: "#e8d08a", eye: "#6a8aa0", f: 1, short: 1 }, "ליסה חמד": { hair: "#3a2414", eye: "#7a5a3a", f: 1, long: 1, curly: 1 },
   "אמיר": { hair: "#120c08", eye: "#5a3a1a", curly: 1 }, "הוד כוכב": { hair: "#0c0c0c", eye: "#4a4a5a", mustache: 1 },
-  "קונלי": { hair: "#5a3a1a", eye: "#7a8a5a" }, "הרוח הסוערת": { hood: 1, eye: "#ff4040" }, "נילי רוקני": { hair: "#6a3a1a", eye: "#7a9a5a", f: 1, long: 1 }
+  "קונלי": { hair: "#5a3a1a", eye: "#7a8a5a" }, "הרוח הסוערת": { hood: 1, eye: "#ff4040" }, "נילי מילק": { hair: "#6a3a1a", eye: "#7a9a5a", f: 1, long: 1 }
 };
 const FEM = /^(קלריס|קלרה|לריאן|חני|מרינה|אופל|דינור|צוף|נילי|אושר|אליאן|סימון|ליסה|מאיר-|לילית|נירית|סימונה|סיגל|עדי|לילך|דליה|מירה|סימה|טליה|נתנאלה|לידר|מריסה|דינה|אדווה|נוגה|ברוריה|שרה|תהילה|נלי|ויקטוריה|לידן|גאולה|לונה|לילה|שרונה|מרגלית|בתי|זהורית|נרקיס|דניה|ברכה|טלין|נאמנה|עתירה|אלמה|ברית|אלית|מיקה|שלומית|טאיה|אליענה|ליטל|ברין|יורית|תגל|ילין|יראת|ארמינה|יופיה|יהלומית|שילת|ברטה|שרי|לירי|רימונה|יהודית|טלי|קורני|אלינה|תמי|גיטל|אוקסנה|ארבל|אידה|טינה|טבת|אשירה|ליזה|אמירה|ספיר|אמת|ורד|צלילית|טיאל|מיכל|נטע|מרי|גילת|סביון|תיקי|סיוונה|רימונה|שמחה|שמש|לילן|אלין|נימה|מיטל|לימור|ליאורה)/;
 window.portrait = (name, color) => {
@@ -408,7 +408,7 @@ function treeHtml(id) {
   const T = TREES.find(x => x.id === id), f = FAM.fams.find(x => x.id === id);
   const sur = T.title.replace("ראשוני ", "").replace("משפחת ", "").replace(" הנשיאותית", "").trim();
   if (treeMode === "book") {
-    return `<div class="bookpage"><div class="eyebrow" style="margin-bottom:6px">${esc(T.title)}</div><div class="bp-scroll"><div class="bp" style="aspect-ratio:${T.ar}"><img src="img/tree_${id}.jpg" alt="אילן היוחסין של ${esc(T.title)} כפי שהוא מופיע בספר">
+    return `<div class="bookpage"><div class="eyebrow" style="margin-bottom:6px">${esc(T.title)}</div><div class="bp-scroll"><div class="bp" style="aspect-ratio:${T.ar}"><img src="img/tree_${id}.jpg?v=2" alt="אילן היוחסין של ${esc(T.title)} כפי שהוא מופיע בספר">
      ${T.spots.map((s, i) => `<button data-fam="${id}" class="spot${BIOS[s.t] ? " has" : ""}${(window.PORTRAITS || {})[s.t] ? " pic" : ""}" data-nm="${esc(s.t)}" style="left:${s.l}%;top:${s.tp}%;width:${s.w}%;height:${s.h}%;animation-delay:${-(i % 7) * .6}s" aria-label="${esc(s.t)}"></button>`).join("")}</div></div>
      <p class="legend">✦ ניצוץ זהוב – דמות עם תיאור מתוך הספרים. במסך צר אפשר לגלול את האילן הצידה.</p></div>`;
   } else {

@@ -22,6 +22,8 @@ const Q_ITEMS = {
   basket: { n: "סל נצרים", t: "סל קלוע עם מכסה. הסוחרים אוהבים אותו.", img: "img/it/m/basket.webp" },
   saltbag: { n: "שק מלח", t: "שק יוטה מלא גבישי מלח מתל־סתיו.", img: "img/it/m/saltbag.webp" },
   stormbook: { n: "סדרי התנהגות בליל הסער", t: "ספר הדרכה מאת תאי אואל – על הלילה, על התפילות ועל מעשי הפולחן.", img: "img/it/m/oldbook.webp" },
+  psword: { n: "חרב שודדי הים", t: "חרב מעוקלת עם גולגולות על הניצב – מתנה משודדי הים שגונבים מהאליטה ונותנים לנזקקים.", img: "img/it/psword.webp" },
+  arrow: { n: "חץ", t: "חץ בודד עם נוצות אפורות.", img: "img/it/arrow.webp" },
   scroll: { n: "מגילת רמז", t: "מגילה קטנה עם רמז. משתמשים בה במקום רמז רגיל – בלי לאבד נקודות. נעלמת אחרי שימוש.", img: "img/it/scroll.webp" },
   quiver: { n: "אשפת החצים", t: "אשפה מלאה בחצים, מתנה מלוחמי עין־צוקים.", img: "img/it/quiver.webp" }
 };
@@ -31,6 +33,7 @@ const NPC = {
   merchant: { n: "סוחר בשוק", r: "שוק הבשר בתל־אביב", img: "img/npc/merchant.jpg" },
   trader: { n: "סוחרת מנמל אפקה", r: "רביבים", img: "img/npc/stavseller.jpg" },
   pirate: { n: "שודד ים", r: "נמל אפקה", img: "img/av/pirate.jpg" },
+  dorian: { n: "דוריאן", r: "קשת המורדים · מדבר בשפת הסימנים", img: "img/av/dorian.jpg" },
   ruler: { n: "בן השליטים", r: "אורח מתל־משווה", img: "img/av/ruler.jpg" },
   libr: { n: "שומר המגילות", r: "ספריית דפפה ודפוס", img: "img/av/navigator.jpg" },
   spirit: { n: "איש רוח", r: "המקדש הצף", img: "img/av/spirit.jpg" },
@@ -83,6 +86,7 @@ const ACCESS = {
 };
 /* ---------- היתרונות של כל דמות במסע ---------- */
 const QPERK = {
+  dorian: { d: "עין של קשת: ניסיון נוסף בחידות חיפוש, ו־+5 שניות במבחנים עם זמן.", find: 1, time: 5 },
   soldier_m: { d: "+5 שניות לכל שאלה במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5 },
   soldier_f: { d: "+5 שניות לכל שאלה במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5 },
   rebel: { d: "ניסיון נוסף בחידות חיפוש. ובשער הקיבוץ – אפשר לנסות לשקר.", find: 1 },
@@ -104,13 +108,13 @@ const avId = () => (window.accAvatar && accAvatar()) || "";
 const PK = () => QPERK[avId()] || {};
 const canEnter = k => { const A = ACCESS[k]; if (!A) return true; return A.allow.includes(avId()) || (k === "nechalim" && st.lied) || (k === "ruby" && st.masked); };
 /* ---------- השוק בתל־אביב ---------- */
-const PRICE = { stormbook: 15, oldbook: 50, candle: 15, apple: 8, jam: 25, log: 18, basket: 20, saltbag: 35, oblivion: 70, hourglass: 40, pirates: 60, stone: 20, sevivon: 50, bow: 45, mask: 35, knives: 55, quiver: 30, scroll: 15 };
+const PRICE = { psword: 80, arrow: 10, stormbook: 15, oldbook: 50, candle: 15, apple: 8, jam: 25, log: 18, basket: 20, saltbag: 35, oblivion: 70, hourglass: 40, pirates: 60, stone: 20, sevivon: 50, bow: 45, mask: 35, knives: 55, quiver: 30, scroll: 15 };
 const KEEP = ["flower", "shield", "salt", "dagger", "key"];
 /* חפץ שדמות עוד מבקשת במפורש – שמור למשימה */
 const needBy = k => TASKS.find(t => !st.done[t.id] && t.type === "give" && typeof t.want === "string" && t.want === k && !(t.flag && !(st.flags || {})[t.flag]) && !(t.out && canEnter(t.out)) && !(inside(t.at) && !canEnter(inside(t.at))));
 const isQuestItem = k => KEEP.includes(k) || !!needBy(k);
 const itemTag = k => KEEP.includes(k) ? `<span class="qtag quest">🎯 חפץ נבואה – למשימות</span>` : needBy(k) ? `<span class="qtag quest">🎯 דרוש למשימה: ${esc(needBy(k).n)}</span>` : PRICE[k] ? `<span class="qtag trade">🪙 אפשר למכור ולסחור</span>` : "";
-const SHOP = [{ k: "stormbook", p: 20 }, { k: "scroll", p: 25 }, { k: "stone", p: 30 }, { k: "candle", p: 12 }, { k: "apple", p: 6 }, { k: "log", p: 15 }];
+const SHOP = [{ k: "arrow", p: 12 }, { k: "stormbook", p: 20 }, { k: "scroll", p: 25 }, { k: "stone", p: 30 }, { k: "candle", p: 12 }, { k: "apple", p: 6 }, { k: "log", p: 15 }];
 const USES = { stormbook: "כשמישהו ישאל מי כתב אותו – פשוט פותחים ומסתכלים על הכריכה.", oldbook: "בשאלות מתוך הספרים: פותחים אותו ושתי תשובות שגויות נעלמות.", candle: "בחידות חיפוש: מדליקים אותו ושני אריחים שגויים מחשיכים.", apple: "חניך רעב בקיבוץ ישמח לקבל אותו.", jam: "חניך רעב בקיבוץ ישמח לקבל אותה. וגם נמכרת יפה.", log: "במחנה בתל־סתיו צריכים עצים למדורה.", basket: "נמכר בשוק.", saltbag: "נמכר בשוק במחיר טוב.", hourglass: "+10 שניות לכל שאלה במבחנים עם זמן – כל עוד הוא בתרמיל.", stone: "בחידות חיפוש: זורקים אותו כדי לפוצץ אריח אחד שגוי.", scroll: "במקום רמז רגיל – בלי לאבד נקודות.", mask: "תחפושת: נכנסים איתה לאחוזת אגם האודם.", oblivion: "אחרי טעות: כולם שוכחים אותה והנקודות חוזרות. ובשער עין־נחלים – השומר שוכח שתפס אותך משקר." };
 const CH = [
   { n: "פרק א׳ · הברק האדום", goal: "לגלות למה הברק האדום הופיע מעל הים", start: "aviv" },
@@ -350,6 +354,18 @@ const TASKS = [
   { id: "c_inf_mask", ch: 2, at: "s_market", npc: "parade", n: "דיווח לצועד במסכה", type: "talk", flag: "inf_mask", pts: 30, bonus: 1, coins: 50,
     clue: "הצועד במסכה שמע על המורד – ונעלם בין עצי המלח בלי לומר מילה.",
     pre: ["(הצועד מקשיב. המסכה לא זזה.)", "(הוא מניח בידך שקית מטבעות כבדה, מסתובב, ונעלם בין גזעי עצי המלח.)", "(משום מה, השקית מרגישה כבדה יותר ממה שהיא.)"] },
+  { id: "t_dorian", ch: 2, at: "ta_hamvekar", npc: "dorian", n: "הקשת השותק", type: "choice", pts: 35, bonus: 1,
+    pre: ["(בפינת \"חם וקר\" יושב בחור גבוה עם קשת ארוכה. הוא לא אומר מילה – דוריאן מדבר רק בשפת הסימנים.)", "(הוא מסתכל עליך בחשדנות, ואז מסמן בידיו – ומישהו ליד הדלפק מתרגם בשקט:)", "\"אני לא בוטח בך. אם אתה באמת בצד שלנו – תגיד לי: במה מאמין הפלג הצפוני?\""],
+    q: "(דוריאן מסמן:) במה מאמין הפלג הצפוני של המורדים?", opts: ["בדרכי פעולה הומניטריות – ובחילוץ חניכים מהקיבוצים", "בכיבוש תל־משווה בכוח הנשק", "בגניבה מהאליטה ומכירה בשוק", "בהשמדת מקדשי הרוח"],
+    post: ["(דוריאן מהנהן לאט. הידיים שלו נרגעות.)", "(הוא מסמן: \"טוב. אולי אתה בכל זאת אחד משלנו.\")"] },
+  { id: "t_dorian2", ch: 2, at: "ta_hamvekar", npc: "dorian", n: "סוד של קשת", type: "give", want: ["bow", "quiver", "arrow"], req: ["t_dorian"], pts: 40, bonus: 1,
+    clue: "דוריאן (בשפת הסימנים): יש שמועה על שודדי ים שגונבים מהאליטה ונותנים לנזקקים. אם תפגוש כזה – תן לו כסף בשביל הנזקקים, והוא יביא לך חרב שודדי ים.",
+    pre: ["(דוריאן מצביע על התרמיל שלך, ואז על הקשת שעל גבו. הוא מסמן:)", "\"קשת, אשפה, אפילו חץ אחד. מה שיש לך. בתמורה – אספר לך סוד.\""],
+    ask: "(דוריאן מחכה. מה תיתן לו?)", wrong: "(דוריאן מניד בראשו ומסמן: \"משהו של קשתים.\")",
+    post: ["(דוריאן מסמן לאט, כדי שתבין כל תנועה:)", "\"יש שמועה על שודדי ים שגונבים מהאליטה – ונותנים לנזקקים.\"", "\"אם תפגוש שודד ים כזה, תן לו כסף, והוא ייתן אותו לנזקקים. בתמורה הוא יביא לך חרב שודדי ים.\""] },
+  { id: "t_robin", ch: 2, at: "ta_revivim", npc: "pirate", n: "כסף לנזקקים", type: "pay", cost: 30, coinOnly: 1, req: ["t_dorian2"], pts: 45, bonus: 1, item: "psword",
+    pre: ["(אתה מספר לשודד הים מה סימן לך דוריאן. הוא מחייך חיוך עקום.)", "דוריאן, אה? הוא לא מדבר הרבה – אבל הוא יודע מי אנחנו.", "מה שאנחנו לוקחים מהאליטה – הולך לנזקקים. אם תרצה לעזור, תן כסף. אני אדאג שיגיע למי שצריך."],
+    post: ["(הוא סופר את המטבעות ומכניס אותם לשק קטן שעליו מצוירת גולגולת.)", "זה יגיע למשפחה רעבה בנמל עוד הלילה. וזה בשבילך – חרב של שודדי ים. תשמור עליה."] },
   { id: "d_pirate", ch: 3, at: "n_tsukim", npc: "pirate", n: "שודד ים בשער", type: "pay", cost: 25, pts: 30, bonus: 1, item: "scroll",
     clue: "שודד הים: בליל הסער רכבת הקיטור לא פועלת, וגם הצבאות לא יוצאים לקרב – נלחמים רק לפניו.",
     pre: ["לא ציפית לראות שודד ים בקיבוץ בנות, אה?", "יש לי סוד על ליל הסער, ומגילה שנמצאה על ספינה. 25 שקלים חזקים – והם שלך."],
@@ -682,9 +698,9 @@ function play(t) {
   if (t.type === "pay") {
     const c = st.coins || 0;
     frame(t, `<h3 class="qq">${t.cost} שקלים חזקים</h3><p class="note">יש לך ${c} שקלים חזקים.</p>
-      <div class="qopts qbranch"><button type="button" id="qpay" ${c < t.cost ? "disabled" : ""}>לשלם ${t.cost} שקלים חזקים</button><button type="button" id="qpitem">${esc(t.itemLabel || "לתת חפץ מהתרמיל במקום")}</button>${t.riddle ? `<button type="button" id="qpride">לפתור חידה במקום לשלם</button>` : ""}</div>`);
+      <div class="qopts qbranch"><button type="button" id="qpay" ${c < t.cost ? "disabled" : ""}>לשלם ${t.cost} שקלים חזקים</button>${t.coinOnly ? "" : `<button type="button" id="qpitem">${esc(t.itemLabel || "לתת חפץ מהתרמיל במקום")}</button>`}${t.riddle ? `<button type="button" id="qpride">לפתור חידה במקום לשלם</button>` : ""}</div>`);
     $("#qpay").onclick = () => { if ((st.coins || 0) < t.cost) return; st.coins -= t.cost; save(); hud(); if (window.SND) SND.fx.ok(); finish(t, true, t.pts); };
-    $("#qpitem").onclick = () => play(Object.assign({}, t, { _back: t, type: "give", want: t.giveWant || "any", noKeep: 1, pre: null, ask: t.itemAsk || "חפץ במקום כסף? תראה לי מה יש לך.", wrong: t.itemWrong || "את זה לא – זה שמור למשימה. תן משהו שאפשר לסחור בו." }));
+    const pib = $("#qpitem"); if (pib) pib.onclick = () => play(Object.assign({}, t, { _back: t, type: "give", want: t.giveWant || "any", noKeep: 1, pre: null, ask: t.itemAsk || "חפץ במקום כסף? תראה לי מה יש לך.", wrong: t.itemWrong || "את זה לא – זה שמור למשימה. תן משהו שאפשר לסחור בו." }));
     const rb = $("#qpride"); if (rb) rb.onclick = () => play(Object.assign({}, t, t.riddle, { pre: null, _back: t }));
     return;
   }
