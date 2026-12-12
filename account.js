@@ -292,16 +292,16 @@ async function loadMember() {
       + `<p class="note">הפונטים מיועדים לשימוש האישי שלך לפי תנאי הרישיון. אין להעביר את הקבצים הלאה.</p>`;
   } catch (e) { console.error("mb", e); out.innerHTML = `<p class="note">טעינת הפונטים נכשלה. נסו לרענן.</p>`; }
 }
-const fontAdmin = () => window.FBA ? `<h3 style="margin-top:26px">הורדת פונטים</h3><p class="note">1. מעלים את קובצי הפונט (עד 700KB לקובץ). 2. מסמנים לכל משתמש רשום אילו פונטים פתוחים לו. הסימון נשמר מיד, והמשתמש רואה את כפתורי ההורדה באזור האישי שלו.</p><div id="fa_files"><p class="note">טוען...</p></div><h3 style="margin-top:18px">משתמשים רשומים במייל</h3><div class="atable" id="fa_users"><p class="note">טוען...</p></div>` : "";
+const fontAdmin = () => window.FBA ? `<ol class="asteps"><li>מעלים את קובצי הפונט, עד 700KB לקובץ.</li><li>מסמנים לכל משתמש רשום אילו פונטים פתוחים לו. הסימון נשמר מיד.</li><li>המשתמש רואה את כפתורי ההורדה באזור האישי שלו.</li></ol><h4>קבצים להורדה</h4><div id="fa_files"><p class="note">טוען...</p></div><h4>משתמשים רשומים במייל</h4><div class="atable" id="fa_users"><p class="note">טוען...</p></div>` : "";
 async function loadFontAdmin() {
   if (!window.FBA || !$("#fa_files")) return;
   try {
     const idx = await Promise.all(fontIds().map(async id => [id, await FBA.index(id)]));
-    $("#fa_files").innerHTML = idx.map(([id, files]) => `<div class="fafont"><b>${esc(fontName(id))}</b> ${files.map(f => `<span class="fachip">${esc(f.name)} <small>${kb(f.size)}</small> <button type="button" data-fadel="${esc(f.id)}" data-faf="${id}" title="מחיקה">✕</button></span>`).join("") || `<span class="note">אין קבצים</span>`}
-      <label class="btn ghost faup">+ העלאת קבצים<input type="file" multiple hidden data-faup="${id}"></label></div>`).join("");
-    const [mem, gr] = await Promise.all([FBA.members(), FBA.grants()]);
+    $("#fa_files").innerHTML = idx.map(([id, files]) => `<div class="fafont"><b>${esc(fontName(id))}</b> ${files.map(f => `<span class="fachip">${esc(f.name)} <small>${kb(f.size)}</small> <button type="button" data-fadel="${esc(f.id)}" data-faf="${id}" title="מחיקה" aria-label="מחיקת ${esc(f.name)}">✕</button></span>`).join("") || `<span class="note">אין קבצים</span>`}
+      <label class="btn ghost faup">+ העלאת קבצים<input type="file" multiple class="favh" data-faup="${id}" aria-label="העלאת קבצים לפונט ${esc(fontName(id))}"></label></div>`).join("");
+    const [mem, gr] = await Promise.all([FBA.members(), FBA.grants()]); aBadge("fonts", mem.length);
     mem.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    $("#fa_users").innerHTML = mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")}</td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`;
+    $("#fa_users").innerHTML = mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")}</td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" aria-label="${esc(fontName(id))} עבור ${esc(m.email || "")}" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`;
   } catch (e) { $("#fa_files").innerHTML = `<p class="note">טעינה נכשלה. צריך לעדכן את חוקי Firestore (הקובץ firestore.rules).</p>`; }
 }
 document.addEventListener("change", async e => {
@@ -327,20 +327,34 @@ document.addEventListener("click", async e => {
     location.reload();
   } catch (x) { err.textContent = msg(x && x.code); }
 });
-const adminPanel = () => { setTimeout(loadAdmin, 0); return `<div class="band"><div class="wrap"><section class="admin" id="adminp"><div class="eyebrow">✒️ רק לדניאל</div><h2>לוח הבקרה של הסופר</h2>
-  <div class="astats" id="a_stats"><span>טוען נתונים...</span></div>
-  <div class="ph2"><h3>הנרשמים</h3><div><button class="btn ghost" id="a_copy" type="button">העתקת המיילים של מי שביקש עדכון על "ליל הסער"</button> <span class="note" id="a_cok"></span></div></div>
-  <div class="atable" id="a_list"></div>
-  <h3 style="margin-top:26px">הודעות מהאתר</h3><div class="amsgs" id="a_msgs"><p class="note">טוען...</p></div>
-  <div class="card asettings"><h3>הגדרות</h3><p>${"לראות את האתר כמו מבקר שלא מחובר ל־Claude: בלי לוח הבקרה, בלי המשתמש שלך ובלי שמירה במאגר. התצוגה נשארת עד שסוגרים את הלשונית, או עד שלוחצים \"חזרה לתצוגה שלי\"."}</p><button class="btn ghost" type="button" onclick="setAnon(true)">👁 צפייה כמבקר אנונימי</button></div>
-  ${fontAdmin()}<h3 style="margin-top:26px">פרסום עדכון</h3>${updForm()}
-  <h3 style="margin-top:26px">העדכונים באתר</h3><div class="uadmlist" data-updlist="0" data-admin>${updList(0, true)}</div></section></div></div>`; };
+const ATABS = () => [["over", "📊", "סקירה"], ["users", "👥", "נרשמים"], ["msgs", "✉️", "הודעות"]].concat(window.FBA ? [["fonts", "🔤", "פונטים"]] : []).concat([["upd", "📢", "עדכונים"], ["set", "⚙️", "הגדרות"]]);
+const aTab = () => { const t = sessionStorage.getItem("atab") || "over"; return ATABS().some(x => x[0] === t) ? t : "over"; };
+const aPanel = (id, title, desc, body) => `<div class="apanel" role="tabpanel" id="ap_${id}" aria-labelledby="at_${id}" ${aTab() === id ? "" : "hidden"}><div class="aph"><h3>${title}</h3>${desc ? `<p class="note">${desc}</p>` : ""}</div>${body}</div>`;
+const adminPanel = () => { setTimeout(loadAdmin, 0); const cur = aTab(); return `<div class="band"><div class="wrap"><section class="admin" id="adminp" aria-label="לוח הבקרה">
+  <div class="ahead"><div><div class="eyebrow">✒️ רק לדניאל</div><h2>לוח הבקרה של הסופר</h2></div></div>
+  <div class="atabs" role="tablist" aria-label="אזורי לוח הבקרה">${ATABS().map(([id, ic, nm]) => `<button type="button" role="tab" id="at_${id}" aria-controls="ap_${id}" aria-selected="${id === cur}" tabindex="${id === cur ? 0 : -1}" data-atab="${id}"><span aria-hidden="true">${ic}</span> ${nm}<i class="abadge" id="ab_${id}" hidden></i></button>`).join("")}</div>
+  ${aPanel("over", "סקירה כללית", "מספרים עיקריים מהאתר. לחיצה על כרטיס פותחת את האזור המתאים.", `<div class="astats" id="a_stats"><span>טוען נתונים...</span></div>`)}
+  ${aPanel("users", "הנרשמים למשחקים", "כל מי שיצר דמות באתר. לחיצה על כינוי מציגה את הפרופיל.", `<div class="atools"><button class="btn ghost" id="a_copy" type="button">📋 העתקת המיילים של מי שביקש עדכון על "ליל הסער"</button> <span class="note" id="a_cok" role="status"></span></div><div class="atable" id="a_list"></div>`)}
+  ${aPanel("msgs", "הודעות מהאתר", "הודעות שנשלחו מטופס יצירת הקשר. לחיצה על המייל פותחת תשובה.", `<div class="amsgs" id="a_msgs"><p class="note">טוען...</p></div>`)}
+  ${window.FBA ? aPanel("fonts", "הורדת פונטים", "", fontAdmin()) : ""}
+  ${aPanel("upd", "עדכונים באתר", "פרסום עדכון חדש לעמוד הבית, ועריכה או מחיקה של עדכונים קיימים.", `<div class="asplit"><div>${updForm()}</div><div><h4>העדכונים שפורסמו</h4><div class="uadmlist" data-updlist="0" data-admin>${updList(0, true)}</div></div></div>`)}
+  ${aPanel("set", "הגדרות", "", `<div class="card asettings"><h4>צפייה כמבקר</h4><p>לראות את האתר כמו מבקר שלא מחובר: בלי לוח הבקרה, בלי המשתמש שלך ובלי שמירה במאגר. התצוגה נשארת עד שסוגרים את הלשונית, או עד שלוחצים "חזרה לתצוגה שלי".</p><button class="btn ghost" type="button" onclick="setAnon(true)">👁 צפייה כמבקר אנונימי</button></div>`)}
+  </section></div></div>`; };
+const aGo = id => { sessionStorage.setItem("atab", id);
+  document.querySelectorAll("[data-atab]").forEach(b => { const on = b.dataset.atab === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll(".apanel").forEach(p => p.hidden = p.id !== "ap_" + id); };
+const aBadge = (id, n) => { const b = document.getElementById("ab_" + id); if (b) { b.hidden = !n; b.textContent = n; } };
+document.addEventListener("click", e => { const t = e.target.closest("[data-atab],[data-ago]"); if (!t) return; const id = t.dataset.atab || t.dataset.ago; aGo(id); if (t.dataset.ago) document.getElementById("at_" + id)?.focus(); });
+document.addEventListener("keydown", e => { const t = e.target.closest && e.target.closest("[data-atab]"); if (!t || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return; e.preventDefault();
+  const L = [...document.querySelectorAll("[data-atab]")], i = L.indexOf(t), n = e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : (i + (e.key === "ArrowLeft" ? 1 : -1) + L.length) % L.length;
+  L[n].focus(); aGo(L[n].dataset.atab); });
 let ADMIN = { rows: [] };
 async function loadMsgs(rows) {
   const box = $("#a_msgs"); if (!box) return;
   try { const ms = await Store.db.collection("messages").get(); const L = [];
     ms.docs.forEach(d => { const v = d.data() || {}; (v.list || []).forEach(m => L.push(Object.assign({ uid: d.id, nick: v.nick, mail: v.mail }, m))); });
     L.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    ADMIN.msgN = L.length; aBadge("msgs", L.length);
     box.innerHTML = L.length ? L.map(m => `<article class="amsg"><div class="amh"><b>${esc(m.subject || "(בלי נושא)")}</b><time>${fmtWhen({ at: m.at })}</time></div><div class="amf">${esc(m.nick || "")} · <a href="mailto:${esc(m.mail || "")}?subject=${encodeURIComponent("Re: " + (m.subject || ""))}">${esc(m.mail || "")}</a></div><p>${esc(m.body || "").replace(/\n/g, "<br>")}</p></article>`).join("") : `<p class="note">עוד אין הודעות.</p>`;
   } catch (e) { box.innerHTML = `<p class="note">טעינת ההודעות נכשלה.</p>`; }
 }
@@ -353,9 +367,9 @@ async function loadAdmin() {
     const rows = ct.docs.map(d => Object.assign({ id: d.id }, d.data(), { p: P[d.id] || {} })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     pl.docs.forEach(d => { if (!rows.find(r => r.id === d.id)) rows.push({ id: d.id, nick: d.data().nick, p: d.data() }); });
     ADMIN.rows = rows;
-    loadMsgs(rows);
+    await loadMsgs(rows); aBadge("users", rows.length);
     const news = rows.filter(r => r.news).length, readN = k => rows.filter(r => (r.read || r.p.read || {})[k]).length;
-    st.innerHTML = [["נרשמים", rows.length], ["רוצים עדכון על ליל הסער", news], ["שיחקו טקס האש", fi.docs.length], ["שיחקו בחידון", qu.docs.length], ["קראו טקס האש", readN("fire")], ["קראו החול זוכר", readN("sand")], ["קראו העיר ביער", readN("salt")]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+    st.innerHTML = [["נרשמים", rows.length, "users"], ["רוצים עדכון על ליל הסער", news, "users"], ["הודעות", ADMIN.msgN || 0, "msgs"], ["שיחקו טקס האש", fi.docs.length], ["שיחקו בחידון", qu.docs.length], ["קראו טקס האש", readN("fire")], ["קראו החול זוכר", readN("sand")], ["קראו העיר ביער", readN("salt")]].map(([l, v, go]) => go ? `<button type="button" class="astat" data-ago="${go}"><b>${v}</b><span>${l}</span></button>` : `<div class="astat"><b>${v}</b><span>${l}</span></div>`).join("");
     const fmt = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ""; };
     $("#a_list").innerHTML = rows.length ? `<table><thead><tr><th>כינוי</th><th>מייל</th><th>דמות</th><th>נק'</th><th>קרא</th><th>עדכון</th><th>הצטרף</th></tr></thead><tbody>${rows.map(r => `<tr><td><button class="plink" data-player="${esc(r.id)}" data-pname="${esc(r.nick || r.p.nick || "")}">${esc(r.nick || r.p.nick || "")}</button></td><td dir="ltr">${esc(r.email || "")}</td><td>${esc(r.p.side || "")}${r.p.sub ? " · " + esc(r.p.sub) : ""}</td><td>${+r.p.xp || 0}</td><td>${BOOKS4.filter(([k]) => (r.read || r.p.read || {})[k]).map(x => esc(x[1])).join(", ")}</td><td>${r.news ? "✓" : ""}</td><td>${fmt(r.at || r.p.at)}</td></tr>`).join("")}</tbody></table>` : `<p class="note">עוד אין נרשמים.</p>`;
   } catch (e) { st.innerHTML = "<span>טעינת הנתונים נכשלה.</span>"; }
