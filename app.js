@@ -246,7 +246,7 @@ R.portal = () => { const D = window.dailyInfo ? dailyInfo() : null, BC = window.
   <div class="pr-row"><div class="pr-track" style="--n:${PRAISE.length}">${(L => L.concat(L))(mixPraise()).map((r, i) => `<figure class="pr"${i >= PRAISE.length ? ' aria-hidden="true"' : ""}><blockquote>${esc(r.q)}</blockquote><figcaption>${prCovers(r)}${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.by)}</a>` : esc(r.by)}<span>על "${esc(r.book)}" · ${esc(r.src)}</span></figcaption></figure>`).join("")}</div></div>
   <p style="margin-top:12px"><a class="btn fire" href="#books">לרכישת הספרים</a></p></section>
  <section class="stormteaser"><img src="img/parade_mask.jpg" alt="מסכת מצעד האסיף" loading="lazy"><div><div class="eyebrow" style="color:#ff8a8a">הספר הרביעי · בהפקה</div><h2>ליל הסער מתקרב</h2><p class="lead">לפני הסערה יוצא בתל־סתיו מצעד האסיף: גלימות שחורות, מסכות גולגולת מעוטרות בעלים אדומים, ועגלה אחת שאסור לחשוף את מה שבתוכה.</p><a class="btn fire" href="#storm">למצעד ולהכנות לליל הסער</a></div></section>
- <section class="updboard"><div class="ph2"><h2>לוח עדכונים</h2><a class="more" href="#updates">לכל העדכונים ←</a></div><div class="updgrid small" data-updlist="0" data-short>${window.updList ? updList(0, false, true) : ""}</div></section>
+ <section class="updboard"><div class="ph2"><h2>לוח עדכונים</h2><a class="more" href="#updates">לכל העדכונים ←</a></div><div class="updgrid small" data-updlist="4" data-short>${window.updList ? updList(4, false, true) : ""}</div></section>
  <section class="buybar" style="--bg:url(img/p_oldmarket.jpg)"><div class="bbin"><div class="bbcov">${BOOKS.filter(b => b.img).map(b => `<img src="${b.img}" alt="${esc(b.title)}">`).join("")}</div>
   <div><div class="eyebrow">סדרת עולם אחר</div><h2>כל הספרים במקום אחד</h2><p>ספרים מודפסים, ספרים דיגיטליים ב־ע-ברית, ו"ליל הסער" בהזמנה מוקדמת. בדצמבר – הפונט "כישוף" במתנה.</p>
   <div class="bbbtn"><a class="btn fire" href="${CONFIG.saleUrl}" target="_blank" rel="noopener">לרכישה ב־GROW</a><a class="btn ghost" href="#books">לכל הספרים</a></div></div></div></section>
@@ -511,9 +511,12 @@ const FONTS = [
   { id: "kishuf", fam: "Kishuf", n: "כישוף", en: "RFX Kishuf", ver: 2, sample: "עולם אחר", keys: "ACDEFHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
     t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: טירה, ינשוף, קלחת, ספר לחשים, מגילות ומגן.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
   { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", ver: 2, sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-    t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים.", note: "" }
+    t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים.", note: "" },
+  { id: "romantasy", fam: "Romantasy", n: "רומנטזי", en: "RFX Romantasy", ver: 1, sample: "ליל הסער", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013",
+    styles: [["Romantasy", "רגיל"], ["RomantasyColor", "זהב צבעוני"], ["RomantasyInit", "אותיות פתיחה"], ["RomantasyWood", "פתיחה בתחריט עץ"]],
+    t: "פונט פנטזיה רומנטי: אותיות עבריות עם טקסטורה וחריטות עדינות, ולכל אות שלוש צורות שמתחלפות לאורך הטקסט. במשפחה גם גרסה צבעונית בזהב ואותיות פתיחה מעוטרות לפתיחת פרקים. בסמלים: לבבות, כתרים, ורדים, טירה, כנפיים וקווי עיטור.", note: "" }
 ];
-R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "שני פונטים עבריים שעיצב דניאל רימון. כתבו משהו ותראו איך הוא נראה.")}
+R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "פונטים מקוריים בעיצובו של דניאל רימון, גופנים שעוצבו לאוהבי היצירה הספקולטיבית. תמצאו סוגים שונים המתאימים ליצירות פנטזיה, אימה, מדע בדיוני וכל מה שביניהם. נסו אותם עכשיו.")}
  <p style="margin:-6px 0 18px"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונטים</a></p>
  <section class="ftest card">
   <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small></button>`).join("")}</div>
@@ -524,16 +527,17 @@ R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", 
    <button type="button" class="btn ghost" id="fclear">ניקוי</button></div>
  </section>
  ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
-  <p class="lead">${f.t}</p>${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
+  <p class="lead">${f.t}</p>${f.styles ? `<div class="fstyles" role="group" aria-label="סגנון">${f.styles.map(([fam, nm], i) => `<button type="button" data-fst="${fam}" data-ff="${f.id}" class="${i ? "" : "on"}" style="font-family:${fam}">${nm}</button>`).join("")}</div>` : ""}${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
   <p><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
-  <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה. במקלדת – אותיות באנגלית.</small></h3>
-  <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k}"><span style="font-family:${f.fam}">${k}</span><small>${k}</small></button>`).join("")}</div></section>`).join("")}
+  <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${f.id === "romantasy" ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>
+  <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}"><span style="font-family:${f.fam}">${k}</span><small>${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}</small></button>`).join("")}</div></section>`).join("")}
  </div></div>`;
 let curFont = "kishuf";
 const setFont = id => { curFont = id; document.querySelectorAll(".fsec").forEach(x => x.classList.toggle("hide", x.id !== "fs-" + id)); const f = FONTS.find(x => x.id === id); document.querySelectorAll(".fntabs button").forEach(b => { b.classList.toggle("on", b.dataset.f === id); b.setAttribute("aria-selected", b.dataset.f === id); }); const t = $("#ftxt"); if (t) t.style.fontFamily = f.fam; };
 document.addEventListener("click", e => {
   const tb = e.target.closest(".fntabs button"); if (tb) return setFont(tb.dataset.f);
+  const st = e.target.closest("[data-fst]"); if (st) { const sec = $("#fs-" + st.dataset.ff); sec.querySelectorAll("[data-fst]").forEach(b => b.classList.toggle("on", b === st)); sec.querySelectorAll(".fbig,.fabc").forEach(x => x.style.fontFamily = st.dataset.fst); if (curFont !== st.dataset.ff) setFont(st.dataset.ff); $("#ftxt").style.fontFamily = st.dataset.fst; return; }
   const c = e.target.closest(".fcol button"); if (c) { document.querySelectorAll(".fcol button").forEach(b => b.classList.toggle("on", b === c)); $("#ftxt").style.color = c.dataset.c; return; }
   if (e.target.id === "fclear") { $("#ftxt").value = ""; $("#ftxt").focus(); return; }
   const g = e.target.closest("[data-g]"); if (g) { const t = $("#ftxt"); if (curFont !== g.dataset.ff) setFont(g.dataset.ff); const p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + g.dataset.g + t.value.slice(t.selectionEnd ?? p); t.focus({ preventScroll: true }); t.selectionStart = t.selectionEnd = p + 1; g.classList.add("added"); setTimeout(() => g.classList.remove("added"), 500); }
