@@ -221,7 +221,7 @@ R_games = () => {
   const lb = ACC ? `<div class="accbar"><img src="${avImg()}" alt=""><div><div class="eyebrow">${gx("משחק/ת בתור")}</div><h3>${esc(ACC.nick)}</h3><p>${esc(gx(AV(ACC.avatar).n))}${subText(ACC) ? " · " + esc(subText(ACC)) : ""} · ${rankOf(xp())} · <b>${xp()}</b> נקודות עולם</p><small>${esc(perkList(getPerks()).join(" · "))}</small></div><a class="btn ghost" href="#me">הפרופיל שלי</a></div>` : "";
   return `<div class="band"><div class="wrap">${head("עולם אחר", "המשחקים", "בחרו משחק. כל משחק צובר נקודות עולם – הן פותחות דמויות מהספרים, ולכל דמות יתרון משלה.")}
   ${lb}
-  <div class="gamecards"><a class="gcard wide" href="#quest" style="--bg:url(img/quest_cover.jpg)"><div><div class="eyebrow">חדש · משחק הרפתקה · 4 פרקים</div><h3 class="sr">מסע אל ליל הסער</h3><p>עלילה חדשה בעולם של הספרים: נוסעים בין תל־אביב, תל־סתיו והקיבוצים, פוגשים דמויות, פותרים חידות ואוספים חפצים לפני שהסערה מגיעה.</p><span class="btn fire">לצאת למסע</span></div></a><a class="gcard" href="#fire" style="--bg:url(img/fire_game.jpg)"><div><div class="eyebrow">משחק פעולה · 2 דקות</div><h3>משחק טקס האש</h3><p>30 מתקנים, ארבעה מחוזות, אתגר יומי ומסלולים קשים בארבעה מחוזות שפותחים, יחד עם המסע, קטע מ"ליל הסער".</p><span class="btn fire">לשחק</span></div></a>
+  <div class="gamecards"><a class="gcard wide" href="#quest" style="--bg:url(img/quest_cover.jpg)"><div><div class="eyebrow">חדש · משחק הרפתקה · 6 פרקים</div><h3 class="sr">מסע אל ליל הסער</h3><p>עלילה חדשה בעולם של הספרים: נוסעים בין תל־אביב, תל־סתיו והקיבוצים, פוגשים דמויות, פותרים חידות ואוספים חפצים לפני שהסערה מגיעה.</p><span class="btn fire">לצאת למסע</span></div></a><a class="gcard" href="#fire" style="--bg:url(img/fire_game.jpg)"><div><div class="eyebrow">משחק פעולה · 2 דקות</div><h3>משחק טקס האש</h3><p>30 מתקנים, ארבעה מחוזות, אתגר יומי ומסלולים קשים בארבעה מחוזות שפותחים, יחד עם המסע, קטע מ"ליל הסער".</p><span class="btn fire">לשחק</span></div></a>
    <a class="gcard" href="#quiz" style="--bg:url(img/ladyov.jpg)"><div><div class="eyebrow">חידון · 10 שאלות</div><h3>חידון ליידי אוב</h3><p>שאלות לפי ספר, שלוש רמות, ובסוף – נבואה אישית מהאבנים.</p><span class="btn fire">לשחק</span></div></a></div>
   ${ACC ? "" : `<div class="regwrap">`}${ACC ? "" : regForm()}
   <section class="avsec"><h2>מאגר הדמויות</h2><p class="lead">${ACC ? "לחצו על דמות כדי לקרוא עליה. דמויות מהספרים נפתחות בנקודות עולם." : "לחצו על דמות כדי לקרוא עליה ולבחור בה."}</p>${gallery(ACC ? ACC.avatar : draft?.avatar)}</section>${ACC ? "" : `</div>`}
@@ -479,7 +479,7 @@ document.addEventListener("owner-ready", () => { refreshWho(); const v = locatio
 loadUpdates();
 
 /* ---------- חיבור לנתב ---------- */
-var R_games; const R2 = { games: () => R_games(), me: R_me, updates: R_updates };
+var R_games; const R2 = { games: () => R_games(), me: R_me, updates: R_updates, project: () => window.R_project() };
 window.R2 = R2;
 const head = (eyebrow, title, lead) => `<div class="sect-h"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</div></div>`;
 addEventListener("hashchange", () => { refreshWho(); const v = location.hash.slice(1).split("/")[0]; if (v === "updates" && $("#updpage")) { renderUpd(); window.scrollTo({ top: Math.max(0, $("#updpage").getBoundingClientRect().top + scrollY - 110), behavior: "smooth" }); } else if (R2[v]) route2(); });
