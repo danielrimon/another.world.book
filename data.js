@@ -13,7 +13,7 @@ window.CONFIG = {
     fire: { grow: "https://pay.grow.link/cc139b8ee1b1a494235cbcd4dc071a99-MjEwNzMwNg", evrit: "https://www.e-vrit.co.il/product/25575/%D7%A2%D7%95%D7%9C%D7%9D-%D7%90%D7%97%D7%A8-1---%D7%98%D7%A7%D7%A1-%D7%94%D7%90%D7%A9" },
     sand: { grow: "https://pay.grow.link/cc139b8ee1b1a494235cbcd4dc071a99-MjEwNzMwNg", evrit: "https://www.e-vrit.co.il/product/25574/%D7%A2%D7%95%D7%9C%D7%9D-%D7%90%D7%97%D7%A8-2---%D7%94%D7%97%D7%95%D7%9C-%D7%96%D7%95%D7%9B%D7%A8" },
     salt: { grow: "https://pay.grow.link/cc139b8ee1b1a494235cbcd4dc071a99-MjEwNzMwNg", evrit: "https://www.e-vrit.co.il/product/36577/%D7%A2%D7%95%D7%9C%D7%9D-%D7%90%D7%97%D7%A8-3---%D7%94%D7%A2%D7%99%D7%A8-%D7%91%D7%99%D7%A2%D7%A8-%D7%A2%D7%A6%D7%99-%D7%94%D7%9E%D7%9C%D7%97" },
-    storm: { grow: "", evrit: "" }
+    storm: { grow: "https://pay.grow.link/cc139b8ee1b1a494235cbcd4dc071a99-MjEwNzMwNg", evrit: "" }
   }
 };
 
@@ -38,7 +38,7 @@ window.BOOKS = [
       { q: "הספר מותח ומשאיר את הקוראים על קצה הכיסא לכל אורכו.", by: "שי קרוננבאום" }
     ],
     rating: null },
-  { id: "storm", n: 4, title: "ליל הסער", img: "", card: "img/card_storm.webp", year: "בהפקה", soon: true,
+  { id: "storm", n: 4, title: "ליל הסער", img: "", card: "img/card_storm.webp", year: "הזמנה מוקדמת · צפוי בתחילת 2027", soon: true,
     blurb: "ליל הסער מתקרב. הברקים האדומים כבר מאירים את השמיים, הערים מתבצרות, והרוח הסוערת צוברת כוח. קונלי, שעדיין חי בזהות שאולה, יגלה שהבחירה שעליה הזהירה אותו ליידי אוב כבר כאן. ורחוק מעיני כולם מתכנסים כוחות שאיש לא האמין שקיימים...",
     reviews: [], rating: null }
 ];
