@@ -97,7 +97,7 @@ const NPC = {
   zeev: { n: "זאב רודניק", r: "רב־סרן · יחידת שנהב", img: "img/npc/zeev.jpg" },
   dova: { n: "דובה מילק", r: "ממתין בתור בבנק", img: "img/npc/dova.jpg" },
   debtor: { n: "מוכר המים", r: "חייב לבנק הכחול", img: "img/npc/waterman.jpg" },
-  fireman: { n: "איש הרוח של הקיבוץ", r: "עין־נחלים", img: "img/npc/fireman.jpg" },
+  fireman: { n: "איש הרוח של הקיבוץ", r: "עין־נחלים", img: "img/npc/nspirit.jpg" },
   trainee: { n: "חניכה ותיקה", r: "עין־צוקים", img: "img/npc/trainee.jpg" },
   smugw: { n: "מבריחת הסחורות", r: "המכולות בנמל · עובדת עם המורדים", img: "img/npc/hooded.jpg" },
   nsoldier: { n: "לוחם בשער", r: "עין־נחלים", img: "img/av/soldier_m.jpg" },
