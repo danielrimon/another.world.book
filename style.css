@@ -900,3 +900,4 @@ body.qnoscroll{overflow:hidden}
 .author .social{flex-wrap:nowrap;gap:8px}
 .author .social .btn{padding:9px 14px;font-size:14px;gap:6px}
 .author .social .btn svg{width:16px;height:16px}
+.author p,.author .proj p,.author .card p{text-align:justify;text-align-last:right}
