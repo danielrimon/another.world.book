@@ -48,7 +48,9 @@ const NPC = {
   oslo: { n: "אוסלו זילברבך", r: "מנהיג הצי\"ח · חפ\"ק צי\"ח", img: "img/npc/oslo.jpg" },
   wind: { n: "איש הרוח", r: "מקדש קול־רוח", img: "img/npc/windman.jpg" },
   parade: { n: "צועד במצעד האסיף", r: "נאספים ליד הפונדק", img: "img/av/parade.jpg" },
-  rebel: { n: "לוחמת המורדים", r: "עין־צוקים", img: "img/av/soldier_f.jpg" },
+  rebel: { n: "לוחמת צי\"ח", r: "עין־צוקים", img: "img/av/soldier_f.jpg" },
+  lucia: { n: "לוסיה ברי גורן", r: "מורדת מהפלג המערבי", img: "img/npc/lucia.jpg" },
+  almog: { n: "אלמוג קאי קדם", r: "מפקד הרציפים · תל־אביב", img: "img/npc/almog.jpg" },
   water: { n: "מחזורית המים", r: "עין־סערה", img: "img/av/water.jpg" },
   robe: { n: "שומר הגלימות", r: "בשער תל־סתיו", img: "img/av/guard.jpg" },
   delinda: { n: "דלינדה", r: "מתגוררת באחוזת אגם האודם", img: "img/av/delinda.jpg" },
@@ -114,11 +116,11 @@ const LOY = { zih_kochav: ["משפחת כוכב", "zih"], zih_kai: ["משפחת 
 const LOYG = { zih: "צי\"ח", reb: "המורדים", pir: "שודדי הים", city: "הערים" };
 const loyTotal = () => Object.values(st.loy || {}).reduce((a, b) => a + Math.max(0, b), 0);
 const addLoy = (o, quiet) => { if (!o) return; st.loy = st.loy || {}; const msg = []; Object.entries(o).forEach(([k, v]) => { if (!LOY[k] || !v) return; st.loy[k] = (st.loy[k] || 0) + v; msg.push(`${v > 0 ? "+" : ""}${v} ${LOY[k][0]}`); }); save(); if (msg.length && !quiet && window.toast) toast("💎", "נאמנות", msg.join(" · ")); };
-const QCAT = { army: "משימות צבא", rebels: "משימות מורדים", religion: "דת ואמונה", messengers: "משימות שליחים", invest: "משימות חקירה", secret: "משימות סודיות" };
-const catOf = t => t.cat || ((t.letter || /^l_/.test(t.item || "")) ? "messengers" : ["guard", "oslo"].includes(t.npc) ? "army" : ["dorian", "smug", "rebel"].includes(t.npc) ? "rebels" : (["spirit", "wind", "storm", "water", "parade"].includes(t.npc) || /temple/.test(t.at)) ? "religion" : (t.type === "branch" || ["pirate", "ruler", "delinda"].includes(t.npc)) ? "secret" : "invest");
+const QCAT = { army: "משימות צבא", city: "שומרי העיר", rebels: "משימות מורדים", religion: "דת ואמונה", messengers: "משימות שליחים", invest: "משימות חקירה", secret: "משימות סודיות" };
+const catOf = t => t.cat || ((t.letter || /^l_/.test(t.item || "")) ? "messengers" : ["oslo", "rebel", "almog"].includes(t.npc) ? "army" : ["guard", "robe"].includes(t.npc) ? "city" : ["dorian", "smug", "lucia"].includes(t.npc) ? "rebels" : (["spirit", "wind", "storm", "water", "parade"].includes(t.npc) || /temple/.test(t.at)) ? "religion" : (t.type === "branch" || ["pirate", "ruler", "delinda"].includes(t.npc)) ? "secret" : "invest");
 const cityOf = t => (SPOT[t.at] || {}).at;
 const loyOf = t => { if (t.loy) return t.loy; const c = catOf(t), city = cityOf(t);
-  if (t.npc === "pirate") return { pirates: 1 }; if (c === "army") return { zih_kai: 1 }; if (c === "rebels") return { [t.npc === "smug" ? "reb_west" : "reb_north"]: 1 };
+  if (t.npc === "pirate") return { pirates: 1 }; if (t.npc === "guard") return { city_aviv: 1 }; if (t.npc === "robe") return { city_stav: 1 }; if (c === "army") return { zih_kai: 1 }; if (c === "rebels") return { [t.npc === "smug" ? "reb_west" : "reb_north"]: 1 };
   if (city === "aviv") return { city_aviv: 1 }; if (city === "stav") return { city_stav: 1 }; return null; };
 const avId = () => (window.accAvatar && accAvatar()) || "";
 const PK = () => QPERK[avId()] || {};
@@ -303,8 +305,8 @@ const TASKS = [
     pre: ["עוד דבר. אם תפתור את זה – האשפה שלך.", "\"יש לי עיניים ואני לא רואה, יש לי פה ואני לא מדבר. בליל הסער כולם לובשים אותי.\" מה אני?"],
     q: "התשובה (מילה אחת):", ans: ["מסכה", "מסכת", "המסכה"], hint: "רמז: צועדי המצעד עונדים אותה.",
     post: ["מסכה. נכון. קח – ותשמור על החצים."] },
-  { id: "d_gift", ch: 3, at: "n_tsukim", npc: "rebel", n: "מסר לספינה", type: "give", want: "pirates", req: ["d_rebel"], pts: 40, bonus: 1,
-    pre: ["אנחנו צריכות לשלוח מסר לספינה שמפליגה תחת דגל שחור.", "בלי סימן מהספינה, אף אחד שם לא יקשיב לנו."],
+  { id: "d_gift", ch: 3, at: "n_tsukim", npc: "lucia", n: "מסר לספינה", type: "give", want: "pirates", pts: 40, bonus: 1, loy: { reb_west: 2, pirates: 1 },
+    pre: ["(מאחורי הגדר של עין־צוקים, הרחק מעיני הלוחמות, מחכה אישה עם נשק על הכתף.)", "שקט. אני מהפלג המערבי. אנחנו צריכים לשלוח מסר לספינה שמפליגה תחת דגל שחור.", "בלי סימן מהספינה, אף אחד שם לא יקשיב לנו."],
     ask: "יש לך משהו שהספינה תזהה?", wrong: "הם לא יזהו את זה.",
     post: ["התליון של \"הגאולה\"! עכשיו הם יקשיבו. לא נשכח לך את זה."] },
   /* ---- סודות, משפחות ומטבעות ---- */
