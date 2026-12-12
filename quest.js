@@ -108,6 +108,13 @@ const QPERK = {
   ladyov: { d: "האבנים לוחשות: רמזים בחצי מחיר.", hintHalf: 1, con: "כולם חושדים במגדת העתידות: השער לתל־סתיו עולה כפול.", tollX: 2 },
   delinda: { d: "גרה באחוזת אגם האודם, ומקבלת 5 שקלים חזקים על כל משימה.", coinEach: 5, con: "לא נכנסת לקיבוץ עין־נחלים, ונאמנות הצי\"ח מתחילה בשלילה.", loyStart: {"zih_kai": -2} },
   storm: { d: "כוח הסערה: כל הנקודות ×1.25.", all: 1.25, con: "מעטים מעזים לדבר איתה: רמזים ביוקר.", hintX: 1.5 },
+  lucia: { d: "מכירה את כל המבריחים: רמזים בחצי מחיר וניסיון נוסף בחיפוש.", hintHalf: 1, find: 1, con: "מבוקשת: השער לתל־סתיו עולה כפול, ונאמנות צי\"ח מתחילה בשלילה.", tollX: 2, loyStart: { zih_kai: -2, zih_rodnik: -2, zih_kochav: -2 } },
+  eliad: { d: "חושב שלושה צעדים קדימה: +20% נקודות על חידות קוד.", code: 1.2, con: "צי\"ח מחפשת אותו: נאמנות צי\"ח מתחילה בשלילה.", loyStart: { zih_kai: -2, zih_rodnik: -2 } },
+  rulergirl: { d: "מוכרת בשוק ב־50% יותר, וכניסה לאחוזת אגם האודם.", sell: 1.5, con: "המורדים שונאים את בני השליטים.", loyStart: { reb_north: -3, reb_west: -3, reb_east: -3 } },
+  robeguard: { d: "כניסה חינם לתל־סתיו ורמזים בחצי מחיר.", freeGate: 1, hintHalf: 1, con: "השודדים מתרחקים משומרי הגלימות.", loyStart: { pirates: -2 } },
+  almog: { d: "+5 שניות במבחנים עם זמן, ונאמנות משפחת קאי מתחילה גבוה.", time: 5, loyStart: { zih_kai: 2 }, con: "המורדים לא בוטחים בו.", },
+  zeev: { d: "+5 שניות במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5, con: "כל המורדים מכירים את הפנים שלו: נאמנות שלילית למורדים.", loyStart: { reb_north: -3, reb_west: -3, reb_east: -3 } },
+  hod: { d: "סוחר ותיק: קונה ב־30% פחות ומוכר ב־30% יותר.", buy: 0.7, sell: 1.3, con: "רק לקוחות קבועים – רמזים ביוקר.", hintX: 1.5 },
   author: { d: "הסופר: כל הנקודות ×1.25, רמזים בחצי מחיר, וכניסה לכל מקום.", all: 1.25, hintHalf: 1, freeGate: 1, con: "אין חסרונות – זה העולם שלו." }
 };
 
@@ -122,6 +129,7 @@ const cityOf = t => (SPOT[t.at] || {}).at;
 const loyOf = t => { if (t.loy) return t.loy; const c = catOf(t), city = cityOf(t);
   if (t.npc === "pirate") return { pirates: 1 }; if (t.npc === "guard") return { city_aviv: 1 }; if (t.npc === "robe") return { city_stav: 1 }; if (c === "army") return { zih_kai: 1 }; if (c === "rebels") return { [t.npc === "smug" ? "reb_west" : "reb_north"]: 1 };
   if (city === "aviv") return { city_aviv: 1 }; if (city === "stav") return { city_stav: 1 }; return null; };
+window.QTASKS = null;
 const avId = () => (window.accAvatar && accAvatar()) || "";
 const PK = () => QPERK[avId()] || {};
 const canEnter = k => { const A = ACCESS[k]; if (!A) return true; return A.allow.includes(avId()) || (k === "nechalim" && st.lied) || (k === "ruby" && st.masked); };
@@ -426,6 +434,8 @@ const TASKS = [
     pre: ["הגעת בזמן. השמיים כבר אדומים.", "על האבנים יש ארבעה שקעים. ליידי אוב אמרה לך את הסדר, נכון?", "הנח את ארבעת הסימנים – לפי הנבואה."],
     order: ["flower", "shield", "salt", "dagger"] }
 ];
+window.QTASKS = TASKS;
+
 
 /* ---------- מצב ---------- */
 const QS = () => Object.assign({ ch: 0, done: {}, items: {}, gave: {}, clues: [], notes: "", pts: 0, coins: 0, flags: {}, loc: "aviv", spot: null, fin: 0 }, LS.get("quest", {}) || {});
@@ -630,8 +640,8 @@ function finish(t, ok, gained) {
   st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save(); addLoy(loyOf(t));
   if (window.SND) SND.fx.win();
   const after = () => {
-    if (t.item) { const it = Q_ITEMS[t.item]; reward(`<div class="qgot">${itemPic(t.item, "qbig")}<div><div class="eyebrow">נוסף לתרמיל</div><h3>${esc(it.n)}</h3><p>${esc(it.t)}</p><p class="qplus">+${gained} נקודות מסע${t._coin ? ` · +${t._coin} שקלים חזקים` : ""}</p></div></div>`); }
-    else reward(`<div class="qgot"><div><h3>המשימה הושלמה</h3><p class="qplus">+${gained} נקודות מסע${t._coin ? ` · +${t._coin} שקלים חזקים` : ""}</p></div></div>`);
+    if (t.item) { const it = Q_ITEMS[t.item]; reward(`<div class="qgot">${itemPic(t.item, "qbig")}<div><div class="eyebrow">נוסף לתרמיל</div><h3>${esc(it.n)}</h3><p>${esc(it.t)}</p>${t._coin ? `<p class="qplus">+${t._coin} שקלים חזקים</p>` : ""}</div></div>`); }
+    else reward(`<div class="qgot"><div><h3>המשימה הושלמה</h3>${t._coin ? `<p class="qplus">+${t._coin} שקלים חזקים</p>` : ""}</div></div>`);
   };
   const reward = html => { const N = t.npc ? NPC[t.npc] : null; $("#qscene").innerHTML = `<div class="qstage${N ? "" : " nonpc"}" style="--bg:url(${curBg()})">${npcFig(N)}<div class="qreward">${html}${(t.extra || []).length ? `<div class="qextra"><span>וגם נוסף לתרמיל:</span>${t.extra.map(k => `<div>${itemPic(k, "qsmall")}<b>${esc(Q_ITEMS[k].n)}</b></div>`).join("")}</div>` : ""}<button class="btn fire" id="qcont">להמשיך</button></div></div>`; $("#qcont").onclick = next; };
   const next = () => {
@@ -655,7 +665,7 @@ function chapterDone(c) {
 
 /* ---------- סוגי משימות ---------- */
 const shuffle = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-const frame = (t, body, mus) => { if (st.loc !== "stav") QM(mus || "riddle"); const N = t.npc ? NPC[t.npc] : null; $("#qscene").innerHTML = `<div class="qstage play${N ? "" : " nonpc"}" style="--bg:url(${curBg()})">${npcFig(N)}<div class="qplay${N ? " speech" : ""}"><div class="eyebrow">${esc(t.n)} · עד ${t.pts} נקודות</div>${body}<p class="qfb" id="qfb" role="status"></p>${t._back ? `<button class="btn ghost qbackopt" id="qbackopt" type="button">→ חזרה לאפשרויות הקודמות</button>` : t.type === "give" ? `<button class="btn ghost qbackopt" id="qbackopt" type="button">→ לחזור אחר כך</button>` : ""}</div></div>`; scrollScene();
+const frame = (t, body, mus) => { if (st.loc !== "stav") QM(mus || "riddle"); const N = t.npc ? NPC[t.npc] : null; $("#qscene").innerHTML = `<div class="qstage play${N ? "" : " nonpc"}" style="--bg:url(${curBg()})">${npcFig(N)}<div class="qplay${N ? " speech" : ""}"><div class="eyebrow">${esc(t.n)}</div>${body}<p class="qfb" id="qfb" role="status"></p>${t._back ? `<button class="btn ghost qbackopt" id="qbackopt" type="button">→ חזרה לאפשרויות הקודמות</button>` : t.type === "give" ? `<button class="btn ghost qbackopt" id="qbackopt" type="button">→ לחזור אחר כך</button>` : ""}</div></div>`; scrollScene();
   const bo = $("#qbackopt"); if (bo) bo.onclick = () => { st.giving = null; CURGIVE = null; save(); if (t._back) play(t._back); else openSpot(st.spot || t.at); }; };
 const fb = (txt, ok) => { const f = $("#qfb"); if (f) { f.textContent = txt; f.className = "qfb " + (ok ? "ok" : "bad"); } if (window.SND) (ok ? SND.fx.ok : SND.fx.bad)(); };
 function play(t) {
@@ -783,7 +793,7 @@ function ending() {
   const lines = ["(הברק האדום מכה בהר. האוויר רועד, והאבנים בוערות באור לבן.)", "מי שמחזיק באש, במגן, במלח ובברק... לא ציפיתי לך כל כך מוקדם.", "שרדת את הלילה הזה. אבל ליל הסער האמיתי עוד לא התחיל.", "כשהוא יגיע – אני אחפש אותך."];
   talk("storm", lines, () => {
     QM("credits");
-    $("#qscene").innerHTML = `<div class="qend"><img src="img/av/storm.jpg" alt="הרוח הסוערת"><div><div class="eyebrow">המסע הושלם</div><h3>שרדת את ליל הסער</h3><p class="lead">${st.pts} נקודות מסע · ${Object.keys(st.items).length} חפצים בתרמיל</p><p>הסיפור ממשיך בספר הרביעי, "ליל הסער".</p>
+    $("#qscene").innerHTML = `<div class="qend"><img src="img/av/storm.jpg" alt="הרוח הסוערת"><div><div class="eyebrow">המסע הושלם</div><h3>שרדת את ליל הסער</h3><p class="lead">💎 ${loyTotal()} נקודות נאמנות · ${Object.keys(st.items).length} חפצים בתרמיל</p>${(() => { const U = window.questUnlocks ? questUnlocks() : []; return U.length ? `<div class="qunl"><div class="eyebrow">🔓 נפתחו לך דמויות חדשות</div>${U.map(a => `<div><img src="${a.img}" alt=""><b>${esc(a.n)}</b></div>`).join("")}<p class="note">אפשר לבחור בהן באזור האישי.</p></div>` : `<p class="note">לא נפתחו דמויות חדשות הפעם. נאמנות מלאה לצד מסוים, ומשימות שמבצעים בהצלחה עבור דמויות מהספרים, פותחות דמויות נסתרות.</p>`; })()}<p>הסיפור ממשיך בספר הרביעי, "ליל הסער".</p>
      <div class="qendbtn"><a class="btn fire" href="#storm">לעמוד ליל הסער</a> <button class="btn ghost" id="qreset">להתחיל מסע חדש</button></div></div></div>`;
     $("#qreset").onclick = reset;
   });
@@ -797,22 +807,24 @@ function intro() {
   $("#qscene").innerHTML = `<div class="qintro"><img src="img/quest_cover.jpg" alt="מסע אל ליל הסער" class="qintroimg cover"><div class="eyebrow">עלילה חדשה בעולם של הספרים</div>
    <p class="lead">ברק אדום הופיע מעל הים. בתל־אביב לוחשים שליל הסער יגיע השנה מוקדם מתמיד.</p>
    <p>${g("את/ה מגיע/ה")} לשער הצהוב בחומת בידרון, עם תרמיל ריק ושם שאף אחד עוד לא מכיר. ${g("תטייל/י")} בין תל־אביב, תל־סתיו והקיבוצים, ${g("תפגוש/י")} דמויות מהספרים, ${g("תפתור/י")} חידות ו${g("תאסוף/י")} חפצים – לפני שהסערה מגיעה.</p>
+   <div class="qintronote"><b>איך זה עובד?</b> משחק הרפתקה בדפדפן: נוסעים במפה, מדברים עם דמויות, אוספים חפצים ומקבלים החלטות. <b>בלי ספוילרים:</b> השאלות, הדמויות והמידע שתיחשפו אליהם נקבעים רק לפי הספרים שסימנתם שקראתם. <a href="#me">אפשר לשנות את הבחירה בכל עת באזור האישי</a>.</div>
    <button class="btn fire" id="qstart">לצאת לדרך</button></div>`;
   $("#qstart").onclick = () => { st.started = 1; st.coins = (st.coins || 0) + (PK().coins || 0); st.loc = "aviv"; save(); if (window.SND) SND.init && SND.init(); travel("aviv"); };
 }
 function help() {
   openModal(`<div class="qpop"><img src="img/it/ui_help.webp" alt="" class="qpopico"><h3>איך משחקים</h3>
-   <p><img src="img/it/ui_map.webp" alt="" class="qhi"> <b>מפה</b> – פותחים אותה כדי לבחור לאן לנסוע. נקודה כתומה = יש שם משימה.</p>
-   <p><img src="img/it/ui_journal.webp" alt="" class="qhi"> <b>יומן</b> – רמזים ששמעתם בדרך נרשמים בו לבד, ואפשר לכתוב בו רמזים ופתרונות משלכם.</p>
-   <p><img src="img/it/ui_bag.webp" alt="" class="qhi"> <b>תרמיל</b> – כל מה שאספתם. כשדמות מבקשת חפץ, פותחים את התרמיל ונותנים לה אותו.</p>
-   <p>✦ בכל מקום יש פינות לחקור. שם פוגשים דמויות ומקבלים משימות: חידות, שאלות מהספרים, חיפוש חפצים, התאמות וסידורים.</p>
-   <p>✦ תשובה נכונה בניסיון הראשון = כל הנקודות. כל טעות מורידה מעט. רמז עולה 10 שקלים חזקים (ומגילת רמז – בחינם).</p>
-   <p>✦ בסוף כל פרק מקבלים נקודות עולם, שפותחות דמויות באזור האישי.</p>
-   <p>✦ שאלות מהספרים נבחרות רק מהספרים שסימנתם שקראתם.</p>
-   <p>🪙 <b>שקלים חזקים</b> – מקבלים על משימות. בדוכן הסוחר בשוק של תל־אביב אפשר למכור חפצים ולקנות ציוד.</p>
-   <p>💰 בשער של תל־סתיו שומר הגלימות גובה ${TOLL} שקלים חזקים (שומרי גלימות נכנסים בחינם).</p>
+   <p><img src="img/it/ui_map.webp" alt="" class="qhi"> <b>מפה</b> – בוחרים לאן לנסוע. נקודה כתומה = יש שם משימה. מקומות חדשים נפתחים לאורך העלילה.</p>
+   <p><img src="img/it/ui_journal.webp" alt="" class="qhi"> <b>יומן</b> – כל המשימות ככרטיסיות: עיקריות וצדדיות, לפי סוג (צבא, מורדים, דת ואמונה, שליחים, חקירה, סודיות, שומרי העיר) ולפי מקום. בלשונית "מה גיליתי" – נבואות, שמועות, מידע וסודות, ומקום לרשום רמזים משלכם.</p>
+   <p><img src="img/it/ui_bag.webp" alt="" class="qhi"> <b>תרמיל</b> – מחולק לחפצים למשימות, מכתבים ומסחר. על האייקון רואים כמה חפצים ושקלים יש לכם. חפצים שמסומנים "חפץ נבואה" או "למשימה" אי אפשר למכור.</p>
+   <p><img src="img/it/diamond.webp" alt="" class="qhi"> <b>נאמנות</b> – כל משימה מקרבת אתכם לצד אחר: משפחות הצי"ח (כוכב, קאי, רודניק), פלגי המורדים (צפוני, מערבי, מזרחי), שודדי הים, ותל־אביב ותל־סתיו. נאמנות מלאה בסוף המסע פותחת דמויות נסתרות.</p>
+   <p>✉️ <b>מכתבים</b> – דמויות נותנות מכתבים להעביר לערים אחרות. אפשר לפתוח ולקרוא – אבל מי שמקבל מכתב עם חותם שבור ישלם רק חצי.</p>
+   <p>✦ בכל מקום פוגשים דמויות ומקבלים משימות: חידות, שאלות מהספרים, חיפוש, התאמות, שליחויות ובחירות. כל בחירה משנה את המסע.</p>
+   <p>✦ רמז עולה ${Math.round((PK().hintHalf ? 5 : 10) * (PK().hintX || 1))} שקלים חזקים, ו"רמז נוסף" – כפול. מגילת רמז נותנת רמז בחינם.</p>
+   <p>✦ שאלות מהספרים נבחרות רק מהספרים שסימנתם שקראתם – בלי ספוילרים.</p>
+   <p>🪙 <b>שקלים חזקים</b> – מקבלים על משימות. בשוק אפשר למכור חפצים ולקנות ציוד.</p>
+   <p>💰 בשער של תל־סתיו שומר הגלימות גובה ${(setToll(), TOLL)} שקלים חזקים, או חפץ במקומם.</p>
    <p>🚪 לא כולם נכנסים לכל מקום: לקיבוץ עין־נחלים נכנסים רק לוחמי צי"ח, אנשי רוח ושומרי הגלימות. לאחוזת אגם האודם – רק נווטים, מחזוריים ובני השליטים. מי שלא נכנס ימצא דרך אחרת.</p>
-   ${PK().d ? `<p>⭐ <b>היתרון של הדמות שלך:</b> ${esc(PK().d)}</p>` : ""}${PK().con ? `<p>⚠️ <b>החיסרון:</b> ${esc(PK().con)}</p>` : ""}<p>💎 <b>נקודות נאמנות:</b> כל משימה מקרבת אותך לצד אחר – צי"ח, המורדים, שודדי הים או הערים. היהלום ליד התרמיל מראה איפה את/ה עומד/ת.</p>
+   ${PK().d ? `<p>⭐ <b>היתרון של הדמות שלך:</b> ${esc(PK().d)}</p>` : ""}${PK().con ? `<p>⚠️ <b>החיסרון:</b> ${esc(PK().con)}</p>` : ""}
    <p>🔒 תל־חורף ותל־קיץ סגורות כרגע. ותל־משווה? אף אחד לא יודע איך מגיעים אליה.</p></div>`);
 }
 

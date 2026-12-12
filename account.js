@@ -60,10 +60,18 @@ const AVATARS = [
   { id: "navigator", img: "img/av/navigator.jpg", n: "שומר/ת המגילות", t: "גרסה נוספת של משרתי הרוח: איש/אשת רוח שנושא/ת את המגילות העתיקות של המקדש ושומר/ת על הידע ועל הטקסים.", P: { second: 1 } },
   { id: "parade", book: "salt", img: "img/av/parade.jpg", n: "צועד/ת מצעד האסיף", t: "גלימה שחורה ומסכת גולגולת מעוטרת בעלים אדומים. במצעד אסור לדבר, ואסור להשאיר דבר מאחור.", P: { duck: 1.25, time: 4 } },
   /* דמויות נעולות – נפתחות בנקודות עולם */
-  { id: "ladyov", book: "sand", img: "img/av/ladyov.jpg", n: "ליידי אוב", lock: 2200, quest: 1, perfect: 1, t: "רואה עתידות ונסתרות מחומת רביבים. האבנים שלה לא משקרות.", P: { hints: 2, qtime: 5 } },
-  { id: "delinda", book: "salt", img: "img/av/delinda.jpg", n: "דלינדה", lock: 2400, meet: "delinda", t: "מנהלת האחוזה המסתורית, נווטת שיודעת לחצות בין עולמות.", P: { second: 1, hints: 1, time: 8 } },
+  { id: "ladyov", book: "sand", img: "img/av/ladyov.jpg", n: "ליידי אוב", hidden: 1, npcs: ["ov"], lock: 2200, quest: 1, perfect: 1, t: "רואה עתידות ונסתרות מחומת רביבים. האבנים שלה לא משקרות.", P: { hints: 2, qtime: 5 } },
+  { id: "delinda", book: "salt", img: "img/av/delinda.jpg", n: "דלינדה", hidden: 1, npcs: ["delinda"], lock: 2400, meet: "delinda", t: "מנהלת האחוזה המסתורית, נווטת שיודעת לחצות בין עולמות.", P: { second: 1, hints: 1, time: 8 } },
   { id: "storm", book: "salt", img: "img/av/storm.jpg", n: "הרוח הסוערת", lock: 3000, quest: 1, t: "מנהיגת מסדר הרוחות במקדש קול־רוח. מעטים ראו את פניה – ופחות מזה שרדו לספר.", P: { speed: 1.1, shield: 1, fireRes: .5, qtime: 4 } },
-  { id: "dorian", book: "fire", img: "img/av/dorian.jpg", n: "דוריאן", lock: 2000, quest: 1, t: "קשת המורדים. בחור גבוה ששערו הכהה אסוף לאחור, יורה בקשת ארוכה מעץ מלח – ומדבר רק בשפת הסימנים. נפתח רק למי שהשלים את המסע אל ליל הסער וצבר 2000 נקודות עולם.", P: { speed: 1.08, pen: .7, second: 1 } },
+  { id: "dorian", book: "fire", img: "img/av/dorian.jpg", n: "דוריאן", hidden: 1, npcs: ["dorian"], loyReq: { reb_north: 6 }, lock: 2000, quest: 1, t: "קשת המורדים. בחור גבוה ששערו הכהה אסוף לאחור, יורה בקשת ארוכה מעץ מלח – ומדבר רק בשפת הסימנים. נפתח רק למי שהשלים את המסע אל ליל הסער וצבר 2000 נקודות עולם.", P: { speed: 1.08, pen: .7, second: 1 } },
+  /* דמויות שנפתחות במסע – לפי נאמנות ומשימות */
+  { id: "lucia", img: "img/npc/lucia.jpg", n: "לוסיה ברי גורן", hidden: 1, quest: 1, loyReq: { reb_west: 6 }, t: "מורדת מהפלג המערבי בתל־אביב. יודעת מי בבנק הכחול משתף פעולה עם המרד – ולא סומכת על אף אחד.", P: { hints: 1, second: 1 } },
+  { id: "eliad", img: "img/npc/eliad.jpg", n: "אליעד גריטלין", hidden: 1, quest: 1, loyReq: { reb_east: 6 }, t: "בן הפלג המזרחי בתל־סתיו. מנומס, קר וחשדן – ומוביל רק את מי שהוכיח נאמנות אל המחבוא.", P: { speed: 1.03, hints: 1 } },
+  { id: "rulergirl", img: "img/npc/rulergirl.jpg", n: "בת השליטים", quest: 1, npcs: ["ruler"], t: "עוד אחת מבני השליטים. הכוח שלה נולד מהפחד – וברק סגול מרצד בין אצבעותיה.", P: { time: 5, shield: 1 } },
+  { id: "robeguard", img: "img/npc/hooded.jpg", n: "שומרת הגלימות של תל־סתיו", quest: 1, loyReq: { city_stav: 6 }, t: "מי שזכה לנאמנות מלאה של תל־סתיו מקבל/ת גלימה משלו/ה – ואת הזכות לשמור על היער.", P: { shield: 1, hints: 1 } },
+  { id: "almog", img: "img/npc/almog.jpg", n: "אלמוג קאי קדם", hidden: 1, quest: 1, loyReq: { zih_kai: 6 }, t: "מפקד הרציפים של תל־אביב ממשפחת קאי. אין כניסה לזרים – אלא אם הוא סומך עליך.", P: { time: 5, hints: 1 } },
+  { id: "zeev", img: "img/npc/zeev.jpg", n: "זאב רודניק", hidden: 1, quest: 1, loyReq: { zih_rodnik: 6 }, t: "קצין צי\"ח ממשפחת רודניק, עם צלקת שמספרת סיפור משלה. מחפש מורדים בכל פינה.", P: { shield: 1, time: 5 } },
+  { id: "hod", img: "img/npc/hod.jpg", n: "הוד כוכב", hidden: 1, quest: 1, loyReq: { zih_kochav: 6 }, t: "בעל החנות \"סולתה ושמנה\" ממשפחת כוכב. נותן את אמונו רק למי שהוכיח נאמנות למשפחה.", P: { hints: 2 } },
   { id: "author", img: "img/av/author.jpg", n: "דניאל רימון", owner: 1, t: "הסופר. מי שכתב את העולם הזה – ויודע איך הוא ייגמר.", P: { time: 15, shield: 2, hints: 2, second: 1 } }
 ];
 window.AVATARS = AVATARS;
@@ -97,7 +105,13 @@ const bookOK = a => !a.book || hasRead(a.book);
 const questDone = () => { const q = LS.get("quest", null); return !!(q && q.fin); };
 const ovPerfect = () => !!(LS.get("badges", {}) || {}).quiz_perfect;
 const metDelinda = () => { const q = LS.get("quest", null); return !!(q && q.done && ["r_q", "r_give", "r_msg"].some(k => q.done[k])); };
-const unlocked = a => a.owner ? isOwner.v : bookOK(a) && (!a.lock || xp() >= a.lock) && (!a.quest || questDone()) && (!a.meet || metDelinda()) && (!a.perfect || ovPerfect());
+const LOYFULL = 6, qState = () => LS.get("quest", null) || {};
+const loyOk = a => !a.loyReq || Object.entries(a.loyReq).every(([k, n]) => ((qState().loy || {})[k] || 0) >= n);
+const npcDone = n => { const T = (window.QTASKS || []).filter(t => t.npc === n), d = qState().done || {}; return T.length > 0 && T.every(t => d[t.id] || t.branchOf); };
+const npcOk = a => !a.npcs || a.npcs.every(npcDone);
+const unlocked = a => a.owner ? isOwner.v : bookOK(a) && (!a.lock || xp() >= a.lock) && (!a.quest || questDone()) && (!a.meet || metDelinda()) && (!a.perfect || ovPerfect()) && loyOk(a) && npcOk(a);
+window.questUnlocks = () => AVATARS.filter(a => (a.loyReq || a.npcs) && unlocked(a));
+window.LOYFULL = LOYFULL;
 /* בחירת ספרים עם עטיפות */
 const bookPick = (pre, read) => `<div class="bpick">${BOOKS4.map(([k, n]) => `<label class="bpk${read && read[k] ? " on" : ""}"><input type="checkbox" data-${pre}="${k}" ${read && read[k] ? "checked" : ""}><img src="${BOOK_IMG[k]}" alt="" loading="lazy"><span>${n}</span><i>${read && read[k] ? "✓ קראתי" : "לא קראתי"}</i></label>`).join("")}</div>`;
 document.addEventListener("change", e => { const c = e.target.closest(".bpk input"); if (!c) return; const l = c.closest(".bpk"); l.classList.toggle("on", c.checked); l.querySelector("i").textContent = c.checked ? "✓ קראתי" : "לא קראתי";
@@ -168,15 +182,18 @@ window.playerBlock = () => ACC
 window.ensurePlayer = () => { if (ACC) return true; location.hash = "#games"; return false; };
 
 /* ---------- בחירת דמות ---------- */
-const avCard = (a, sel) => { const ok = unlocked(a); return `<button type="button" class="avc${sel === a.id ? " on" : ""}${ok ? "" : " locked"}" data-av="${a.id}"><img src="${a.img}" alt="${esc(a.n)}" loading="lazy"><b>${esc(gx(a.n))}</b>${!bookOK(a) ? `<i>📖 לקוראי ${BOOK_N[a.book]}</i>` : a.lock ? `<i>${ok ? "🔓 נפתחה" : `🔒 ${a.quest ? "מסע + " : ""}${a.meet ? "פגישה + " : ""}${a.perfect ? "חידון מושלם + " : ""}${a.lock} נק'`}</i>` : a.owner ? `<i>✒️ הסופר בלבד</i>` : ""}</button>`; };
+const hid = a => a.hidden && !unlocked(a);
+const reqTxt = a => [a.quest ? "מסע" : "", a.npcs ? "משימות" : "", a.loyReq ? "נאמנות מלאה" : "", a.meet ? "פגישה" : "", a.perfect ? "חידון מושלם" : "", a.lock ? a.lock + " נק'" : ""].filter(Boolean).join(" + ");
+const avCard = (a, sel) => { const ok = unlocked(a), h = hid(a); return `<button type="button" class="avc${sel === a.id ? " on" : ""}${ok ? "" : " locked"}${h ? " hid" : ""}" data-av="${a.id}"><img src="${a.img}" alt="${h ? "דמות נסתרת" : esc(a.n)}" loading="lazy"><b>${h ? "דמות נסתרת" : esc(gx(a.n))}</b>${!bookOK(a) ? `<i>📖 לקוראי ${BOOK_N[a.book]}</i>` : (a.lock || a.loyReq || a.npcs) ? `<i>${ok ? "🔓 נפתחה" : `🔒 ${reqTxt(a)}`}</i>` : a.owner ? `<i>✒️ הסופר בלבד</i>` : ""}</button>`; };
 const gallery = sel => `<div class="avgrid">${AVATARS.filter(a => !a.owner || isOwner.v).map(a => avCard(a, sel)).join("")}</div>`;
 function aboutAvatar(id, pick) {
   if (window.MUS && MUS.track) { MUS.track.choose = "audio/choose.mp3"; if (MUS.want !== "choose" && MUS.want !== "create") MUS.play("choose"); }
   const a = AV(id), ok = unlocked(a);
+  if (hid(a)) return openModal(`<div class="avabout"><img src="${a.img}" alt="" class="hidimg"><div><div class="eyebrow">דמות נסתרת</div><h3>מי זה?</h3><p>דמות מהעולם של הספרים. השם והסיפור שלה יתגלו רק כשהיא תיפתח.</p><p class="note">🗝 ${gx("השלם/השלימי")} את המסע אל ליל הסער, ${gx("בצע/בצעי")} בהצלחה את המשימות הקשורות אליה ו${gx("צבור/צברי")} נאמנות מלאה לצד שלה. בסוף המסע נספר לך אם נפתחה.</p></div></div>`);
   const extra = a.side === "cyclical" ? `<div class="subgrid">${CYCL.map(c => `<div class="subc"><img src="${c.img}" alt=""><b>${c.n}</b><p>${c.t}</p><small>${perkList(c.P).join(" · ")}</small></div>`).join("")}</div>` : "";
   openModal(`<div class="avabout"><img src="${a.img}" alt="${esc(a.n)}"><div><div class="eyebrow">${a.book && a.book !== "fire" ? `מתוך "${BOOK_N[a.book]}" · ` : ""}${a.lock ? (ok ? "דמות שנפתחה" : `נפתחת ${a.perfect ? "אחרי חידון מושלם, המסע אל ליל הסער וב־" : a.quest ? "אחרי המסע אל ליל הסער וב־" : a.meet ? "אחרי פגישה עם דלינדה במסע וב־" : "ב־"}${a.lock} נקודות עולם`) : "מאגר הדמויות"}</div><h3>${esc(gx(a.n))}</h3><p>${esc(gx(a.t))}</p>
     ${a.P ? `<div class="perks">${perkList(a.P).map(p => `<span>✦ ${esc(p)}</span>`).join("")}</div>` : a.side ? `<p class="note">היתרון נקבע לפי הבחירה הבאה.</p>` : ""}
-    ${pick && ok ? `<button class="btn fire" data-pick="${a.id}">לבחור בדמות הזו</button>` : !ok ? (!bookOK(a) ? `<p class="note">📖 הדמות הזו מגיעה מ"${BOOK_N[a.book]}". ${gx("סמן/סמני")} שקראת את הספר ${ACC ? "באזור האישי" : "בטופס ההרשמה"} כדי לבחור בה.</p>` : `<p class="note">${a.quest && !questDone() ? gx("השלם/השלימי את המסע אל ליל הסער, ו") : ""}${a.perfect && !ovPerfect() ? gx("ענה/עני נכון על כל החידות של ליידי אוב ברצף, ") : ""}${a.meet && !metDelinda() ? gx("פגוש/פגשי את דלינדה באחוזת אגם האודם במסע (צריך דמות שנכנסת לאחוזה), ו") : ""}${gx("צבור/צברי")} נקודות עולם במשחקים כדי לפתוח. יש לך ${xp()}.</p>`) : ""}</div></div>${extra}`);
+    ${pick && ok ? `<button class="btn fire" data-pick="${a.id}">לבחור בדמות הזו</button>` : !ok ? (!bookOK(a) ? `<p class="note">📖 הדמות הזו מגיעה מ"${BOOK_N[a.book]}". ${gx("סמן/סמני")} שקראת את הספר ${ACC ? "באזור האישי" : "בטופס ההרשמה"} כדי לבחור בה.</p>` : `<p class="note">${a.quest && !questDone() ? gx("השלם/השלימי את המסע אל ליל הסער, ו") : ""}${a.perfect && !ovPerfect() ? gx("ענה/עני נכון על כל החידות של ליידי אוב ברצף, ") : ""}${a.meet && !metDelinda() ? gx("פגוש/פגשי את דלינדה באחוזת אגם האודם במסע (צריך דמות שנכנסת לאחוזה), ו") : ""}${a.loyReq && !loyOk(a) ? gx("צבור/צברי") + " נאמנות מלאה (" + LOYFULL + ") במסע לצד של הדמות הזו, ו" : ""}${a.npcs && !npcOk(a) ? gx("בצע/בצעי") + " בהצלחה את כל המשימות שלה במסע, ו" : ""}${a.lock ? gx("צבור/צברי") + " נקודות עולם במשחקים כדי לפתוח. יש לך " + xp() + "." : "זהו."}</p>`) : ""}</div></div>${extra}`);
 }
 /* בחירה משנית: יחידה / פלג / מחזורית / פחד / עיר */
 function subPicker(id, done) {
