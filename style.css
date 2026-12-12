@@ -896,3 +896,7 @@ body.qnoscroll{overflow:hidden}
 .pjbody p,.pjbody li{text-align:justify;text-align-last:right}
 .pjlist .pjli span{text-align:right}
 .pjbanner{display:block;width:100%;aspect-ratio:16/9;max-height:460px;object-fit:cover;border-radius:18px;margin:0 auto 16px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.author .social{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.author .social{flex-wrap:nowrap;gap:8px}
+.author .social .btn{padding:9px 14px;font-size:14px;gap:6px}
+.author .social .btn svg{width:16px;height:16px}
