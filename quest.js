@@ -136,7 +136,7 @@ const SPOT = {
   ta_docks: { at: "aviv", n: "הרציפים", img: "img/p_docks.jpg", t: "ספינות, ארגזים וחבלים. אלמוג קאי קדם שולט כאן ביד רמה." },
   ta_bank: { at: "aviv", n: "הבנק הכחול", img: "img/bank.jpg", t: "עמודי שיש, תור ארוך ופקידים שלא מחייכים." },
   ta_inn: { at: "aviv", n: "הפונדק", img: "img/p_inn.jpg", t: "אח בוערת, שמועות זולות ושירים יקרים יותר." },
-  ta_shop: { at: "aviv", n: "סולתה ושמנה", img: "img/p_oldmarket.jpg", t: "החנות של הוד כוכב. נכנסים רק לקוחות קבועים." },
+  ta_shop: { at: "aviv", n: "סולתה ושמנה", img: "img/p_solta.jpg", t: "החנות של הוד כוכב. נכנסים רק לקוחות קבועים." },
   ta_cont: { at: "aviv", n: "המכולות בנמל", img: "img/p_containers.jpg", t: "שורות של מכולות חלודות. מספרים צבועים על הדלתות." },
   ta_obs: { at: "aviv", n: "מצפה אלף הפרצופים", img: "img/tower.jpg", t: "מגדל גבוה מעל העיר. מי שמגיע לכאן – לא מגיע במקרה.", flag: "obs" },
   s_hideout: { at: "stav", n: "המחבוא", img: "img/p_hideout.jpg", t: "מערה עמוקה מתחת ליער, עם דגלים ישנים ושולחן שחמט.", flag: "hideout" },
