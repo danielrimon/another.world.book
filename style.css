@@ -862,11 +862,11 @@ body.qnoscroll{overflow:hidden}
 .proj .btn{align-self:flex-start;margin-top:8px}
 .pjwrap{max-width:1000px}
 .pjback{margin-bottom:16px;display:inline-flex}
-.pjhero{display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:center;margin-bottom:18px}
+.pjhero{margin-bottom:18px;text-align:center}.pjlogo{display:block;width:200px;max-width:50vw;margin:0 auto 6px;filter:drop-shadow(0 0 18px rgba(255,255,255,.18))}
 .pjhero img{width:180px;height:180px;object-fit:cover;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:#000}
 .pjhero h2{color:var(--gold);margin:4px 0 8px}
 .pjrole{margin-top:10px;opacity:.92}
-.pjtabs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.pjtabs{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px;justify-content:center}
 .pjbody h3{color:var(--gold);margin:22px 0 8px}.pjbody h3:first-child{margin-top:0}
 .pjbody p,.pjbody li{line-height:1.75}
 .pjbody ul{padding-inline-start:22px;margin:6px 0 12px}
