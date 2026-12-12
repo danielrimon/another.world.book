@@ -846,7 +846,7 @@ const canSpend = n => st.debtOn ? true : (st.coins || 0) >= n;
 const debtCheck = () => { if (!st.debtOn) return; if ((st.coins || 0) >= 0) { st.debtOn = 0; st.debtLock = 0; save(); window.toast && toast("🏦", "החוב הוסדר", "החשבון שלך בבנק הכחול חזר לאפס."); return; } if (!st.debtLock && st.coins <= st.debtBase - 500) { st.debtLock = 1; save(); window.toast && toast("🏦", "שומר מחכה לך", "המינוס שלך הגיע ל־500 נוספים. עליך לחזור לבנק הכחול."); } else if (st.debtLock && st.coins > st.debtBase - 450) { st.debtLock = 0; save(); window.toast && toast("🏦", "הבנק משחרר אותך", "אפשר להמשיך במסע."); } };
 const spend = n => { st.coins = (st.coins || 0) - n; save(); debtCheck(); };
 const chTasks = c => TASKS.filter(t => t.ch === c && !t.bonus && canSee(t));
-const QM = k => { if (window.MUS && MUS.track) { MUS.track.theme = "audio/theme.mp3"; MUS.track.market = "audio/market.mp3"; MUS.track.forest = "audio/forest.mp3"; MUS.track.mansion = "audio/mansion.mp3"; MUS.track.riddle = "audio/riddle.mp3"; MUS.track.puzzle = "audio/puzzle.mp3"; MUS.track.timer = "audio/timer.mp3"; MUS.track.action = "audio/action.mp3"; MUS.track.sad = "audio/sad.mp3"; MUS.track.credits = "audio/credits.mp3"; if (MUS.want !== k) MUS.play(k); } };
+const QM = k => { if (window._qsong && !window._qsong.paused && !window._qsong.ended) return; if (window.MUS && MUS.track) { MUS.track.theme = "audio/theme.mp3"; MUS.track.market = "audio/market.mp3"; MUS.track.forest = "audio/forest.mp3"; MUS.track.mansion = "audio/mansion.mp3"; MUS.track.riddle = "audio/riddle.mp3"; MUS.track.puzzle = "audio/puzzle.mp3"; MUS.track.timer = "audio/timer.mp3"; MUS.track.action = "audio/action.mp3"; MUS.track.sad = "audio/sad.mp3"; MUS.track.credits = "audio/credits.mp3"; if (MUS.want !== k) MUS.play(k); } };
 const g = s => window.gx ? gx(s) : s;
 const pic = (img, n, cls) => img ? `<img class="${cls || ""}" src="${img}" alt="${esc(n)}">` : `<span class="${cls || ""} qletter">${esc(n[0])}</span>`;
 
@@ -1198,14 +1198,14 @@ function play(t) {
   }
   if (t.type === "song") {
     frame(t, `<h3 class="qq">איזה שיר לנגן? (${t.cost} שקלים חזקים)</h3><div class="qopts qbranch">${t.songs.map((x, k) => `<button type="button" data-k="${k}" ${!canSpend(t.cost) ? "disabled" : ""}>🎵 ${esc(x[0])}</button>`).join("")}</div>`);
-    $("#qscene").querySelectorAll(".qbranch button").forEach(b => b.onclick = () => { if (!canSpend(t.cost)) return; spend(t.cost); hud(); const S = t.songs[+b.dataset.k]; window.MUS && MUS.halt && MUS.halt();
-      const a = new Audio(S[1]); a.volume = .8; window._qsong = a;
+    $("#qscene").querySelectorAll(".qbranch button").forEach(b => b.onclick = () => { if (!canSpend(t.cost)) return; spend(t.cost); hud(); const S = t.songs[+b.dataset.k];
+      const a = new Audio(S[1]); a.volume = .8; window._qsong = a; window.MUS && MUS.halt && MUS.halt();
       frame(t, `<h3 class="qq">🎵 ${esc(S[0])}</h3><p class="note">${g("הקשב/י")} עד הסוף. אם תצא/י באמצע – הלורד לא יספיק לפלוט את הסוד.</p><div class="qtimer qsong"><i id="qtb" style="width:0"></i><b id="qtn" dir="ltr">0:00</b></div><button class="btn ghost" id="qstop" type="button">לעצור ולצאת</button>`);
       const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
-      a.ontimeupdate = () => { const bb = $("#qtb"); if (!bb) { a.pause(); return; } bb.style.width = (a.currentTime / (a.duration || 1) * 100) + "%"; $("#qtn").textContent = fmt(a.currentTime) + " / " + fmt(a.duration || 0); };
-      a.onended = () => { st.flags = st.flags || {}; st.flags[t.flagOn] = 1; save(); finish(t, true, t.pts); };
-      a.play().catch(() => fb("לחצו שוב כדי לנגן.", false));
-      $("#qstop").onclick = () => { a.pause(); openSpot(st.spot || t.at); }; });
+      a.ontimeupdate = () => { const bb = $("#qtb"); if (!bb) { a.pause(); window._qsong = null; return; } bb.style.width = (a.currentTime / (a.duration || 1) * 100) + "%"; $("#qtn").textContent = fmt(a.currentTime) + " / " + fmt(a.duration || 0); };
+      a.onended = () => { window._qsong = null; st.flags = st.flags || {}; st.flags[t.flagOn] = 1; save(); finish(t, true, t.pts); };
+      window.MUS && MUS.halt && MUS.halt(); a.play().catch(() => fb("לחצו שוב כדי לנגן.", false));
+      $("#qstop").onclick = () => { a.pause(); window._qsong = null; openSpot(st.spot || t.at); }; });
     return;
   }
   if (t.type === "branch") {
