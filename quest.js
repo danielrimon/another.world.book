@@ -58,6 +58,8 @@ const Q_ITEMS = {
   l_dubious: { n: "מכתב חשוד", t: "מכתב בלי שם ובלי חתימה, רק חותם כחול בצורת גל.", img: "img/it/letter_open.webp", letter: { to: "בלי נמען", body: "המשלוח הבא דרך המכולות, כמו תמיד. הסכום יירשם כ\"תרומה למקדש\". אף אחד לא שואל שאלות כשמדובר ברוח. – ה' בנקאי הכחול" } },
   l_lucia: { n: "מכתב מלוסיה", t: "חתום בשעווה אדומה. מיועד לבנקאי ליעד אור סבן. לא לפתוח!", img: "img/it/letter.webp?v=2", letter: { to: "ליעד אור סבן · הבנק הכחול", body: "ליעד, הכסף צריך לצאת מהחשבון לפני ליל הסער. ראול יודע איפה. אל תסמוך על אף אחד שלא מביא את המכתב הזה סגור. – ל." } },
   l_spirit: { n: "מכתב מאיש הרוח", t: "מכתב קצר בכתב יד עגול. מיועד לאיש הרוח במקדש קול־רוח.", img: "img/it/letter.webp?v=2", letter: { to: "איש הרוח · מקדש קול־רוח, תל־סתיו", body: "מי שמוסר לך את המכתב יודע את התפילה בעל פה. תן לו לטבול במים הטהורים. – איש הרוח, עין־נחלים" } },
+  l_receipt: { n: "קבלה מהבנק הכחול", t: "קבלה חתומה על תשלום היבול של עין־נחלים. מיועדת למרדכי, ראש הקיבוץ.", img: "img/it/letter_open.webp", letter: { to: "מרדכי · ראש הקיבוץ עין־נחלים", body: "התקבל תשלום מחשבון סולתה ושמנה עבור יבול עין־נחלים: 300 שקלים חזקים. הסכום הועבר לחשבון \"תרומה למקדש\" לפי הוראה בחותם כחול. – פקיד הבנק הכחול" } },
+  l_cipher: { n: "פתק מוצפן", t: "פתק שנמצא בכיס של מרגל בפונדק. האותיות לא מסתדרות למילים.", img: "img/it/letter_open.webp", letter: { to: "בלי נמען", body: "סנמ · ספינה · לילה. (כל אות כאן היא האות שאחריה באלף־בית.)" } },
   quiver: { n: "אשפת החצים", t: "אשפה מלאה בחצים, מתנה מלוחמי עין־צוקים.", img: "img/it/quiver.webp" }
 };
 const NPC = {
@@ -99,7 +101,9 @@ const NPC = {
   trainee: { n: "חניכה ותיקה", r: "עין־צוקים", img: "img/npc/hooded.jpg" },
   nsoldier: { n: "לוחם בשער", r: "עין־נחלים", img: "img/av/soldier_m.jpg" },
   stavm: { n: "סוחרת השוק החדשה", r: "השוק בין העצים", img: "img/npc/stavmerchant.jpg" },
-  wild: { n: "איש פרא", r: "בשולי היער", img: "img/wildman.jpg" }
+  wild: { n: "איש פרא", r: "בשולי היער", img: "img/wildman.jpg" },
+  mordechai: { n: "מרדכי", r: "ראש הקיבוץ עין־נחלים", img: "img/npc/mordechai.jpg" },
+  clarice: { n: "קלריס רודניק", r: "משפחת רודניק", img: "img/npc/clarice.jpg" }
 };
 /* מקומות על המפה */
 const MAPLOC = {
@@ -736,7 +740,39 @@ const TASKS = [
     q: "מה שם היחידה שהמימרה שלה \"ידע הוא כוח\"?", ans: ["אפיק"], hint: "זו יחידת המודיעין של צי\"ח." },
   { id: "ze_end", ch: 1, at: "k_yard", npc: "zeev", n: "הדף מהארכיון", type: "give", want: "photo", req: ["ze_find"], pts: 40, bonus: 1, coins: 30, cat: "army", loy: { zih_rodnik: 3 },
     ask: "הבאת את מה שביקשתי?", wrong: "לא, את הדף מהארכיון.",
-    post: ["(הוא מקפל את הדף לכיס הפנימי בלי להסתכל עליו.) לא שאלת שאלות. זה טוב.", "משפחת רודניק זוכרת את מי שעוזר לה."] }
+    post: ["(הוא מקפל את הדף לכיס הפנימי בלי להסתכל עליו.) לא שאלת שאלות. זה טוב.", "משפחת רודניק זוכרת את מי שעוזר לה."] },
+  /* ===== מרדכי, ראש הקיבוץ ===== */
+  { id: "mo_angry", ch: 3, at: "k_gate", npc: "mordechai", n: "איפה הכסף של היבול?", type: "talk", req: ["dh_madrich"], pts: 20, bonus: 1, cat: "invest", loy: { zih_kochav: 1 },
+    pre: ["(איש בחליפה צועד לעברך, אדום מכעס.) אתה השליח של הוד כוכב? אז תסביר לי.", "החניכים קטפו, הארגזים יצאו – והכסף לא הגיע. הוד אומר ששילם דרך הבנק הכחול.", "תביא לי קבלה מהבנק. אני רוצה לראות במו עיניי לאן הלך הכסף של הקיבוץ."] },
+  { id: "mo_bank", ch: 3, at: "ta_bank", npc: "clerk", n: "קבלה לעין־נחלים", type: "branch", req: ["mo_angry"], pts: 20, bonus: 1, cat: "invest", loy: {},
+    pre: ["קבלה? (הפקיד מגלגל עיניים.) קבלות עולות 10 שקלים חזקים. דמי טיפול."],
+    opts: [
+      { label: "לשלם 10 שקלים חזקים", cost: 10, item: "l_receipt", say: ["(הוא חותם בחוסר רצון.) הנה. ואל תחזור עם עוד בקשות."] },
+      { label: "להראות את סיכת הכוכב של הוד", need: "starpin", item: "l_receipt", loy: { zih_kochav: 1 }, say: ["(הוא רואה את הסיכה ומחוויר.) לקוח של מר כוכב... כמובן, בלי תשלום."] },
+      { label: "לצעוק עליו כמו מרדכי", fail: 1, say: ["(שומר כחול מתקרב.) עוד מילה אחת – ואתה בחוץ.", "(אולי בדרך אחרת.)"] }
+    ] },
+  { id: "mo_end", ch: 3, at: "k_gate", npc: "mordechai", n: "הקבלה", type: "give", want: "l_receipt", req: ["mo_bank"], pts: 35, bonus: 1, coins: 30, letter: 1, cat: "invest", loy: { zih_kochav: 1 },
+    ask: "נו? הבאת?", wrong: "זו לא הקבלה מהבנק.",
+    clue: "הקבלה של עין־נחלים: כסף היבול הועבר ל\"תרומה למקדש\" לפי הוראה בחותם כחול.",
+    post: ["\"תרומה למקדש\"?! (הוא מקמט את הקבלה.) הקיבוץ לא תרם שום דבר לאף מקדש.", "מישהו בבנק הכחול גונב מהחניכים שלי. תגיד את זה להוד כוכב – ותגיד שמרדכי לא שוכח.", "קח. לפחות אתה עשית את העבודה שלך."] },
+  /* ===== קלריס רודניק ===== */
+  { id: "cl_meet", ch: 2, at: "ta_inn", npc: "clarice", n: "אישה עם רטייה", type: "choice", req: ["ze_end"], pts: 25, bonus: 1, cat: "army", loy: { zih_rodnik: 1 },
+    pre: ["(אישה עם רטייה על העין יושבת בשולחן הפינתי, גב אל הקיר.) זאב סיפר לי עליך. אני קלריס.", "אבל לפני שאני סומכת על מישהו – הוא צריך לדעת עם איזו משפחה הוא מדבר."],
+    q: "מהי מימרת משפחת רודניק?", opts: ["להרוויח מכל הפסד", "עכשיו בכוח נשלוט", "במעשים נחייה ונשגשג", "לא נביט בעיניים"],
+    post: ["(חיוך קטן.) להרוויח מכל הפסד. איבדתי עין – והרווחתי סבלנות.", "יש בפונדק מרגל של שודדי הים. ראיתי אותו מעביר פתק. תביא לי אותו."] },
+  { id: "cl_spy", ch: 2, at: "ta_inn", n: "המרגל בפונדק", type: "find", req: ["cl_meet"], pts: 30, bonus: 1, item: "l_cipher", cat: "army", loy: { zih_rodnik: 1 },
+    pre: ["(הפונדק מלא. על השולחנות מונחים חפצים של אורחים שיצאו לעשן. אחד מהם שייך למרגל.)"],
+    q: "איפה החביא המרגל את הפתק?", tiles: ["img/it/m/apple.webp", "img/it/m/candle.webp", "img/it/eyepatch.webp", "img/it/pirhat.webp", "img/it/m/basket.webp", "img/it/m/jam.webp"], ans: 3, hint: "חפשו משהו ששודד ים לא היה מוותר עליו – אפילו בפונדק." },
+  { id: "cl_code", ch: 2, at: "ta_inn", npc: "clarice", n: "הפתק המוצפן", type: "code", req: ["cl_spy"], pts: 35, bonus: 1, cat: "army", loy: { zih_rodnik: 1 },
+    pre: ["(קלריס פורשת את הפתק.) \"סנמ · ספינה · לילה\". המילה הראשונה מוצפנת. השודדים אוהבים להזיז אותיות.", "כל אות היא האות שאחריה באלף־בית. מה המילה האמיתית?"],
+    q: "מה המילה המקורית במקום \"סנמ\"?", ans: ["נמל"], hint: "ס היא האות שאחרי נ. נ היא האות שאחרי מ. מ היא האות שאחרי ל.",
+    post: ["נמל. ספינה בנמל, בלילה. הגאולה מתכננת לעגון כאן."] },
+  { id: "cl_choice", ch: 2, at: "ta_inn", npc: "clarice", n: "מה עושים עם המידע?", type: "branch", req: ["cl_code"], pts: 30, bonus: 1, cat: "secret", loy: {},
+    pre: ["(קלריס קמה ומהדקת את החגורה.) אני הולכת לדווח לזאב וליחידת נופים. אתה בא?"],
+    opts: [
+      { label: "ללכת עם קלריס ולדווח", coins: 30, loy: { zih_rodnik: 2, pirates: -2 }, say: ["(יחידת נופים יוצאת לנמל באותו לילה.)", "קלריס: משפחת רודניק משלמת לחובותיה. 30 שקלים חזקים – ותודה."] },
+      { label: "להתחמק ולהזהיר את השודד ברביבים", loy: { pirates: 3, zih_rodnik: -2 }, flag: "cl_warn", say: ["(ברביבים, השודד שומע ומחייך.) ספינה שיודעת שמחכים לה – לא מגיעה. אני חייב לך.", "(בפונדק, קלריס מחכה לך לשווא.)"] }
+    ] }
 ];
 window.QTASKS = TASKS;
 
@@ -777,7 +813,7 @@ window.initQuest = () => {
   $("#qmapov").onclick = e => { if (e.target.id === "qmapov") closeMap(); };
 };
 const bagCount = () => Object.keys(Q_ITEMS).filter(k => has(k)).length;
-const TOOLS = () => `<div class="qtools">${window.muteBtn ? muteBtn() + musBtn() : ""}<button class="qib" id="qmapbtn" title="המפה – לבחור לאן לנסוע"><img src="img/it/ui_map.webp" alt="מפה"></button><button class="qib" id="qhelp" title="איך משחקים"><img src="img/it/ui_help.webp" alt="עזרה"></button><button class="qib" id="qjour" title="יומן ההרפתקאות"><img src="img/it/ui_journal.webp" alt="יומן"></button><button class="qib qloyb" id="qloybtn" title="נקודות נאמנות"><img src="img/it/diamond.webp" alt="נאמנות"><span class="qibn">${loyTotal()}</span></button><button class="qib qbagb" id="qbag" title="התרמיל"><img src="img/it/ui_bag.webp" alt="תרמיל"><span class="qibn">${bagCount()}</span><span class="qibc${(st.coins || 0) < 0 ? " neg" : ""}">🪙${st.coins || 0}</span></button></div>`;
+const TOOLS = () => `<div class="qtools">${window.muteBtn ? muteBtn() + musBtn() : ""}<button class="qib" id="qmapbtn" title="המפה – לבחור לאן לנסוע"><img src="img/it/ui_map.webp" alt="מפה"></button><button class="qib" id="qhelp" title="איך משחקים"><img src="img/it/ui_help.webp" alt="עזרה"></button><button class="qib" id="qjour" title="יומן ההרפתקאות"><img src="img/it/ui_journal.webp" alt="יומן"></button><button class="qib qloyb" id="qloybtn" title="נקודות נאמנות"><img src="img/it/diamond.webp" alt="נאמנות"><span class="qibn">${loyTotal()}</span></button><button class="qib qbagb" id="qbag" title="התרמיל"><img src="img/it/ui_bag.webp" alt="תרמיל"><span class="qibn">${bagCount()}</span><span class="qibc${(st.coins || 0) < 0 ? " neg" : ""}" dir="ltr">🪙${st.coins || 0}</span></button></div>`;
 function bindTools() { $("#qloybtn").onclick = loyalty; $("#qhelp").onclick = help; $("#qjour").onclick = journal; $("#qbag").onclick = () => bag(); $("#qmapbtn").onclick = openMap; }
 function hud() {
   const c = CH[Math.min(st.ch, CH.length - 1)], req = chTasks(st.ch), dn = req.filter(t => st.done[t.id]).length;
