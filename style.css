@@ -895,3 +895,4 @@ body.qnoscroll{overflow:hidden}
 .pjhero .lead,.pjhero .pjrole{max-width:none;margin-inline:0;text-align:justify;text-align-last:right}
 .pjbody p,.pjbody li{text-align:justify;text-align-last:right}
 .pjlist .pjli span{text-align:right}
+.pjbanner{display:block;width:100%;aspect-ratio:16/9;max-height:460px;object-fit:cover;border-radius:18px;margin:0 auto 16px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
