@@ -623,3 +623,8 @@ window.route = route;
 window.refreshPortal = () => { const el = $("#v-portal"); if (el && el.classList.contains("on")) el.innerHTML = R.portal(); };
 route();
 }
+
+/* מצב משחק בטלפון: מסתירים את מסגרת האתר בזמן משחק */
+window.gmodeSync = () => { const v = (location.hash.slice(1) || "portal").split("/")[0]; const on = innerWidth <= 760 && ((v === "fire" && !!document.querySelector("#stage.playing")) || (v === "quiz" && !!document.querySelector("#qc .qmeta")) || (v === "quest" && !!document.querySelector("#qscene .qloc"))); document.body.classList.toggle("gmode", on); };
+new MutationObserver(() => gmodeSync()).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+addEventListener("resize", () => gmodeSync()); addEventListener("hashchange", () => setTimeout(gmodeSync, 50));

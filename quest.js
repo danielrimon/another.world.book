@@ -90,24 +90,36 @@ const ACCESS = {
 };
 /* ---------- היתרונות של כל דמות במסע ---------- */
 const QPERK = {
-  dorian: { d: "עין של קשת: ניסיון נוסף בחידות חיפוש, ו־+5 שניות במבחנים עם זמן.", find: 1, time: 5 },
-  soldier_m: { d: "+5 שניות לכל שאלה במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5 },
-  soldier_f: { d: "+5 שניות לכל שאלה במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5 },
-  rebel: { d: "ניסיון נוסף בחידות חיפוש. ובשער הקיבוץ – אפשר לנסות לשקר.", find: 1 },
-  cyclical: { d: "+20% נקודות על חידות קוד, וכניסה לאחוזת אגם האודם.", code: 1.2 },
-  ruler: { d: "מוכרים בשוק ב־50% יותר, וכניסה לאחוזת אגם האודם.", sell: 1.5 },
-  guard: { d: "רמזים בחצי מחיר, כניסה לקיבוץ עין־נחלים, וכניסה חינם לתל־סתיו.", hintHalf: 1, freeGate: 1 },
-  pirate: { d: "מתחילים עם 40 שקלים חזקים, וקונים בשוק ב־30% פחות.", coins: 40, buy: 0.7 },
-  wild_m: { d: "חוש ריח של פרא: ניסיון נוסף בחידות חיפוש.", find: 1 },
-  wild_f: { d: "חוש ריח של פרא: ניסיון נוסף בחידות חיפוש.", find: 1 },
-  spirit: { d: "הטעות הראשונה בכל שאלה לא מורידה נקודות, וכניסה לקיבוץ עין־נחלים.", forgive: 1 },
-  navigator: { d: "+50% נקודות על שאלות מתוך הספרים, וכניסה לקיבוץ עין־נחלים.", book: 1.5 },
-  parade: { d: "הצועדים מזהים אותך: משימות המצעד והמקדש שוות כפליים.", parade: 2 },
-  ladyov: { d: "האבנים לוחשות: רמזים בחצי מחיר.", hintHalf: 1 },
-  delinda: { d: "גרה באחוזת אגם האודם, ומקבלת 5 שקלים חזקים על כל משימה.", coinEach: 5 },
-  storm: { d: "כוח הסערה: כל הנקודות ×1.25.", all: 1.25 },
-  author: { d: "הסופר: כל הנקודות ×1.25, רמזים בחצי מחיר, וכניסה לכל מקום.", all: 1.25, hintHalf: 1, freeGate: 1 }
+  dorian: { d: "עין של קשת: ניסיון נוסף בחידות חיפוש, ו־+5 שניות במבחנים עם זמן.", find: 1, time: 5, con: "אילם: לא יכול לשקר לשומרים בשער, וחלק מהדמויות לא מבינות אותו – רמזים ביוקר.", hintX: 1.5, noLie: 1 },
+  soldier_m: { d: "+5 שניות לכל שאלה במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5, con: "המורדים לא בוטחים בלוחמי צי\"ח: מתחילים עם נאמנות שלילית למורדים.", loyStart: {"reb_north": -2, "reb_west": -2, "reb_east": -2} },
+  soldier_f: { d: "+5 שניות לכל שאלה במבחנים עם זמן, וכניסה לקיבוץ עין־נחלים.", time: 5, con: "המורדים לא בוטחים בלוחמי צי\"ח: מתחילים עם נאמנות שלילית למורדים.", loyStart: {"reb_north": -2, "reb_west": -2, "reb_east": -2} },
+  rebel: { d: "ניסיון נוסף בחידות חיפוש. ובשער הקיבוץ – אפשר לנסות לשקר.", find: 1, con: "מבוקש: השער לתל־סתיו עולה כפול, ונאמנות צי\"ח מתחילה בשלילה.", tollX: 2, loyStart: {"zih_kochav": -2, "zih_kai": -2, "zih_rodnik": -2} },
+  cyclical: { d: "+20% נקודות על חידות קוד, וכניסה לאחוזת אגם האודם.", code: 1.2, con: "לא נכנסים לקיבוץ עין־נחלים, והסוחרים חושדים בכוחות: מוכרים ב־20% פחות.", sellX: 0.8 },
+  ruler: { d: "מוכרים בשוק ב־50% יותר, וכניסה לאחוזת אגם האודם.", sell: 1.5, con: "לא נכנסים לקיבוץ עין־נחלים, והמורדים שונאים את בני השליטים.", loyStart: {"reb_north": -3, "reb_west": -3, "reb_east": -3} },
+  guard: { d: "רמזים בחצי מחיר, כניסה לקיבוץ עין־נחלים, וכניסה חינם לתל־סתיו.", hintHalf: 1, freeGate: 1, con: "המורדים והשודדים מתרחקים משומרי הגלימות: נאמנות שלילית אליהם בהתחלה.", loyStart: {"pirates": -2, "reb_east": -2} },
+  pirate: { d: "מתחילים עם 40 שקלים חזקים, וקונים בשוק ב־30% פחות.", coins: 40, buy: 0.7, con: "לא נכנסים לקיבוץ ולאחוזה, והשער לתל־סתיו עולה כפול.", tollX: 2, loyStart: {"city_aviv": -1} },
+  wild_m: { d: "חוש ריח של פרא: ניסיון נוסף בחידות חיפוש.", find: 1, con: "לא נכנסים לקיבוץ ולאחוזה, והסוחרים מוכרים לך ביוקר (+30%).", buyX: 1.3 },
+  wild_f: { d: "חוש ריח של פרא: ניסיון נוסף בחידות חיפוש.", find: 1, con: "לא נכנסים לקיבוץ ולאחוזה, והסוחרים מוכרים לך ביוקר (+30%).", buyX: 1.3 },
+  spirit: { d: "הטעות הראשונה בכל שאלה לא מורידה נקודות, וכניסה לקיבוץ עין־נחלים.", forgive: 1, con: "אנשי הרוח לא סוחרים בכסף: מוכרים בשוק בחצי מחיר.", sellX: 0.5 },
+  navigator: { d: "+50% נקודות על שאלות מתוך הספרים, וכניסה לקיבוץ עין־נחלים.", book: 1.5, con: "נושא/ת את המגילות: לא יכול/ה להשתמש בכלי נשק בקרב.", noWeapon: 1 },
+  parade: { d: "הצועדים מזהים אותך: משימות המצעד והמקדש שוות כפליים.", parade: 2, con: "בלי מסכה אסור לדבר עם זרים: רמזים ביוקר, ולא נכנסים לקיבוץ.", hintX: 1.5 },
+  ladyov: { d: "האבנים לוחשות: רמזים בחצי מחיר.", hintHalf: 1, con: "כולם חושדים במגדת העתידות: השער לתל־סתיו עולה כפול.", tollX: 2 },
+  delinda: { d: "גרה באחוזת אגם האודם, ומקבלת 5 שקלים חזקים על כל משימה.", coinEach: 5, con: "לא נכנסת לקיבוץ עין־נחלים, ונאמנות הצי\"ח מתחילה בשלילה.", loyStart: {"zih_kai": -2} },
+  storm: { d: "כוח הסערה: כל הנקודות ×1.25.", all: 1.25, con: "מעטים מעזים לדבר איתה: רמזים ביוקר.", hintX: 1.5 },
+  author: { d: "הסופר: כל הנקודות ×1.25, רמזים בחצי מחיר, וכניסה לכל מקום.", all: 1.25, hintHalf: 1, freeGate: 1, con: "אין חסרונות – זה העולם שלו." }
 };
+
+/* ---------- נאמנות, סוגי משימות ---------- */
+const LOY = { zih_kochav: ["משפחת כוכב", "zih"], zih_kai: ["משפחת קאי", "zih"], zih_rodnik: ["משפחת רודניק", "zih"], reb_north: ["הפלג הצפוני", "reb"], reb_west: ["הפלג המערבי", "reb"], reb_east: ["הפלג המזרחי", "reb"], pirates: ["שודדי הים", "pir"], city_aviv: ["תל־אביב", "city"], city_stav: ["תל־סתיו", "city"] };
+const LOYG = { zih: "צי\"ח", reb: "המורדים", pir: "שודדי הים", city: "הערים" };
+const loyTotal = () => Object.values(st.loy || {}).reduce((a, b) => a + Math.max(0, b), 0);
+const addLoy = (o, quiet) => { if (!o) return; st.loy = st.loy || {}; const msg = []; Object.entries(o).forEach(([k, v]) => { if (!LOY[k] || !v) return; st.loy[k] = (st.loy[k] || 0) + v; msg.push(`${v > 0 ? "+" : ""}${v} ${LOY[k][0]}`); }); save(); if (msg.length && !quiet && window.toast) toast("💎", "נאמנות", msg.join(" · ")); };
+const QCAT = { army: "משימות צבא", rebels: "משימות מורדים", religion: "דת ואמונה", messengers: "משימות שליחים", invest: "משימות חקירה", secret: "משימות סודיות" };
+const catOf = t => t.cat || ((t.letter || /^l_/.test(t.item || "")) ? "messengers" : ["guard", "oslo"].includes(t.npc) ? "army" : ["dorian", "smug", "rebel"].includes(t.npc) ? "rebels" : (["spirit", "wind", "storm", "water", "parade"].includes(t.npc) || /temple/.test(t.at)) ? "religion" : (t.type === "branch" || ["pirate", "ruler", "delinda"].includes(t.npc)) ? "secret" : "invest");
+const cityOf = t => (SPOT[t.at] || {}).at;
+const loyOf = t => { if (t.loy) return t.loy; const c = catOf(t), city = cityOf(t);
+  if (t.npc === "pirate") return { pirates: 1 }; if (c === "army") return { zih_kai: 1 }; if (c === "rebels") return { [t.npc === "smug" ? "reb_west" : "reb_north"]: 1 };
+  if (city === "aviv") return { city_aviv: 1 }; if (city === "stav") return { city_stav: 1 }; return null; };
 const avId = () => (window.accAvatar && accAvatar()) || "";
 const PK = () => QPERK[avId()] || {};
 const canEnter = k => { const A = ACCESS[k]; if (!A) return true; return A.allow.includes(avId()) || (k === "nechalim" && st.lied) || (k === "ruby" && st.masked); };
@@ -134,7 +146,7 @@ const TASKS = [
     q: "סדרו את ערכי המדינה לפי הסדר:", items: ["כוח", "אומץ", "ביטחון", "אמונה"],
     post: ["כוח, אומץ, ביטחון, אמונה. אפשר לעבור.", "ותיזהר ברביבים. שמעתי שליידי אוב מחפשת מישהו כמוך."] },
   { id: "a_ov", ch: 0, at: "ta_revivim", npc: "ov", n: "לבקר את ליידי אוב", type: "talk", req: ["a_gate"], pts: 20, clue: "הנבואה של ליידי אוב: \"קודם האש שמאירה, אחריה המגן ששומר, אחריו המלח שזוכר, ובסוף הברק שמבשר.\"",
-    pre: ["שב. האבנים ידעו שתבוא.", "ראית את הברק האדום מעל הים? הוא לא מופיע סתם. ליל הסער מתקרב – והפעם הוא יבוא מוקדם.", "האבנים הראו לי ארבעה סימנים. מי שיחזיק בהם יעבור את הלילה.", "\"קודם האש שמאירה, אחריה המגן ששומר, אחריו המלח שזוכר, ובסוף הברק שמבשר.\"", "תזכור את הסדר. תצטרך אותו בסוף.", "את האש תמצא כאן, בתל־אביב. חפש בשוק – ושאל בספרייה על הזמן."] },
+    pre: ["שב. האבנים ידעו שתבוא.", "ראית את הברק האדום מעל הים? הוא לא מופיע סתם. ליל הסער מתקרב – והפעם הוא יבוא מוקדם.", "האבנים הראו לי ארבעה סימנים. מי שיחזיק בהם יעבור את הלילה.", "\"קודם האש שמאירה, אחריה המגן ששומר, אחריו המלח שזוכר, ובסוף הברק שמבשר.\"", "תזכור את הסדר. תצטרך אותו בסוף.", "את האש תמצא כאן, בתל־אביב. חפש בשוק – ושאל בספרייה על הזמן.", "ועוד דבר, לפני שתלך. כל בחירה שתעשה – למי תעזור, את מי תשקר, את מי תסגיר – תעצב אחרת את המסע שלך. האבנים לא יבחרו בשבילך."], afterCity: 1 },
   { id: "a_flower", ch: 0, at: "ta_solta", npc: "trader", n: "למצוא את פרח האש", type: "find", req: ["a_ov"], pts: 40, item: "flower", extra: ["candle"],
     pre: ["פרח אש? יש לי, אבל לא אמכור אותו למי שלא יודע לחפש.", "אחד מהארגזים חמים. הפרח מתלקח כשהוא מתחמם – תסתכל על הסימנים."],
     q: "באיזה ארגז מסתתר פרח האש? (שלושה ניסיונות)", tiles: ["img/it/m/jam.webp", "img/it/m/gearbox.webp", "img/it/m/oldbook.webp", "img/it/m/log.webp", "img/it/m/fire.webp", "img/it/m/saltbag.webp", "img/it/m/apple.webp", "img/it/m/candle.webp", "img/it/m/basket.webp"], ans: 4, hint: "רמז: חפשו את מה שחם.",
@@ -159,7 +171,7 @@ const TASKS = [
     ] },
   { id: "a_smug2", ch: 0, at: "ta_gate", npc: "guard", n: "החבילה בשער", type: "choice", flag: "smuggle", pts: 30, bonus: 1, coins: 60, item: "oblivion",
     pre: ["רגע. מה יש לך שם?"],
-    q: "מה לענות לשומר?", opts: ["ציוד לספריית דפפה ודפוס", "שום דבר, זה שלי", "דגים מהנמל", "אני לא יודע"],
+    q: "מה לענות לשומר?", opts: ["ציוד לספריית דפפה ודפוס", "שום דבר, זה שלי", "שק מלח לבן משוק הבשר", "אני לא יודע"],
     post: ["ספרים? טוב, עבור. הספרייה תמיד צריכה עוד.", "(מעבר לשער, נער לוקח ממך את החבילה ומשאיר שקית מטבעות.)", "(בתוך השקית – גם מזרק עתיק עם נוזל סגול. על התווית כתוב: נשיקת השיכחון.)"] },
   { id: "a_report", ch: 0, at: "ta_gate", npc: "guard", n: "לספר לשומר", type: "talk", flag: "honest", pts: 30, bonus: 1, coins: 30, item: "scroll",
     pre: ["מבריח ב\"חם וקר\"? כבר חודשים אנחנו מחפשים אותו.", "תודה. קח את זה – מגילה שמצאנו אצל מבריח אחר. אולי תעזור לך."] },
@@ -429,7 +441,7 @@ const pic = (img, n, cls) => img ? `<img class="${cls || ""}" src="${img}" alt="
 /* ---------- מסגרת ---------- */
 window.initQuest = () => {
   const v = $("#v-quest"); if (!v) return;
-  st = QS();
+  st = QS(); if (!st.loy) { st.loy = Object.assign({}, PK().loyStart || {}); }
   v.innerHTML = `<div class="band qband"><div class="wrap">
    <div class="qtop"><div><div class="eyebrow">משחק הרפתקה · עלילה חדשה</div><h2 class="k">מסע אל ליל הסער</h2></div>
    ${window.playerBlock ? playerBlock() : ""}</div>
@@ -443,14 +455,13 @@ window.initQuest = () => {
   $("#qmapx").onclick = closeMap;
   $("#qmapov").onclick = e => { if (e.target.id === "qmapov") closeMap(); };
 };
-const TOOLS = () => `<div class="qtools">${window.muteBtn ? muteBtn() + musBtn() : ""}<button class="qib" id="qmapbtn" title="המפה – לבחור לאן לנסוע"><img src="img/it/ui_map.webp" alt="מפה"></button><button class="qib" id="qhelp" title="איך משחקים"><img src="img/it/ui_help.webp" alt="עזרה"></button><button class="qib" id="qjour" title="יומן ההרפתקאות"><img src="img/it/ui_journal.webp" alt="יומן"></button><button class="qib" id="qbag" title="התרמיל"><img src="img/it/ui_bag.webp" alt="תרמיל"></button></div>`;
-function bindTools() { $("#qhelp").onclick = help; $("#qjour").onclick = journal; $("#qbag").onclick = () => bag(); $("#qmapbtn").onclick = openMap; }
+const bagCount = () => Object.keys(Q_ITEMS).filter(k => has(k)).length;
+const TOOLS = () => `<div class="qtools">${window.muteBtn ? muteBtn() + musBtn() : ""}<button class="qib" id="qmapbtn" title="המפה – לבחור לאן לנסוע"><img src="img/it/ui_map.webp" alt="מפה"></button><button class="qib" id="qhelp" title="איך משחקים"><img src="img/it/ui_help.webp" alt="עזרה"></button><button class="qib" id="qjour" title="יומן ההרפתקאות"><img src="img/it/ui_journal.webp" alt="יומן"></button><button class="qib qloyb" id="qloybtn" title="נקודות נאמנות"><img src="img/it/diamond.webp" alt="נאמנות"><span class="qibn">${loyTotal()}</span></button><button class="qib qbagb" id="qbag" title="התרמיל"><img src="img/it/ui_bag.webp" alt="תרמיל"><span class="qibn">${bagCount()}</span><span class="qibc">🪙${st.coins || 0}</span></button></div>`;
+function bindTools() { $("#qloybtn").onclick = loyalty; $("#qhelp").onclick = help; $("#qjour").onclick = journal; $("#qbag").onclick = () => bag(); $("#qmapbtn").onclick = openMap; }
 function hud() {
   const c = CH[Math.min(st.ch, CH.length - 1)], req = chTasks(st.ch), dn = req.filter(t => st.done[t.id]).length;
   $("#qhud").innerHTML = `<div class="qch"><b>${st.fin ? "המסע הושלם ✦" : c.n}</b><span>${st.fin ? "שרדת את ליל הסער" : c.goal}</span><div class="qprog"><i style="width:${st.fin ? 100 : Math.round(dn / Math.max(1, req.length) * 100)}%"></i></div></div>
-   <div class="qpts"><b>${st.pts}</b><span>נקודות מסע</span></div>
-   <div class="qpts qcoins" title="שקלים חזקים"><b>${st.coins || 0}</b><span>שקלים חזקים</span></div>
-   ${TOOLS()}${PK().d ? `<div class="qperk">⭐ היתרון שלך: ${esc(PK().d)}</div>` : ""}`; bindTools();
+   ${TOOLS()}${PK().d ? `<div class="qperk">⭐ <b>יתרון:</b> ${esc(PK().d)}${PK().con ? `<br>⚠️ <b>חיסרון:</b> ${esc(PK().con)}` : ""}</div>` : ""}`; bindTools();
 }
 const has = k => st.items[k] && !st.gave[k];
 let CURGIVE = null;
@@ -547,8 +558,9 @@ function lieFlow(id) {
   };
 }
 /* שומר הגלימות גובה דמי כניסה לתל־סתיו */
-const TOLL = 20;
+const TOLL0 = 20; let TOLL = 20; const setToll = () => { TOLL = Math.round(TOLL0 * (PK().tollX || 1)); };
 function tollFlow(id) {
+  setToll();
   const L = MAPLOC[id], free = ["guard", "author"].includes(avId()), c = st.coins || 0;
   const stage = html => { $("#qscene").innerHTML = `<div class="qstage play" style="--bg:url(${L.img})">${npcFig(NPC.robe)}<div class="qplay speech"><div class="eyebrow">השער של תל־סתיו</div>${html}<p class="qfb" id="qfb" role="status"></p></div></div>`; scrollScene(); };
   if (free) {
@@ -578,7 +590,7 @@ const toastQ = (i, a, b) => window.toast && toast(i, a, b);
 /* דוכן הסוחר בשוק של תל־אביב */
 function shop() {
   const P = PK(), sellable = Object.keys(Q_ITEMS).filter(k => has(k) && PRICE[k] && !isQuestItem(k)), keep = Object.keys(Q_ITEMS).filter(k => has(k) && isQuestItem(k));
-  const sp = k => Math.round(PRICE[k] * (P.sell || 1)), bp = x => Math.round(x.p * (P.buy || 1));
+  const sp = k => Math.round(PRICE[k] * (P.sell || 1) * (P.sellX || 1)), bp = x => Math.round(x.p * (P.buy || 1) * (P.buyX || 1));
   openModal(`<div class="qpop qshop"><img src="${NPC.merchant.img}" alt="" class="qpopico" style="border-radius:50%;object-fit:cover"><h3>דוכן הסוחר</h3><p class="note">יש לך <b class="qcoinv">${st.coins || 0}</b> שקלים חזקים.${P.sell ? " (בני השליטים מקבלים מחיר טוב יותר)" : ""}${P.buy ? " (לשודדי ים יש הנחה)" : ""}</p>
    <h4>למכור</h4>${sellable.length ? `<div class="qbag">${sellable.map(k => `<div>${itemPic(k, "qbig")}<b>${esc(Q_ITEMS[k].n)}</b><button class="btn fire qsell" data-k="${k}" type="button">למכור ב־${sp(k)} ₪</button></div>`).join("")}</div>` : `<p class="note">אין לך כרגע מה למכור.</p>`}
    ${keep.length ? `<p class="note">את ${keep.map(k => Q_ITEMS[k].n).join(", ")} הסוחר לא קונה: "מישהו עוד מחכה לזה. תשמור עליהם למשימות."</p>` : ""}
@@ -613,7 +625,7 @@ function finish(t, ok, gained) {
   const P = PK(); gained = Math.round(gained * (P.all || 1) * (t.type === "code" ? P.code || 1 : 1) * (t.type === "bookq" ? P.book || 1 : 1) * (["c_mask", "c_spirit"].includes(t.id) ? P.parade || 1 : 1));
   const broken = t.letter && (st.opened || {})[t.want];
   const coin = Math.round((t.coins || 0) * (broken ? .5 : 1)) + (P.coinEach || 0); if (broken) window.toast && toast("✉️", "החותם היה שבור", "המקבל שם לב – קיבלת רק חצי שכר."); st.coins = (st.coins || 0) + coin; t._coin = coin;
-  st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save();
+  st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save(); addLoy(loyOf(t));
   if (window.SND) SND.fx.win();
   const after = () => {
     if (t.item) { const it = Q_ITEMS[t.item]; reward(`<div class="qgot">${itemPic(t.item, "qbig")}<div><div class="eyebrow">נוסף לתרמיל</div><h3>${esc(it.n)}</h3><p>${esc(it.t)}</p><p class="qplus">+${gained} נקודות מסע${t._coin ? ` · +${t._coin} שקלים חזקים` : ""}</p></div></div>`); }
@@ -624,6 +636,7 @@ function finish(t, ok, gained) {
     hud(); drawMap();
     const req = chTasks(t.ch);
     if (t.ch === st.ch && !st.fin && req.every(x => st.done[x.id])) return chapterDone(t.ch);
+    if (t.afterCity) { st.spot = null; save(); openLoc(cityOf(t)); const n = TASKS.filter(x => avail(x) && cityOf(x) === cityOf(t)).length; window.toast && toast("🗺", "נפתחו משימות חדשות", `${n} משימות מחכות לך ב${MAPLOC[cityOf(t)].n}. בחר/י מאיפה להתחיל.`); return; }
     openSpot(t.at);
   };
   if (t.post && t.post.length) talk(t.npc, t.post, after); else after();
@@ -649,7 +662,7 @@ function play(t) {
   const offerForget = () => { if (!has("oblivion") || $("#qforget") || !tries) return; const f = $("#qfb"); if (!f) return;
     f.insertAdjacentHTML("afterend", `<button class="btn ghost qhint qforget" id="qforget" type="button"><img src="img/it/oblivion.webp" alt="">נשיקת השיכחון – למחוק את הטעויות</button>`);
     $("#qforget").onclick = () => { tries = 0; st.gave.oblivion = 1; save(); $("#qforget").remove(); if (window.SND) SND.fx.ok(); f.textContent = "הנוזל הסגול נעלם. אף אחד כבר לא זוכר שטעית."; f.className = "qfb ok"; }; };
-  const HINTP = P.hintHalf ? 5 : 10; const hintCost = () => { if ((st.coins || 0) < HINTP) return false; st.coins -= HINTP; save(); hud(); hints++; return true; };
+  const HINTP = Math.round((P.hintHalf ? 5 : 10) * (P.hintX || 1)); const hintCost = () => { if ((st.coins || 0) < HINTP) return false; st.coins -= HINTP; save(); hud(); hints++; return true; };
   const pts = () => Math.max(Math.round(t.pts / 4), Math.round(t.pts * Math.pow(.6, tries)));
   const hintBtn = () => `<button class="btn ghost qhint" id="qh" type="button" ${(st.coins || 0) < HINTP ? "disabled title='אין מספיק שקלים חזקים'" : ""}>רמז · ${HINTP} שקלים חזקים</button>${has("scroll") ? ` <button class="btn ghost qhint" id="qhs" type="button"><img src="img/it/scroll.webp" alt="" style="width:22px;height:22px;vertical-align:middle;object-fit:contain"> מגילת רמז</button>` : ""}`;
   const bindHint = txt => { const show = () => { ["qh", "qhs"].forEach(i => { const b = $("#" + i); if (b) b.remove(); }); const f = $("#qfb"); if (f) f.insertAdjacentHTML("beforebegin", `<p class="note qhintx">💡 ${esc(txt)}</p>${t.type === "code" ? `<button class="btn ghost qhint" id="qh2" type="button" ${(st.coins || 0) < HINTP * 2 ? "disabled title='אין מספיק שקלים חזקים'" : ""}>רמז נוסף · ${HINTP * 2} שקלים חזקים</button>` : ""}`);
@@ -797,32 +810,57 @@ function help() {
    <p>🪙 <b>שקלים חזקים</b> – מקבלים על משימות. בדוכן הסוחר בשוק של תל־אביב אפשר למכור חפצים ולקנות ציוד.</p>
    <p>💰 בשער של תל־סתיו שומר הגלימות גובה ${TOLL} שקלים חזקים (שומרי גלימות נכנסים בחינם).</p>
    <p>🚪 לא כולם נכנסים לכל מקום: לקיבוץ עין־נחלים נכנסים רק לוחמי צי"ח, אנשי רוח ושומרי הגלימות. לאחוזת אגם האודם – רק נווטים, מחזוריים ובני השליטים. מי שלא נכנס ימצא דרך אחרת.</p>
-   ${PK().d ? `<p>⭐ <b>היתרון של הדמות שלך:</b> ${esc(PK().d)}</p>` : ""}
+   ${PK().d ? `<p>⭐ <b>היתרון של הדמות שלך:</b> ${esc(PK().d)}</p>` : ""}${PK().con ? `<p>⚠️ <b>החיסרון:</b> ${esc(PK().con)}</p>` : ""}<p>💎 <b>נקודות נאמנות:</b> כל משימה מקרבת אותך לצד אחר – צי"ח, המורדים, שודדי הים או הערים. היהלום ליד התרמיל מראה איפה את/ה עומד/ת.</p>
    <p>🔒 תל־חורף ותל־קיץ סגורות כרגע. ותל־משווה? אף אחד לא יודע איך מגיעים אליה.</p></div>`);
 }
+
+function loyalty() {
+  const L = st.loy || {};
+  openModal(`<div class="qpop qloyp"><img src="img/it/diamond.webp" alt="" class="qpopico"><h3>נקודות נאמנות</h3><p class="note">כל בחירה במסע מקרבת אותך לצד אחד – ומרחיקה מאחר. סך הכול: <b>${loyTotal()}</b></p>
+   ${Object.entries(LOYG).map(([g, gn]) => `<h4>${gn}</h4><div class="qloyl">${Object.entries(LOY).filter(([, v]) => v[1] === g).map(([k, v]) => { const n = L[k] || 0, w = Math.min(100, Math.abs(n) * 10); return `<div class="qloyr"><span>${v[0]}</span><div class="qloybar${n < 0 ? " neg" : ""}"><i style="width:${w}%"></i></div><b>${n}</b></div>`; }).join("")}</div>`).join("")}
+   <p class="note">נאמנות לערים מרוויחים משליחויות, עזרה לעניים, לקיבוצים ולשומרי העיר.</p></div>`);
+}
+let JTAB = "tasks", JF = { kind: "all", cat: "all", city: "all" };
 function journal() {
   const J = $("#qjour"); if (J) J.classList.remove("pulse");
-  openModal(`<div class="qpop qjourn"><img src="img/it/ui_journal.webp" alt="" class="qpopico"><h3>יומן ההרפתקאות</h3>
-   <h4>הרמזים שלי</h4>
-   <label class="note" for="qnotes">כאן אפשר לכתוב רמזים, קודים ומחשבות על החידות. היומן נשמר אוטומטית.</label>
-   <textarea id="qnotes" rows="5" maxlength="2000" placeholder="למשל: הקוד בתיבה קשור למחוז מערב...">${esc(st.notes || "")}</textarea>
-   <h4>מה שמעתי בדרך</h4>
-   ${st.clues.length ? `<ul class="qclues">${st.clues.map(c => `<li>${esc(c.t)}</li>`).join("")}</ul>` : `<p class="note">עוד לא שמעת רמזים. דברו עם דמויות והקשיבו לשמועות.</p>`}
-   <h4>המשימות</h4>
-   ${CH.map((c, i) => i > st.ch ? `<p class="note">🔒 ${c.n}</p>` : `<b class="qjh">${c.n}</b><ul class="qjl">${TASKS.filter(t => t.ch === i).map(t => `<li class="${st.done[t.id] ? "ok" : avail(t) ? "now" : ""}">${st.done[t.id] ? "✓" : avail(t) ? "◆" : "·"} ${esc(t.n)} <small>– ${SPOT[t.at].n}${t.bonus ? " · בונוס" : ""}</small></li>`).join("")}</ul>`).join("")}
-   <p><button class="btn ghost" id="qreset2">להתחיל את המסע מחדש</button></p></div>`);
-  const ta = $("#qnotes"); let tm = 0; ta.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { st.notes = ta.value; save(); }, 300); };
-  $("#qreset2").onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "בטוח? לחיצה נוספת מוחקת את ההתקדמות"; return; } $("#modal").classList.add("hide"); LS.set("quest", null); initQuest(); };
+  const open = TASKS.filter(t => t.ch <= st.ch || st.fin), cities = [...new Set(open.map(cityOf))].filter(Boolean);
+  const chip = (grp, v, label) => `<button type="button" class="qjchip${JF[grp] === v ? " on" : ""}" data-jg="${grp}" data-jv="${v}">${label}</button>`;
+  const cards = () => { const L = open.filter(t => (JF.kind === "all" || (JF.kind === "main") === !t.bonus) && (JF.cat === "all" || catOf(t) === JF.cat) && (JF.city === "all" || cityOf(t) === JF.city));
+    const stt = t => st.done[t.id] ? "ok" : avail(t) ? "now" : "wait";
+    return L.length ? `<div class="qjcards">${L.sort((x, y) => ({ now: 0, wait: 1, ok: 2 })[stt(x)] - ({ now: 0, wait: 1, ok: 2 })[stt(y)]).map(t => `<div class="qjcard ${stt(t)}"><div class="qjst">${st.done[t.id] ? "✓ בוצעה" : avail(t) ? "◆ פתוחה" : "· עוד לא נפתחה"}</div><b>${esc(t.n)}</b><small>📍 ${esc(MAPLOC[cityOf(t)] ? MAPLOC[cityOf(t)].n : "")} · ${esc(SPOT[t.at].n)}</small><div class="qjtags"><span>${t.bonus ? "צדדית" : "עיקרית"}</span><span>${QCAT[catOf(t)]}</span>${t.npc && NPC[t.npc] ? `<span>${esc(NPC[t.npc].n)}</span>` : ""}</div></div>`).join("")}</div>` : `<p class="note">אין משימות שמתאימות לסינון.</p>`; };
+  const clueGroups = () => { const G = { prophecy: ["🔮 נבואות", []], rumor: ["👂 שמועות", []], info: ["🔎 מידע וחקירה", []], secret: ["🗝 סודות", []] };
+    st.clues.forEach(c => { const k = /^r_/.test(c.id) ? "rumor" : /נבואה|האבנים/.test(c.t) ? "prophecy" : (tk(c.id) && catOf(tk(c.id)) === "secret") ? "secret" : "info"; G[k][1].push(c); });
+    return Object.values(G).filter(g => g[1].length).map(g => `<div class="qjinfo"><h4>${g[0]} <small>(${g[1].length})</small></h4><ul>${g[1].map(c => `<li>${esc(c.t)}</li>`).join("")}</ul></div>`).join("") || `<p class="note">עוד לא גילית כלום. דברו עם דמויות והקשיבו לשמועות.</p>`; };
+  const draw = () => { const body = JTAB === "tasks"
+      ? `<div class="qjf">${chip("kind", "all", "הכול")}${chip("kind", "main", "עיקריות")}${chip("kind", "side", "צדדיות")}</div>
+         <div class="qjf">${chip("cat", "all", "כל הסוגים")}${Object.entries(QCAT).map(([k, v]) => chip("cat", k, v)).join("")}</div>
+         <div class="qjf">${chip("city", "all", "כל המקומות")}${cities.map(c => chip("city", c, MAPLOC[c].n)).join("")}</div>${cards()}
+         ${CH.length - 1 > st.ch && !st.fin ? `<p class="note">🔒 עוד ${CH.length - 1 - st.ch} פרקים ייפתחו בהמשך המסע.</p>` : ""}`
+      : `${clueGroups()}<h4>📝 הרמזים שלי</h4><label class="note" for="qnotes">כאן אפשר לכתוב קודים ומחשבות. נשמר אוטומטית.</label><textarea id="qnotes" rows="4" maxlength="2000" placeholder="למשל: הקוד בתיבה קשור למחוז מערב...">${esc(st.notes || "")}</textarea>`;
+    openModal(`<div class="qpop qjourn"><img src="img/it/ui_journal.webp" alt="" class="qpopico"><h3>יומן ההרפתקאות</h3>
+     <div class="qjtabs"><button type="button" data-jt="tasks" class="${JTAB === "tasks" ? "on" : ""}">המשימות</button><button type="button" data-jt="info" class="${JTAB === "info" ? "on" : ""}">מה גיליתי</button></div>${body}
+     <p><button class="btn ghost" id="qreset2">להתחיל את המסע מחדש</button></p></div>`);
+    document.querySelectorAll("[data-jt]").forEach(b => b.onclick = () => { JTAB = b.dataset.jt; draw(); });
+    document.querySelectorAll("[data-jg]").forEach(b => b.onclick = () => { JF[b.dataset.jg] = b.dataset.jv; draw(); });
+    const ta = $("#qnotes"); if (ta) { let tm = 0; ta.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { st.notes = ta.value; save(); }, 300); }; }
+    $("#qreset2").onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "בטוח? לחיצה נוספת מוחקת את ההתקדמות"; return; } $("#modal").classList.add("hide"); LS.set("quest", null); initQuest(); }; };
+  draw();
 }
+let BAGTAB = "quest";
+const BAGG = { quest: "חפצים למשימות", letters: "מכתבים", trade: "מסחר" };
+const bagGrp = k => Q_ITEMS[k].letter ? "letters" : isQuestItem(k) ? "quest" : "trade";
 function bag(t) {
   if (!t && st.giving && $("#qob")) { const g2 = CURGIVE && CURGIVE.id === st.giving ? CURGIVE : tk(st.giving); if (g2 && avail(g2) && st.spot === g2.at) t = g2; }
   const have = Object.keys(Q_ITEMS).filter(k => has(k)).sort((a, b) => isQuestItem(b) - isQuestItem(a)), gone = Object.keys(st.gave || {});
   const B = $("#qbag"); if (B) B.classList.remove("pulse");
   const okFor = k => t && (t.want === "any" ? !(t.noKeep && isQuestItem(k)) : [].concat(t.want).includes(k)), none = t && !have.some(okFor);
+  const firstG = Object.keys(BAGG).find(g => have.some(k => bagGrp(k) === g && (!t || okFor(k)))); if (t && firstG) BAGTAB = firstG; else if (!have.some(k => bagGrp(k) === BAGTAB) && firstG) BAGTAB = firstG;
   openModal(`<div class="qpop"><img src="img/it/ui_bag.webp" alt="" class="qpopico"><h3>התרמיל</h3>
    ${t ? (t.npc ? `<p class="qask">${pic(NPC[t.npc].img, NPC[t.npc].n, "qaskp")}<span><b>${esc(NPC[t.npc].n)}</b> ${g("מבקש/ת")}: ${esc(t.ask)}</span></p>` : `<p class="qask"><span class="qaskp qletter">🔒</span><span>${esc(t.ask)}</span></p>`) : ""}
-   ${have.length ? `<div class="qbag">${have.map(k => `<div>${itemPic(k, "qbig")}<b>${esc(Q_ITEMS[k].n)}</b>${itemTag(k)}<small>${esc(Q_ITEMS[k].t)}</small>${USES[k] ? `<small class="quse">✦ ${esc(USES[k])}</small>` : ""}${Q_ITEMS[k].letter ? `<button class="btn ghost qread" data-k="${k}" type="button">${(st.opened || {})[k] ? "📖 לקרוא שוב" : "✉️ לפתוח ולקרוא"}</button>` : ""}${t && t.noKeep && isQuestItem(k) ? `<button class="btn ghost" type="button" disabled>שמור למשימה</button>` : t ? `<button class="btn fire qgive" data-k="${k}" type="button">${t.npc ? "לתת ל" + esc(NPC[t.npc].n) : "להשתמש"}</button>` : ""}</div>`).join("")}</div>` : `<p>התרמיל ריק. החפצים שתמצאו במסע יופיעו כאן.</p>`}
+   ${have.length ? `<div class="qjtabs qbagtabs">${Object.entries(BAGG).map(([g, gn]) => `<button type="button" data-bt="${g}" class="${g === BAGTAB ? "on" : ""}">${gn} <small>(${have.filter(k => bagGrp(k) === g).length})</small></button>`).join("")}</div>` : ""}
+   ${have.filter(k => bagGrp(k) === BAGTAB).length ? `<div class="qbag">${have.filter(k => bagGrp(k) === BAGTAB).map(k => `<div>${itemPic(k, "qbig")}<b>${esc(Q_ITEMS[k].n)}</b>${itemTag(k)}<small>${esc(Q_ITEMS[k].t)}</small>${USES[k] ? `<small class="quse">✦ ${esc(USES[k])}</small>` : ""}${Q_ITEMS[k].letter ? `<button class="btn ghost qread" data-k="${k}" type="button">${(st.opened || {})[k] ? "📖 לקרוא שוב" : "✉️ לפתוח ולקרוא"}</button>` : ""}${t && t.noKeep && isQuestItem(k) ? `<button class="btn ghost" type="button" disabled>שמור למשימה</button>` : t ? `<button class="btn fire qgive" data-k="${k}" type="button">${t.npc ? "לתת ל" + esc(NPC[t.npc].n) : "להשתמש"}</button>` : ""}</div>`).join("")}</div>` : (have.length ? `<p class="note">אין כרגע חפצים בחלק הזה של התרמיל.</p>` : `<p>התרמיל ריק. החפצים שתמצאו במסע יופיעו כאן.</p>`)}
    <p class="note">🪙 ${st.coins || 0} שקלים חזקים · ${have.length} חפצים בתרמיל${gone.length ? ` · ${gone.length} ${gone.length > 1 ? "נמסרו" : "נמסר"} לדמויות: ${gone.map(k => Q_ITEMS[k].n).join(", ")}` : ""}</p><p class="qgfb" id="qgfb" role="status"></p>${none ? `<div class="qnone"><p>אין לך בתרמיל משהו שמתאים לבקשה הזאת.</p><button class="btn fire" id="qnoneback" type="button">→ ${t._back ? "חזרה לאפשרויות הקודמות" : "לחזור אחר כך"}</button></div>` : ""}</div>`);
+  document.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { BAGTAB = b.dataset.bt; bag(t); });
   document.querySelectorAll(".qread").forEach(b => b.onclick = () => { const k = b.dataset.k, L = Q_ITEMS[k].letter; st.opened = st.opened || {}; const first = !st.opened[k]; st.opened[k] = 1; save();
     openModal(`<div class="qpop qletter"><div class="eyebrow">${first ? "שברת את החותם" : "המכתב פתוח"}</div><img class="qletimg" src="img/it/letter_open.webp?v=2" alt=""><h3>${esc(Q_ITEMS[k].n)}</h3><p class="note">אל: ${esc(L.to)}</p><blockquote>${esc(L.body)}</blockquote><p class="note">${first ? "החותם שבור. מי שיקבל את המכתב יראה את זה." : ""}</p><button class="btn ghost" id="qletback" type="button">→ חזרה לתרמיל</button></div>`);
     $("#qletback").onclick = () => bag(t); });

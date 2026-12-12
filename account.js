@@ -359,7 +359,7 @@ const uKey = u => u.id || u.sid || "";
 const updBody = t => String(t || "").split(/\n/).reduce((o, line) => { const L = line.trim(); if (/^##\s*/.test(L)) o.push(`<h4>${esc(L.replace(/^##\s*/, ""))}</h4>`); else if (!L) o.push(""); else { if (o.length && o[o.length - 1].startsWith("<p>")) o[o.length - 1] = o[o.length - 1].replace(/<\/p>$/, "<br>" + esc(L) + "</p>"); else o.push(`<p>${esc(L)}</p>`); } return o; }, []).filter(Boolean).join("");
 const updPlain = t => String(t || "").split(/\n/).filter(l => !/^##/.test(l.trim())).join(" ").replace(/\s+/g, " ").trim();
 const SITE = "https://danielrimon.github.io/another.world.book/";
-const SOCIAL = { facebook: "", instagram: "", whatsapp: "" }; /* קישורים לעמודים הרשמיים */
+const SOCIAL = { facebook: (window.AUTHOR || {}).facebook || "", instagram: (window.AUTHOR || {}).instagram || "", whatsapp: "https://wa.me/972502024864" }; /* קישורים לעמודים הרשמיים */
 const UPP = 10; let UQ = "", UTAG = "", UPAGE = 0;
 const uTags = u => (Array.isArray(u.tags) ? u.tags : String(u.tags || "").split(",")).map(s => String(s).trim()).filter(Boolean).slice(0, 8);
 const uMatch = u => (!UTAG || uTags(u).includes(UTAG)) && (!UQ || (u.title + " " + updPlain(u.text) + " " + uTags(u).join(" ")).toLowerCase().includes(UQ.toLowerCase()));

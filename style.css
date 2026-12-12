@@ -796,3 +796,36 @@ body.qnoscroll{overflow:hidden}
 @media(max-width:700px){.urow{grid-template-columns:1fr}}
 .uclr{display:flex;gap:6px}.uclr input{flex:1}.uclr button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}
 .ucur{display:flex;gap:10px;align-items:center}.ucur img{width:120px;height:68px;object-fit:cover;border-radius:8px}
+
+/* מצב משחק בטלפון – בלי גלילה */
+@media(max-width:760px){
+ body.gmode #sale,body.gmode #nav,body.gmode #foot,body.gmode .view.on .sect-h,body.gmode .view.on .side,body.gmode #v-fire .khint,body.gmode #v-fire .gamebox h3,body.gmode #v-fire .obsgrid,body.gmode #v-quiz .oracle>div:first-child,body.gmode .qtop{display:none!important}
+ body.gmode{overflow:hidden}
+ body.gmode .view.on>.band{padding:8px 0 0}
+ body.gmode .view.on>.band>.wrap{padding:0 8px}
+ body.gmode #v-fire .gamebox{display:block}body.gmode #v-fire .stage{aspect-ratio:600/760;width:auto;max-width:100%;height:min(calc(100dvh - 240px),calc((100vw - 16px)*1.2667));margin:0 auto}
+ body.gmode #v-fire .pad{margin-top:8px}
+ body.gmode #v-quiz .ovhero{margin-bottom:8px}
+ body.gmode #v-quiz .ovhero canvas{height:19dvh;width:auto;max-width:100%;margin:auto}
+ body.gmode #v-quiz #qc{padding:12px}
+ body.gmode #v-quiz #qc h3{font-size:20px!important;margin:6px 0}
+ body.gmode #v-quiz #qc button{padding:9px 12px;font-size:15px}
+ body.gmode #v-quest .qband{height:calc(100dvh - 64px);display:flex;flex-direction:column}
+ body.gmode #v-quest .qband>.wrap{display:flex;flex-direction:column;flex:1;min-height:0;gap:6px}
+ body.gmode #v-quest .qhud{flex:none}body.gmode #v-quest .qperk{display:none}body.gmode #v-quest .qhud .qch span{display:none}
+ body.gmode #v-quest .qscene{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ body.gmode #v-quest .qloc{min-height:110px}
+}
+
+/* תרמיל, יומן, נאמנות */
+.qib{position:relative}.qibn{position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ember,#ff7a2f);color:#1a0d05;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.qibc{position:absolute;bottom:-8px;right:50%;transform:translateX(50%);white-space:nowrap;background:#1a1408;border:1px solid #b08a4a;color:var(--gold);font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;line-height:16px}
+.qloyb .qibn{background:#9ad0ff}
+.qjtabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}.qjtabs button{flex:1;min-width:110px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.qjtabs button.on{border-color:var(--gold);color:var(--gold);background:rgba(232,194,122,.1)}.qjtabs small{font-weight:400;opacity:.7}
+.qjf{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.qjchip{padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.qjchip.on{background:var(--gold);color:#1a1208;border-color:var(--gold)}
+.qjcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:10px 0}
+.qjcard{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px}.qjcard.now{border-color:rgba(255,138,60,.6);background:rgba(255,138,60,.07)}.qjcard.ok{opacity:.72}.qjcard b{font-size:15px}.qjcard small{color:var(--muted,#a9b0c3);font-size:12px}
+.qjst{font-size:12px;font-weight:700;color:var(--ember2)}.qjcard.ok .qjst{color:#7fd38a}
+.qjtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.qjtags span{font-size:11px;border-radius:999px;padding:1px 7px;background:rgba(232,194,122,.1);color:var(--gold)}
+.qjinfo{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:8px;background:rgba(255,255,255,.03)}.qjinfo h4{margin:6px 0}.qjinfo ul{margin:0 0 6px;padding-inline-start:18px}.qjinfo li{margin:3px 0;font-size:14px}
+.qloyl{display:grid;gap:6px}.qloyr{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:14px}.qloybar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.qloybar i{display:block;height:100%;background:linear-gradient(90deg,#6fb7ff,#c9a8ff)}.qloybar.neg i{background:#d9534f}.qloyr b{text-align:center}
