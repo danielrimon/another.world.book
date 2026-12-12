@@ -853,3 +853,4 @@ body.qnoscroll{overflow:hidden}
 .qslref{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
 .qslref img{width:56px;height:56px;border-radius:6px;object-fit:cover;border:2px solid #6b4a2b}
 .qslref small{opacity:.75}
+.qpagepop img{display:block;width:100%;max-width:620px;max-height:78vh;object-fit:contain;margin:8px auto 14px}
