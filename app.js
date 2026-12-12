@@ -602,10 +602,10 @@ window.R_project = () => {
   const [, pid, tk] = location.hash.slice(1).split("/"); const P = PROJ.find(p => p.id === pid) || PROJ[0];
   const T = P.tabs.find(t => t.k === tk) || P.tabs[0];
   return `<div class="band"><div class="wrap pjwrap">
-   <a class="btn ghost pjback" href="#author">→ חזרה לעמוד הסופר</a>
    ${P.banner ? `<img class="pjbanner" src="${P.banner}" alt="${esc(P.n)}">` : `<img class="pjlogo" src="img/aurot_t.webp" alt="אורות הצפון">`}<div class="pjhero"><div><div class="eyebrow">${esc(P.sub)}</div><h2>${esc(P.n)}</h2><p class="lead">${esc(P.t)}</p><p class="pjrole"><b>התפקיד שלי:</b> ${esc(P.role)}</p></div></div>
    <div class="pjtabs">${P.tabs.map(t => `<a class="btn ${t === T ? "fire" : "ghost"}" href="#project/${P.id}/${t.k}">${esc(t.n)}</a>`).join("")}</div>
    <div class="card pjbody">${T.html ? T.html() : `${T.intro || `<h3>${esc(T.n)}</h3>`}${pjPlayer(T)}`}</div>
+   <div class="pjbackwrap"><a class="btn ghost pjback" href="#author">→ חזרה לעמוד הסופר</a></div>
   </div></div>`;
 };
 
