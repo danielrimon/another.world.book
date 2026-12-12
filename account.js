@@ -185,7 +185,7 @@ window.ensurePlayer = () => { if (ACC) return true; location.hash = "#games"; re
 const hid = a => a.hidden && !unlocked(a);
 const reqTxt = a => [a.quest ? "מסע" : "", a.npcs ? "משימות" : "", a.loyReq ? "נאמנות מלאה" : "", a.meet ? "פגישה" : "", a.perfect ? "חידון מושלם" : "", a.lock ? a.lock + " נק'" : ""].filter(Boolean).join(" + ");
 const avCard = (a, sel) => { const ok = unlocked(a), h = hid(a); return `<button type="button" class="avc${sel === a.id ? " on" : ""}${ok ? "" : " locked"}${h ? " hid" : ""}" data-av="${a.id}"><img src="${a.img}" alt="${h ? "דמות נסתרת" : esc(a.n)}" loading="lazy"><b>${h ? "דמות נסתרת" : esc(gx(a.n))}</b>${!bookOK(a) ? `<i>📖 לקוראי ${BOOK_N[a.book]}</i>` : (a.lock || a.loyReq || a.npcs) ? `<i>${ok ? "🔓 נפתחה" : `🔒 ${reqTxt(a)}`}</i>` : a.owner ? `<i>✒️ הסופר בלבד</i>` : ""}</button>`; };
-const gallery = sel => `<div class="avgrid">${AVATARS.filter(a => !a.owner || isOwner.v).map(a => avCard(a, sel)).join("")}</div>`;
+const gallery = sel => `<div class="avgrid">${AVATARS.filter(a => (!a.owner || isOwner.v) && !hid(a)).map(a => avCard(a, sel)).join("")}</div>`;
 function aboutAvatar(id, pick) {
   if (window.MUS && MUS.track) { MUS.track.choose = "audio/choose.mp3"; if (MUS.want !== "choose" && MUS.want !== "create") MUS.play("choose"); }
   const a = AV(id), ok = unlocked(a);
