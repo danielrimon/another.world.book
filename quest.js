@@ -35,8 +35,8 @@ const Q_ITEMS = {
   syrup: { n: "סירופ מתוק", t: "בקבוק סירופ סמיך. הסוחרים משלמים עליו יפה.", img: "img/it/syrup.webp" },
   cotton: { n: "צמר גפן", t: "צרור צמר גפן לבן מהשדות של עין־צוקים. שימושי לתחבושות.", img: "img/it/cotton.webp" },
   sealstamp: { n: "חותם משפחת קאי", t: "חותם שעווה כבד עם סמל משפחת קאי. מי שמחזיק בו יכול לחתום בשם אלמוג.", img: "img/it/sealstamp.webp" },
-  gasmask: { n: "מסכת גז", t: "מסכה עם מסנן עגול, שנמצאה במכולה 434.", img: "img/it/gasmask.webp" },
-  locket: { n: "תליון זהב", t: "תליון זהב שנפתח – ובתוכו תמונה קטנה ודהויה.", img: "img/it/locket.webp" },
+  gasmask: { n: "מסכת חמצן", t: "המסכה של ראול בסאן. בלעדיה אין להיכנס למכולה 434 – מי שנושם את האוויר שם, נדבק.", img: "img/it/gasmask.webp" },
+  locket: { n: "תליון זהב", t: "תליון זהב שנמצא בין הסחורות במכולה 434. בתוכו תמונה קטנה ודהויה של צעיר.", img: "img/it/locket.webp" },
   treasure: { n: "אוצר הפלג המזרחי", t: "תיבה קטנה מלאה מטבעות ותכשיטים. מישהו החביא אותה מתחת למים.", img: "img/it/treasure.webp" },
   coinbag: { n: "שק מטבעות", t: "שק כבד ומצלצל של שקלים חזקים מהבנק הכחול.", img: "img/it/coinbag.webp" },
   starpin: { n: "סיכת הכוכב", t: "סיכה בצורת כוכב – סימן ללקוח קבוע של \"סולתה ושמנה\".", img: "img/it/starpin.webp" },
@@ -56,7 +56,8 @@ const Q_ITEMS = {
   l_hod_stav: { n: "מכתב מהוד לשוק תל־סתיו", t: "חתום בכוכב. מיועד לסוחרת בשוק בין העצים.", img: "img/it/letter.webp?v=2", letter: { to: "הסוחרת · השוק בין העצים, תל־סתיו", body: "אני צריך עשרה שקי מלח ואת כל הריבה שתישאר אחרי מצעד האסיף. מחיר טוב, כרגיל. – הוד" } },
   l_hod_temple: { n: "מכתב מהוד למקדש", t: "חתום בכוכב. מיועד לאיש הרוח במקדש הצף.", img: "img/it/letter.webp?v=2", letter: { to: "איש הרוח · המקדש הצף, תל־אביב", body: "התרומה של משפחת כוכב לליל הסער מצורפת. שתהיה לנו ברכה. – הוד כוכב" } },
   l_dubious: { n: "מכתב חשוד", t: "מכתב בלי שם ובלי חתימה, רק חותם כחול בצורת גל.", img: "img/it/letter_open.webp", letter: { to: "בלי נמען", body: "המשלוח הבא דרך המכולות, כמו תמיד. הסכום יירשם כ\"תרומה למקדש\". אף אחד לא שואל שאלות כשמדובר ברוח. – ה' בנקאי הכחול" } },
-  l_lucia: { n: "מכתב מלוסיה", t: "חתום בשעווה אדומה. מיועד לבנקאי ליעד אור סבן. לא לפתוח!", img: "img/it/letter.webp?v=2", letter: { to: "ליעד אור סבן · הבנק הכחול", body: "ליעד, הכסף צריך לצאת מהחשבון לפני ליל הסער. ראול יודע איפה. אל תסמוך על אף אחד שלא מביא את המכתב הזה סגור. – ל." } },
+  l_lucia: { n: "מכתב מלוסיה", t: "חתום בשעווה אדומה. מיועד לבנקאי ליעד אור סבן. לא לפתוח!", img: "img/it/letter.webp?v=2", letter: { to: "ליעד אור סבן · הבנק הכחול", body: "ליעד, אנו מבקשים לאפשר משיכת כספים במזומן על שם בדוי, לטובת המרד. השליח שמחזיק במכתב הזה – אם החותם שלם – ראוי לאמון שלך. – מנהיגת הפלג המערבי" } },
+  l_raul: { n: "מכתב מראול", t: "מכתב מקופל פעמיים, בכתב יד רועד. מיועד לבעלת הפונדק בתל־אביב.", img: "img/it/letter.webp?v=2", letter: { to: "בעלת הפונדק · תל־אביב", body: "את יודעת למה עזבתי. הוא ואני היינו יותר משותפים – היינו בני זוג, ואחרי מה שקרה במכולה לא יכולתי להישאר בעיר שבה כל רחוב מזכיר אותו. אני לא יכול לכתוב איפה אני. אבל הוא – הוא במקום טוב יותר עכשיו. – ר." } },
   l_spirit: { n: "מכתב מאיש הרוח", t: "מכתב קצר בכתב יד עגול. מיועד לאיש הרוח במקדש קול־רוח.", img: "img/it/letter.webp?v=2", letter: { to: "איש הרוח · מקדש קול־רוח, תל־סתיו", body: "מי שמוסר לך את המכתב יודע את התפילה בעל פה. תן לו לטבול במים הטהורים. – איש הרוח, עין־נחלים" } },
   l_receipt: { n: "קבלה מהבנק הכחול", t: "קבלה חתומה על תשלום היבול של עין־נחלים. מיועדת למרדכי, ראש הקיבוץ.", img: "img/it/letter_open.webp", letter: { to: "מרדכי · ראש הקיבוץ עין־נחלים", body: "התקבל תשלום מחשבון סולתה ושמנה עבור יבול עין־נחלים: 300 שקלים חזקים. הסכום הועבר לחשבון \"תרומה למקדש\" לפי הוראה בחותם כחול. – פקיד הבנק הכחול" } },
   l_cipher: { n: "פתק מוצפן", t: "פתק שנמצא בכיס של מרגל בפונדק. האותיות לא מסתדרות למילים.", img: "img/it/letter_open.webp", letter: { to: "בלי נמען", body: "סנמ · ספינה · לילה. (כל אות כאן היא האות שאחריה באלף־בית.)" } },
@@ -518,7 +519,7 @@ const TASKS = [
   { id: "al_rep_reb", loy: {}, ch: 2, at: "ta_docks", npc: "almog", n: "ידיעה על המבריח", type: "branch", req: ["al_meet", "a_rumor"], pts: 15, bonus: 1, cat: "army",
     pre: ["מישהו מוכר בחנות הקרה דברים שלא נכנסו דרך השער. אתה יודע משהו?"],
     opts: [
-      { label: "להלשין על המבריח מהנמל הישן", coins: 15, loy: { zih_kai: 2, reb_west: -2 }, say: ["הנמל הישן. ידעתי.", "הנה 15 שקלים חזקים. ואל תספר לאף אחד שדיברנו."] },
+      { label: "להלשין על המבריח מהנמל הישן", flag: "al_snitch", coins: 15, loy: { zih_kai: 2, reb_west: -2 }, say: ["הנמל הישן. ידעתי.", "הנה 15 שקלים חזקים. ואל תספר לאף אחד שדיברנו."] },
       { label: "לשקר: \"הוא סתם מוכר תפוחים.\"", loy: { reb_west: 2 }, flag: "al_lie2", say: ["תפוחים. (הוא לא נשמע משוכנע.) נראה."] },
       { label: "להפנות אותו לסוחרים בשוק הבשר", coins: 15, loy: { zih_kai: 1, city_aviv: -1 }, say: ["השוק? יש שם הרבה ידיים. אשלח מישהו לבדוק.", "15 שקלים חזקים – על המאמץ."] }
     ] },
@@ -666,29 +667,64 @@ const TASKS = [
     ] },
   /* ===== לוסיה ברי גורן ===== */
   { id: "lu_meet", ch: 2, at: "ta_hamvekar", npc: "lucia", n: "מכתב סגור", type: "talk", req: ["t_dorian2"], pts: 20, bonus: 1, item: "l_lucia", cat: "rebels", loy: { reb_west: 1 },
-    pre: ["(אישה עם רובה על הכתף נשענת על הדלפק.) דוריאן אומר שאפשר לסמוך עליך. נראה.", "קח את המכתב לבנקאי ליעד אור סבן, בבנק הכחול. ואל תפתח אותו. הוא יידע."] },
+    pre: ["(אישה עם רובה על הכתף נשענת על הדלפק.) דוריאן אומר שאפשר לסמוך עליך. נראה.", "קח את המכתב לבנקאי ליעד אור סבן, בבנק הכחול. הוא משתף איתנו פעולה בתל־אביב.", "ואל תפתח אותו. אם החותם יהיה שבור – הוא לא יבטח בך, ולא ישלח אותך לשום מקום."] },
   { id: "lu_bank", ch: 2, at: "ta_bank", npc: "liad", n: "המכתב של לוסיה", type: "give", want: "l_lucia", req: ["lu_meet"], refuseOpened: "lu_open", pts: 30, bonus: 1, letter: 1, loy: { reb_west: 1 },
-    refuseSay: ["(ליעד מסתכל על החותם השבור ומקפל את המכתב לאט.) מעולם לא ראיתי אותך. ולוסיה – גם היא לא תרצה לראות אותך."],
+    refuseSay: ["(ליעד מסתכל על החותם השבור ומקפל את המכתב לאט.) מי שקורא מכתבים של אחרים – לא יקבל ממני שום משימה.", "מעולם לא ראיתי אותך."],
     ask: "(בנקאי במעיל עם סמל גל.) אתה מחפש אותי?", wrong: "לא זה.",
-    post: ["(הוא קורא ושורף את המכתב בנר.) ראול בסאן. מבריח. ברח לתל־סתיו ומתחבא במקדש קול־רוח.", "הוא יודע איפה הכסף. תגיד לו שליעד שלח אותך."] },
-  { id: "lu_raul", ch: 2, at: "s_temple", npc: "raul", n: "המבריח במקדש", type: "talk", req: ["lu_bank"], pts: 25, bonus: 1, cat: "rebels", loy: { reb_west: 1 },
-    pre: ["(גבר חבול עם פנקס מציץ מאחורי עמוד.) ליעד שלח אותך? (הוא בודק שאין אף אחד.)", "המכולות בנמל של תל־אביב. מכולה ארבע־שלוש־ארבע. יש שם משהו שלוסיה צריכה.", "ואל תנשום עמוק כשאתה פותח אותה."] },
-  { id: "lu_cont", ch: 2, at: "ta_cont", n: "מכולה 434", type: "code", req: ["lu_raul"], pts: 30, bonus: 1, item: "gasmask", cat: "rebels", loy: { reb_west: 1 },
-    q: "איזה מספר צבוע על דלת המכולה?", ans: ["434"], hint: "ראול אמר: ארבע, שלוש, ארבע.",
-    post: ["(הדלת נפתחת בחריקה. בפנים – ארגזים ריקים, ריח חריף, ומסכת גז אחת על הרצפה.)"] },
-  { id: "lu_inn", ch: 2, at: "ta_inn", npc: "innkeeper", n: "וידוי בפונדק", type: "give", want: "gasmask", req: ["lu_cont"], pts: 30, bonus: 1, item: "locket", cat: "rebels", keep: 1, loy: { reb_west: 1 },
-    ask: "(בעלת הפונדק רואה את המסכה בתרמיל שלך ומחווירה.) מאיפה יש לך את זה?", wrong: "לא, את המסכה. תראה לי אותה.",
-    post: ["(היא מושכת אותך למטבח.) אני אחסנתי את הארגזים. לא ידעתי מה יש בהם, נשבעת.", "אדם השאיר אצלי את התליון הזה כערבון ולא חזר. תביא אותו ללוסיה – היא תדע של מי הוא."] },
-  { id: "lu_wild", ch: 2, at: "s_market", npc: "wild", n: "איש פרא בדרך", type: "branch", req: ["lu_inn"], pts: 30, bonus: 1, cat: "rebels", loy: { reb_west: 1 },
-    pre: ["(איש פרא קופץ מבין העצים וחוסם את הדרך. הוא רוצה את התליון.)"],
+    post: ["(הוא קורא ושורף את המכתב בנר.) אני עדיין לא בוטח בך לגמרי. נאמנות היא מצרך יקר מאוד – וליל הסער מתקרב.", "לפני חודש בטחתי במבריח אחד, ראול בסאן, שיפרוץ בשבילי למכולה בנמל. יש שם משהו שיקר לי. ומאז – נעלמו עקבותיו.", "תמצא את המבריח, תלשין עליו לשומרי הגלימות ותסיים את העבודה שהוא התחיל. אז אשתף פעולה עם מי ששלח אותך, ואעשה מה שביקשה."] },
+  { id: "lu_ask", ch: 2, at: "ta_hamvekar", npc: "lucia", n: "איפה ראול?", type: "talk", req: ["lu_bank"], pts: 15, bonus: 1, cat: "rebels", loy: { reb_west: 1 },
+    pre: ["ראול בסאן? (היא מקמטת את המצח.) שמעתי עליו. מבריח טוב – כשהוא לא נעלם.", "תשאל בפונדק. אם מישהו בעיר מכיר אותו, זו בעלת הפונדק."] },
+  { id: "lu_inn1", ch: 2, at: "ta_inn", npc: "innkeeper", n: "מבריח שנעלם", type: "pay", cost: 20, coinOnly: 1, req: ["lu_ask"], pts: 20, bonus: 1, cat: "rebels", loy: {},
+    pre: ["ראול? (היא מפסיקה לנגב את הכוס.) מידע עולה כסף, מותק. 20 שקלים חזקים."],
+    clue: "בעלת הפונדק: ראול בסאן עזב את תל־אביב לפני כמה שבועות. הוא בתל־סתיו – איפה בדיוק, היא לא יודעת.",
+    post: ["אני מכירה אותו. הוא עזב את העיר לפני כמה שבועות – לתל־סתיו.", "איפה בעיר? את זה אני לא יודעת. (היא מסתובבת מהר מדי.) הוא לא אמר."] },
+  { id: "lu_rebel", ch: 2, at: "s_market", npc: "smug", n: "מכר ותיק בשוק", type: "talk", req: ["lu_inn1"], inf: 0, setFlag: "lu_where", pts: 20, bonus: 1, cat: "rebels", loy: { reb_west: 1 },
+    pre: ["(המבריח מהנמל הישן מחייך כשהוא רואה אותך.) אתה? כאן? מחפש משהו?", "ראול בסאן... כן, הוא הגיע לפני כמה שבועות. לא נראה טוב. רוב הזמן הוא במקדש קול־רוח, על ההר.", "תגיד לו שאני שלחתי אותך. ואל תשאל אותו יותר מדי על השותף שלו."] },
+  { id: "lu_search", ch: 2, at: "s_market", n: "לחפש לבד", type: "find", req: ["lu_inn1"], inf: 1, setFlag: "lu_where", pts: 25, bonus: 1, cat: "rebels", loy: {},
+    pre: ["(המבריח מהנמל הישן מסתכל עליך – ומסתובב. מי שהלשין פעם, לא מקבל עזרה מהמורדים.)", "(תצטרך למצוא את ראול בעצמך. מבריח שבורח לא הולך לשוק – הוא הולך למקום שבו אף אחד לא שואל שאלות.)"],
+    q: "איפה סביר שמבריח שבורח יסתתר בתל־סתיו?", tiles: ["img/camp.jpg", "img/p_stavmarket.jpg", "img/kolruach.jpg", "img/ruby_palace.jpg"], ans: 2, hint: "מקום שבו מתפללים לקראת ליל הסער – ואף אחד לא מגרש מתפלל." },
+  { id: "lu_raul", ch: 2, at: "s_temple", npc: "raul", n: "המבריח במקדש", type: "branch", req: ["lu_inn1"], flag: "lu_where", pts: 30, bonus: 1, cat: "rebels", loy: {},
+    pre: ["(גבר חבול עם פנקס מציץ מאחורי עמוד.) באתי להתפלל לרוח הסוערת לקראת ליל הסער. לא יכולתי להישאר בתל־אביב.", "פרצתי למכולה עם הקוד – 434. הלכתי עם השותף שלי. לרוע מזלנו, במכולה היו אנשי פרא.", "לי הייתה מסכת חמצן. לו – לא. הוא נדבק במחלה, ואני... הייתי צריך לנטוש אותו שם.", "(הוא שותק רגע.) אתן לך את המסכה שלי. בתנאי אחד: תבטיח לא להזכיר את השם שלי יותר – ותמסור מכתב לבעלת הפונדק. רק אחרי שתעשה את זה, אביא לך את המסכה."],
     opts: [
-      { label: "להילחם בנשק שבתרמיל", needAny: ["psword", "knives", "dagger", "bow", "sevivon"], coins: 20, say: ["(קרב קצר. איש הפרא נסוג אל היער.)", "התליון עדיין אצלך. ובדרך מצאת כמה מטבעות שהוא הפיל."] },
-      { label: "להילחם בידיים ריקות", lackAll: ["psword", "knives", "dagger", "bow", "sevivon"], fail: 1, onFail: "fine", say: ["(איש הפרא נסוג רק כששומר הגלימות מגיע.)", "שומר הגלימות: קטטה באמצע השוק? קנס – כל מה שיש לך בכיס.", "(בלי נשק לא תעבור כאן. אולי בחנות של הסוחר בתל־אביב, או אצל השודדים...)"] },
-      { label: "לברוח בינתיים", fail: 1, say: ["(אתה נסוג. איש הפרא נשאר לשמור על השביל.)"] }
+      { label: "\"אני מבטיח. תן לי את המכתב.\"", item: "l_raul", flag: "lu_promise", say: ["(הוא כותב מהר, ידיו רועדות, ומקפל את המכתב פעמיים.) לבעלת הפונדק. רק לה."] },
+      { label: "\"אני לא מבטיח דבר כזה.\"", fail: 1, say: ["אז אין לנו על מה לדבר. (הוא נבלע בין העמודים.)", "(אולי כדאי לחזור כשתהיה מוכן להבטיח.)"] }
     ] },
-  { id: "lu_end", ch: 2, at: "ta_hamvekar", npc: "lucia", n: "התליון", type: "give", want: "locket", req: ["lu_wild"], pts: 50, bonus: 1, coins: 200, cat: "rebels", loy: { reb_west: 3 },
-    ask: "חזרת. מה הבאת?", wrong: "זה לא מה שחיכיתי לו.",
-    post: ["(לוסיה פותחת את התליון ומביטה בתמונה זמן רב.) חשבתי שלא אראה אותו שוב.", "200 שקלים חזקים. ומעכשיו – הפלג המערבי זוכר אותך."] },
+  { id: "lu_letter", ch: 2, at: "ta_inn", npc: "innkeeper", n: "מכתב מראול", type: "give", want: "l_raul", req: ["lu_raul"], pts: 25, bonus: 1, letter: 1, cat: "rebels", loy: {},
+    ask: "(בעלת הפונדק רואה את כתב היד על המכתב ומחווירה.) זה... ממנו?", wrong: "לא, את המכתב של ראול.",
+    post: ["(היא קוראת, ודמעה נופלת על הדף.) בני זוג. ידעתי. תמיד ידעתי.", "\"הוא במקום טוב יותר עכשיו\"... (היא מנגבת את העיניים.) ראול לא כתב איפה הוא."] },
+  { id: "lu_where", ch: 2, at: "ta_inn", npc: "innkeeper", n: "איפה הוא?", type: "branch", req: ["lu_letter"], pts: 20, bonus: 1, cat: "rebels", loy: {},
+    pre: ["(היא אוחזת בידך.) אתה ראית אותו. תגיד לי איפה הוא. אני מבטיחה – אף אחד לא יידע שזה הגיע ממך."],
+    opts: [
+      { label: "לספר לה שהוא במקדש קול־רוח", loy: { city_aviv: 1 }, flag: "lu_toldinn", say: ["(היא נושמת עמוק.) במקדש. כמובן. הוא תמיד היה מאמין יותר ממה שהודה.", "תודה. אני לא אגיד לאף אחד ממי שמעתי את זה. נשבעת."] },
+      { label: "לשמור על ההבטחה לראול", loy: { reb_west: 1 }, say: ["(היא מהנהנת לאט.) אני מבינה. הבטחת לו.", "אז אנסה לגלות בעצמי מה עלה בגורלו."] }
+    ] },
+  { id: "lu_mask", ch: 2, at: "s_temple", npc: "raul", n: "המסכה של ראול", type: "talk", req: ["lu_where"], pts: 25, bonus: 1, item: "gasmask", cat: "rebels", loy: { reb_west: 1 },
+    pre: ["(ראול מחכה ליד המזבח.) מסרת את המכתב? (הוא מוציא מסכה עם מסנן עגול.) תודה. באמת.", "אבל מסכה לא מספיקה. אם אנשי הפרא עדיין שם – אתה צריך נשק כדי להגן על עצמך.", "שהרוח תהיה איתך."] },
+  { id: "lu_cont", ch: 2, at: "ta_cont", n: "מכולה 434", type: "code", req: ["lu_mask"], pts: 30, bonus: 1, cat: "rebels", loy: { reb_west: 1 },
+    pre: ["(אתה חובש את מסכת החמצן. על דלת המכולה – מנעול עם ספרות.)"],
+    q: "מה הקוד של המכולה?", ans: ["434"], hint: "ראול אמר את הקוד במקדש: ארבע, שלוש, ארבע.",
+    post: ["(המנעול נפתח בחריקה. בפנים חשוך, והאוויר כבד.)"] },
+  { id: "lu_find", ch: 2, at: "ta_cont", n: "בין הסחורות", type: "find", req: ["lu_cont"], pts: 30, bonus: 1, item: "locket", cat: "rebels", loy: { reb_west: 1 },
+    pre: ["(ארגזים, שקים וחביות. משהו כאן שייך למי ששלח את ראול.)"],
+    q: "מה ליעד חיפש במכולה?", tiles: ["img/it/crate.webp", "img/it/m/saltbag.webp", "img/it/locket.webp", "img/it/coinbag.webp", "img/it/m/basket.webp", "img/it/chest.webp"], ans: 2, hint: "ליעד אמר: \"משהו שיקר לי\" – יקר ללב, לא לכיס." },
+  { id: "lu_wild", ch: 2, at: "ta_cont", npc: "wild", n: "איש פרא במכולה", type: "branch", req: ["lu_find"], pts: 30, bonus: 1, cat: "rebels", loy: { reb_west: 1 },
+    pre: ["(משהו זז בין הארגזים. איש פרא מזנק מהחושך וחוסם את היציאה.)"],
+    opts: [
+      { label: "לשלוף נשק מהתרמיל", needAny: ["psword", "knives", "dagger", "bow", "sevivon"], say: ["(קרב קצר וקשה בחושך. איש הפרא נופל ולא קם.)", "(התליון עדיין אצלך. אפשר לחזור לליעד.)"] },
+      { label: "להילחם בידיים ריקות", lackAll: ["psword", "knives", "dagger", "bow", "sevivon"], fail: 1, onFail: "fine", say: ["(איש הפרא מפיל אותך. ברגע האחרון שומר גלימות פורץ פנימה ומבריח אותו.)", "שומר הגלימות: פריצה למכולה בנמל? קנס – כל מה שיש לך בכיס.", "(בלי נשק לא תצליח כאן. חרב, סכינים, פגיון או קשת – אצל השודדים, בקיבוץ או בעין־צוקים.)"] },
+      { label: "לברוח החוצה", fail: 1, say: ["(אתה נמלט ונועל את הדלת. איש הפרא נשאר בפנים.)"] }
+    ] },
+  { id: "lu_liad", ch: 2, at: "ta_bank", npc: "liad", n: "התליון", type: "give", want: "locket", req: ["lu_wild"], pts: 40, bonus: 1, cat: "rebels", loy: { reb_west: 2 },
+    ask: "חזרת. מצאת משהו?", wrong: "לא, את מה שהיה במכולה.",
+    post: ["(ליעד פותח את התליון ומביט בתמונה זמן רב.) זה של הבן הבכור שלי. סוחר. הוא נעלם לפני שלושה חודשים – זו הייתה המכולה שלו.", "שמעתי שמועות, אבל לא ידעתי בוודאות. עכשיו אני יודע. (הוא סוגר את התליון.) הוא כנראה מת.", "תודה שהחזרת אותו אליי. אעזור לפלג המערבי בכל מה שאוכל."] },
+  { id: "lu_raulq", ch: 2, at: "ta_bank", npc: "liad", n: "ומה עם המבריח?", type: "branch", req: ["lu_liad"], pts: 20, bonus: 1, cat: "secret", loy: {},
+    pre: ["ועוד דבר. מצאת את ראול בסאן?"],
+    opts: [
+      { label: "לשמור על ההבטחה: \"הוא נעלם. אף אחד לא יודע לאן.\"", loy: { reb_west: 1 }, say: ["(ליעד מביט בך ארוכות.) אולי זה טוב יותר כך. מספיק אנשים כבר נעלמו בגלל המכולה הזאת."] },
+      { label: "להלשין: \"הוא מסתתר במקדש קול־רוח.\"", loy: { city_stav: 2, reb_west: -1 }, flag: "lu_snitch", say: ["(ליעד רושם משהו.) שומרי הגלימות יטפלו בזה.", "(הבטחת לראול שלא תזכיר את שמו. עכשיו כבר מאוחר מדי.)"] }
+    ] },
+  { id: "lu_end", ch: 2, at: "ta_hamvekar", npc: "lucia", n: "הבנקאי בצד שלנו", type: "talk", req: ["lu_raulq"], pts: 50, bonus: 1, coins: 200, cat: "rebels", loy: { reb_west: 3 },
+    pre: ["(לוסיה כבר יודעת.) ליעד שלח הודעה: הכסף יוצא על שם בדוי, כמו שביקשנו.", "עשית בשבילנו יותר ממה שביקשתי. 200 שקלים חזקים – ומעכשיו, הפלג המערבי זוכר אותך."] },
   /* ===== הפלג המזרחי ===== */
   { id: "ea_meet", ch: 2, at: "s_market", npc: "eliad", n: "בחור מנומס מדי", type: "give", want: ["saltbag", "log", "basket"], req: ["c_salt"], pts: 25, bonus: 1, cat: "rebels", loy: { reb_east: 2 },
     pre: ["(בחור בלונדיני בבגדים יקרים מדי לשוק.) אתה מסתובב כאן הרבה. אני אליעד.", "אנחנו אוספים משאבים לחורף – מלח, עצים, סלים. אם תביא משהו, אולי נדבר."],
@@ -711,10 +747,11 @@ const TASKS = [
   { id: "ea_chess", ch: 2, at: "s_hideout", npc: "eliane", n: "מסע אחד", type: "choice", req: ["ea_eliane"], pts: 40, bonus: 1, cat: "rebels", loy: { reb_east: 2 },
     board: "6k1/5ppp/8/8/8/8/5PPP/R5K1",
     q: "תורך – הלבנים. איזה מסע מנצח במהלך אחד?", opts: ["הצריח לשורה האחרונה (a8)", "הצריח קדימה צעד אחד (a2)", "המלך הצידה (f1)", "רגלי קדימה (h3)"],
-    post: ["(היא מפילה את המלך שלה בעדינות.) מט בשורה האחרונה. רוב האנשים שוכחים לבנות לעצמם מוצא.", "אני מוכנה לסמוך עליך במשהו אמיתי. מתחת לספרייה בתל־אביב, במים, החבאנו פעם תיבה. אנחנו לא יכולים להתקרב לעיר – אתה כן."] },
-  { id: "ea_hunt", ch: 2, at: "ta_library", n: "התיבה מתחת למים", type: "find", req: ["ea_chess"], pts: 40, bonus: 1, item: "treasure", cat: "rebels", loy: { reb_east: 1 },
-    pre: ["(בקומה התחתונה של הספרייה המים מגיעים עד הברכיים. בין המדפים השקועים – כמה צורות כהות.)"],
-    q: "איפה התיבה של הפלג המזרחי?", tiles: ["img/it/crate.webp", "img/it/m/oldbook.webp", "img/it/crate.webp", "img/it/treasure.webp", "img/it/m/oldbook.webp", "img/it/crate.webp"], ans: 3, hint: "אליאן אמרה: תיבה קטנה, לא ארגז." },
+    post: ["(היא מפילה את המלך שלה בעדינות.) מט בשורה האחרונה. רוב האנשים שוכחים לבנות לעצמם מוצא.", "אני מוכנה לסמוך עליך במשהו אמיתי. בקומה התחתונה של הספרייה בתל־אביב החבאנו פעם תיבה – לרגליה של מי שהייתה אמורה להיות הנשיאה הרביעית.", "אנחנו לא יכולים להתקרב לעיר. אתה – כן."] },
+  { id: "ea_hunt", ch: 2, at: "ta_library", n: "התיבה בקומה התחתונה", type: "find", req: ["ea_chess"], pts: 40, bonus: 1, item: "treasure", cat: "rebels", loy: { reb_east: 1 },
+    pre: ["(הקומה התחתונה של הספרייה נמצאת מתחת למפלס הים – אבל היא יבשה לגמרי. במקום קירות יש חלונות זכוכית ענקיים, ומבעדם רואים דגים, אצות ואור כחול שמתנדנד.)", "(בין המדפים עומדים כמה פסלים של דמויות מההיסטוריה. אליאן אמרה: \"לרגליה של מי שהייתה אמורה להיות הנשיאה הרביעית.\")"],
+    q: "איפה החביא הפלג המזרחי את התיבה?", tiles: ["מאחורי מדף הספרים הישנים", "מתחת לחלון הזכוכית הגדול", "מתחת לפסל של אלית זהב", "בארון המגילות הנעול", "מתחת לפסל של הנשיא הראשון", "בין האצות שמעבר לזכוכית"], ans: 2, hint: "אחות הנשיא, שהייתה מיועדת להיות הנשיאה הרביעית. (מי שקרא את הדף מהארכיון כבר יודע את השם.)",
+    post: ["(מאחורי בסיס הפסל של אלית זהב יש לוח אבן רופף. מאחוריו – תיבה קטנה, כבדה, מלאה מטבעות ותכשיטים.)"] },
   { id: "ea_choice", loy: {}, ch: 2, at: "ta_library", n: "למי שייך האוצר?", type: "branch", req: ["ea_hunt"], pts: 40, bonus: 1, cat: "secret",
     pre: ["(התיבה כבדה ומלאה מטבעות ותכשיטים. אף אחד לא רואה אותך.)"],
     opts: [
@@ -798,7 +835,8 @@ const addClue = (id, txt) => { if (!txt || !st || st.clues.some(c => c.id === id
 let st = null; const save = () => LS.set("quest", st);
 const tk = id => TASKS.find(t => t.id === id);
 const inside = sid => { const S = SPOT[sid]; return S && ACCESS[S.at] && !S.gate ? S.at : S && S.lock ? S.lock : null; };
-const canSee = t => { const k = inside(t.at); if (k && !canEnter(k)) return false; if (t.out && canEnter(t.out)) return false; if (t.flag && !(st.flags || {})[t.flag]) return false; if ((t.noflags || []).some(f => (st.flags || {})[f])) return false; if (t.av && !t.av.includes(avId())) return false; return true; };
+const canSee = t => { const k = inside(t.at); if (k && !canEnter(k)) return false; if (t.out && canEnter(t.out)) return false; if (t.flag && !(st.flags || {})[t.flag]) return false; if ((t.noflags || []).some(f => (st.flags || {})[f])) return false; if (t.inf !== undefined && informed() !== !!t.inf) return false; if (t.av && !t.av.includes(avId())) return false; return true; };
+const informed = () => ["honest", "inf_robe", "inf_mask", "al_snitch"].some(f => (st.flags || {})[f]);
 const frozen = t => { if (st.ch === 3 && !st.done.b_clerk && !st.fin) return !["b_call", "b_clerk"].includes(t.id); if (st.debtLock) return t.at !== "ta_bank"; return false; };
 const avail = t => t.ch <= st.ch && !st.done[t.id] && (t.req || []).every(r => st.done[r]) && canSee(t) && !frozen(t);
 /* חוב בבנק הכחול */
@@ -1000,7 +1038,7 @@ function finish(t, ok, gained) {
   const P = PK(); gained = Math.round(gained * (P.all || 1) * (t.type === "code" ? P.code || 1 : 1) * (t.type === "bookq" ? P.book || 1 : 1) * (["c_mask", "c_spirit"].includes(t.id) ? P.parade || 1 : 1));
   const broken = t.letter && (st.opened || {})[t.want];
   const coin = Math.round((t.coins || 0) * (broken ? .5 : 1)) + (P.coinEach || 0); if (broken) window.toast && toast("✉️", "החותם היה שבור", "המקבל שם לב – קיבלת רק חצי שכר."); st.coins = (st.coins || 0) + coin; t._coin = coin;
-  st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save(); addLoy(loyOf(t)); if (t.onDone && DONE[t.onDone]) DONE[t.onDone](t); debtCheck();
+  st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save(); addLoy(loyOf(t)); if (t.setFlag) { st.flags = st.flags || {}; st.flags[t.setFlag] = 1; save(); } if (t.onDone && DONE[t.onDone]) DONE[t.onDone](t); debtCheck();
   if (window.SND) SND.fx.win();
   const after = () => {
     if (t.item) { const it = Q_ITEMS[t.item]; reward(`<div class="qgot">${itemPic(t.item, "qbig")}<div><div class="eyebrow">נוסף לתרמיל</div><h3>${esc(it.n)}</h3><p>${esc(it.t)}</p>${t._coin ? `<p class="qplus">+${t._coin} שקלים חזקים</p>` : ""}</div></div>`); }
@@ -1079,7 +1117,7 @@ function play(t) {
   }
   if (t.type === "find") {
     let left = 3 + (P.find || 0);
-    frame(t, `<h3 class="qq">${esc(t.q)}</h3><div class="qfind">${t.tiles.map((x, i) => `<button type="button" data-i="${i}">${/\.(webp|png|jpg)$/.test(x) ? `<img src="${x}" alt="">` : `<span>${x}</span>`}</button>`).join("")}</div>${hintBtn()}${has("stone") ? ` <button class="btn ghost qhint" id="qstone" type="button"><img src="img/it/stone.webp" alt="" style="width:22px;height:22px;vertical-align:middle;object-fit:contain"> לזרוק חלוק אש</button>` : ""}${has("candle") ? ` <button class="btn ghost qhint qforget" id="qcandle" type="button"><img src="img/it/m/candle.webp" alt="">להדליק נר</button>` : ""}<p class="note">ניסיונות: ${3 + (P.find || 0)}</p>`, "puzzle");
+    frame(t, `<h3 class="qq">${esc(t.q)}</h3><div class="qfind">${t.tiles.map((x, i) => `<button type="button" data-i="${i}">${/\.(webp|png|jpg)$/.test(x) ? `<img src="${x}" alt="">` : `<span${x.length > 3 ? ' class="qft"' : ""}>${x}</span>`}</button>`).join("")}</div>${hintBtn()}${has("stone") ? ` <button class="btn ghost qhint" id="qstone" type="button"><img src="img/it/stone.webp" alt="" style="width:22px;height:22px;vertical-align:middle;object-fit:contain"> לזרוק חלוק אש</button>` : ""}${has("candle") ? ` <button class="btn ghost qhint qforget" id="qcandle" type="button"><img src="img/it/m/candle.webp" alt="">להדליק נר</button>` : ""}<p class="note">ניסיונות: ${3 + (P.find || 0)}</p>`, "puzzle");
     bindHint(t.hint);
     const cb = $("#qcandle"); if (cb) cb.onclick = () => { const w = shuffle([...$("#qscene").querySelectorAll(".qfind button:not([disabled])")].filter(b => +b.dataset.i !== t.ans)).slice(0, 2); w.forEach(b => { b.disabled = true; b.classList.add("dark"); }); st.gave.candle = 1; save(); cb.remove(); fb("אור הנר גילה ששני אריחים ריקים.", true); };
     const sb = $("#qstone"); if (sb) sb.onclick = () => { const wrong = [...$("#qscene").querySelectorAll(".qfind button:not([disabled])")].filter(b => +b.dataset.i !== t.ans); if (!wrong.length) return; const w = wrong[Math.floor(Math.random() * wrong.length)]; w.disabled = true; w.classList.add("bad", "boom"); st.gave.stone = 1; save(); sb.remove(); fb("בום! חלוק האש פוצץ אריח אחד שגוי.", true); };

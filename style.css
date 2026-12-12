@@ -854,3 +854,4 @@ body.qnoscroll{overflow:hidden}
 .qslref img{width:56px;height:56px;border-radius:6px;object-fit:cover;border:2px solid #6b4a2b}
 .qslref small{opacity:.75}
 .qpagepop img{display:block;width:100%;max-width:620px;max-height:78vh;object-fit:contain;margin:8px auto 14px}
+.qfind button span.qft{font-size:15px!important;line-height:1.35;padding:8px;font-family:inherit;font-weight:600;white-space:normal;word-break:normal;display:flex;align-items:center;justify-content:center;text-align:center;height:100%}
