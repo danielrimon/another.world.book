@@ -922,3 +922,4 @@ body.qnoscroll{overflow:hidden}
 .asteps{margin:0 0 6px;padding-inline-start:22px;line-height:1.8;color:var(--mute)}
 @media(max-width:820px){.atabs button{flex:1 1 30%;font-size:14px;padding:8px}}
 .faup{position:relative}.favh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.faup:focus-within{outline:3px solid var(--ember2);outline-offset:2px}
+.excerpt .xtog{margin:6px 0 14px}.excerpt .xtext:not([hidden]){animation:xin .35s ease}@keyframes xin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
