@@ -268,14 +268,72 @@ const route2 = () => { const v = (location.hash.slice(1) || "portal").split("/")
 
 /* ---------- פרופיל ---------- */
 const BOOKS4 = [["fire", "טקס האש"], ["sand", "החול זוכר"], ["salt", "העיר ביער עצי המלח"], ["storm", "ליל הסער"]];
-const R_me = () => (isOwner.v ? adminPanel() : "") + R_me0();
+const R_me = () => (isOwner.v ? adminPanel() : "") + (isOwner.v ? "" : memberCard()) + R_me0();
+/* ---------- חשבון במייל וסיסמה + הורדת פונטים שנרכשו ---------- */
+const fontName = id => { const f = (window.FONTS || []).find(x => x.id === id); return f ? f.n : id; };
+const fontIds = () => (window.FONTS || []).map(f => f.id);
+const kb = n => n ? (n > 1e6 ? (n / 1e6).toFixed(1) + "MB" : Math.round(n / 1e3) + "KB") : "";
+const memberCard = () => { setTimeout(loadMember, 0); return `<div class="band"><div class="wrap"><section class="card mbr" id="mbox"><h3>החשבון שלי והפונטים שלי</h3><p class="note">טוען...</p></section></div></div>`; };
+async function loadMember() {
+  const box = $("#mbox"); if (!box) return;
+  if (!window.FBA) { box.innerHTML = `<h3>הפונטים שלי</h3><p>הורדת פונטים שרכשת זמינה <a href="https://danielrimon.github.io/another.world.book/#me" target="_blank" rel="noopener">באתר הראשי</a>, אחרי הרשמה עם מייל וסיסמה.</p>`; return; }
+  await FBA.ready; const mail = FBA.email();
+  if (!mail) { box.innerHTML = `<h3>הרשמה עם מייל וסיסמה</h3><p class="lead">רכשת פונט? ${gx("הירשם")} כאן עם המייל שאיתו ${gx("רכשת")}, ודניאל יפתח לך את ההורדה באזור האישי.</p>
+    <form class="mef mbf" onsubmit="return false"><label>מייל<input id="mb_mail" type="email" autocomplete="username" maxlength="80"></label>
+    <label>סיסמה<input id="mb_pass" type="password" autocomplete="current-password" minlength="6"></label>
+    <div class="mbb"><button class="btn fire" type="button" data-mb="up">הרשמה</button><button class="btn ghost" type="button" data-mb="in">כבר יש לי חשבון – כניסה</button><button class="btn ghost" type="button" data-mb="reset">שכחתי סיסמה</button></div>
+    <p class="note" id="mb_err"></p><p class="note">הסיסמה לפחות 6 תווים. ההתקדמות במשחקים נשמרת גם אחרי ההרשמה.</p></form>`; return; }
+  box.innerHTML = `<div class="ph2"><h3>הפונטים שלי</h3><div class="note">${gx("מחובר")} כ־<b dir="ltr">${esc(mail)}</b> · <button class="plink" type="button" data-mb="out">יציאה</button></div></div><div id="mb_fonts"><p class="note">טוען...</p></div>`;
+  const out = $("#mb_fonts");
+  try { const my = await FBA.myFonts();
+    if (!my.length) { out.innerHTML = `<p>עדיין אין פונטים להורדה. אחרי רכישה, דניאל יפתח לך את ההורדה כאן. <a href="#fonts">לעמוד הפונטים</a></p>`; return; }
+    const L = await Promise.all(my.map(async id => [id, await FBA.index(id).catch(() => [])]));
+    out.innerHTML = L.map(([id, files]) => `<div class="mbfont"><b style="font-family:${esc(((window.FONTS || []).find(f => f.id === id) || {}).fam || "inherit")}">${esc(fontName(id))}</b><div>${files.length ? files.map(f => `<button class="btn ghost" type="button" data-mbdl="${esc(f.id)}" data-mbname="${esc(f.name)}">⬇ ${esc(f.name)} <small>${kb(f.size)}</small></button>`).join("") : `<span class="note">הקבצים יעלו בקרוב.</span>`}</div></div>`).join("")
+      + `<p class="note">הפונטים מיועדים לשימוש האישי שלך לפי תנאי הרישיון. אין להעביר את הקבצים הלאה.</p>`;
+  } catch (e) { console.error("mb", e); out.innerHTML = `<p class="note">טעינת הפונטים נכשלה. נסו לרענן.</p>`; }
+}
+const fontAdmin = () => window.FBA ? `<h3 style="margin-top:26px">הורדת פונטים</h3><p class="note">1. מעלים את קובצי הפונט (עד 700KB לקובץ). 2. מסמנים לכל משתמש רשום אילו פונטים פתוחים לו. הסימון נשמר מיד, והמשתמש רואה את כפתורי ההורדה באזור האישי שלו.</p><div id="fa_files"><p class="note">טוען...</p></div><h3 style="margin-top:18px">משתמשים רשומים במייל</h3><div class="atable" id="fa_users"><p class="note">טוען...</p></div>` : "";
+async function loadFontAdmin() {
+  if (!window.FBA || !$("#fa_files")) return;
+  try {
+    const idx = await Promise.all(fontIds().map(async id => [id, await FBA.index(id)]));
+    $("#fa_files").innerHTML = idx.map(([id, files]) => `<div class="fafont"><b>${esc(fontName(id))}</b> ${files.map(f => `<span class="fachip">${esc(f.name)} <small>${kb(f.size)}</small> <button type="button" data-fadel="${esc(f.id)}" data-faf="${id}" title="מחיקה">✕</button></span>`).join("") || `<span class="note">אין קבצים</span>`}
+      <label class="btn ghost faup">+ העלאת קבצים<input type="file" multiple hidden data-faup="${id}"></label></div>`).join("");
+    const [mem, gr] = await Promise.all([FBA.members(), FBA.grants()]);
+    mem.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    $("#fa_users").innerHTML = mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")}</td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`;
+  } catch (e) { $("#fa_files").innerHTML = `<p class="note">טעינה נכשלה. צריך לעדכן את חוקי Firestore (הקובץ firestore.rules).</p>`; }
+}
+document.addEventListener("change", async e => {
+  const up = e.target.closest("[data-faup]"), g = e.target.closest("[data-fag]");
+  if (up && isOwner.v) { const fid = up.dataset.faup, lab = up.parentElement; lab.firstChild.textContent = "מעלה... ";
+    for (const f of up.files) { try { await FBA.upload(fid, f); } catch (x) { alert(x && x.message === "big" ? `${f.name}: הקובץ גדול מ־700KB` : `${f.name}: ההעלאה נכשלה`); } }
+    loadFontAdmin(); }
+  if (g && isOwner.v) { const id = g.dataset.fag, fonts = [...document.querySelectorAll(`[data-fag="${CSS.escape(id)}"]`)].filter(x => x.checked).map(x => x.value);
+    g.disabled = true; try { await FBA.setGrant(id, fonts); } catch (x) { g.checked = !g.checked; } g.disabled = false; }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-mb],[data-mbdl],[data-fadel]"); if (!b || !window.FBA) return;
+  if (b.dataset.fadel && isOwner.v) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "למחוק?"; return; } await FBA.remove(b.dataset.faf, b.dataset.fadel).catch(() => {}); loadFontAdmin(); return; }
+  if (b.dataset.mbdl) { const t = b.innerHTML; b.textContent = "מוריד..."; try { await FBA.download(b.dataset.mbdl, b.dataset.mbname); b.innerHTML = t; } catch (x) { b.textContent = "ההורדה נכשלה"; } return; }
+  const k = b.dataset.mb, err = $("#mb_err"), m = ($("#mb_mail") || {}).value, p = ($("#mb_pass") || {}).value;
+  const msg = c => ({ "auth/email-already-in-use": "המייל הזה כבר רשום. אפשר להיכנס או לאפס סיסמה.", "auth/credential-already-in-use": "המייל הזה כבר רשום. אפשר להיכנס.", "auth/invalid-email": "כתובת המייל לא תקינה.", "auth/weak-password": "הסיסמה קצרה מדי (לפחות 6 תווים).", "auth/invalid-credential": "המייל או הסיסמה לא נכונים.", "auth/wrong-password": "המייל או הסיסמה לא נכונים.", "auth/user-not-found": "אין חשבון עם המייל הזה.", "auth/too-many-requests": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות." })[c] || "משהו השתבש. נסו שוב.";
+  try {
+    if (k === "out") { await FBA.signOut(); location.reload(); return; }
+    if (k === "reset") { if (!m) { err.textContent = "כתבו קודם את המייל."; return; } await FBA.reset(m.trim()); err.textContent = "נשלח מייל לאיפוס הסיסמה."; return; }
+    if (!m || !p) { err.textContent = "צריך מייל וסיסמה."; return; }
+    err.textContent = k === "up" ? "נרשם..." : "מתחבר...";
+    if (k === "up") await FBA.signUp(m.trim(), p, ACC ? ACC.nick : ""); else await FBA.signIn(m.trim(), p);
+    location.reload();
+  } catch (x) { err.textContent = msg(x && x.code); }
+});
 const adminPanel = () => { setTimeout(loadAdmin, 0); return `<div class="band"><div class="wrap"><section class="admin" id="adminp"><div class="eyebrow">✒️ רק לדניאל</div><h2>לוח הבקרה של הסופר</h2>
   <div class="astats" id="a_stats"><span>טוען נתונים...</span></div>
   <div class="ph2"><h3>הנרשמים</h3><div><button class="btn ghost" id="a_copy" type="button">העתקת המיילים של מי שביקש עדכון על "ליל הסער"</button> <span class="note" id="a_cok"></span></div></div>
   <div class="atable" id="a_list"></div>
   <h3 style="margin-top:26px">הודעות מהאתר</h3><div class="amsgs" id="a_msgs"><p class="note">טוען...</p></div>
   <div class="card asettings"><h3>הגדרות</h3><p>${"לראות את האתר כמו מבקר שלא מחובר ל־Claude: בלי לוח הבקרה, בלי המשתמש שלך ובלי שמירה במאגר. התצוגה נשארת עד שסוגרים את הלשונית, או עד שלוחצים \"חזרה לתצוגה שלי\"."}</p><button class="btn ghost" type="button" onclick="setAnon(true)">👁 צפייה כמבקר אנונימי</button></div>
-  <h3 style="margin-top:26px">פרסום עדכון</h3>${updForm()}
+  ${fontAdmin()}<h3 style="margin-top:26px">פרסום עדכון</h3>${updForm()}
   <h3 style="margin-top:26px">העדכונים באתר</h3><div class="uadmlist" data-updlist="0" data-admin>${updList(0, true)}</div></section></div></div>`; };
 let ADMIN = { rows: [] };
 async function loadMsgs(rows) {
@@ -287,7 +345,7 @@ async function loadMsgs(rows) {
   } catch (e) { box.innerHTML = `<p class="note">טעינת ההודעות נכשלה.</p>`; }
 }
 async function loadAdmin() {
-  const st = $("#a_stats"); if (!st) return;
+  const st = $("#a_stats"); if (!st) return; loadFontAdmin();
   if (!window.Store || !Store.ready) { st.innerHTML = "<span>אין חיבור למאגר כרגע. נסו לרענן את הדף.</span>"; return; }
   try {
     const [pl, ct, fi, qu] = await Promise.all(["players", "contacts", "fire", "quiz"].map(c => Store.db.collection(c).get().catch(() => ({ docs: [] }))));

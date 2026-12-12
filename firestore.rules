@@ -3,12 +3,35 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function owner() { return request.auth != null && request.auth.uid == "UYBoSTxEuCSmcaG7Dn8S7k0P2Kn2"; }
     function self(id) { return request.auth != null && request.auth.uid == id; }
+    function granted(fid) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/grants/$(request.auth.uid))
+        && fid in get(/databases/$(database)/documents/grants/$(request.auth.uid)).data.fonts;
+    }
     match /{col}/{id} {
       allow read: if col in ["fire", "quiz", "players", "updates"] || owner()
                   || (col in ["signups", "contacts", "messages"] && self(id));
       allow write: if owner()
                    || (col in ["fire", "quiz", "players", "signups", "contacts", "messages"] && self(id)
                        && request.resource.size() < 60);
+    }
+    /* משתמשים רשומים במייל וסיסמה */
+    match /members/{id} {
+      allow read: if owner() || self(id);
+      allow write: if owner() || (self(id) && request.resource.data.keys().hasOnly(["email", "name", "at"]));
+    }
+    /* אילו פונטים פתוחים להורדה לכל משתמש – רק המנהל קובע */
+    match /grants/{id} {
+      allow read: if owner() || self(id);
+      allow write: if owner();
+    }
+    match /fontindex/{fid} {
+      allow read: if owner() || granted(fid);
+      allow write: if owner();
+    }
+    match /fontfiles/{fileId} {
+      allow read: if owner() || granted(fileId.split("__")[0]);
+      allow write: if owner();
     }
   }
 }

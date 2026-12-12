@@ -618,14 +618,15 @@ R.author = () => `<div class="band"><div class="wrap"><div class="author">
 /* ---------- הפונטים ---------- */
 const FONT_BUY = "https://pay.grow.link/NzU2OTA~ec313ee25d12a75e6dd7b11b9d1523de-NDQwODcxOA";
 const FONTS = [
-  { id: "kishuf", fam: "Kishuf", n: "כישוף", en: "RFX Kishuf", ver: 2, sample: "עולם אחר", keys: "ACDEFHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-    t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: טירה, ינשוף, קלחת, ספר לחשים, מגילות ומגן.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
-  { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", ver: 2, sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-    t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים.", note: "" },
+  { id: "kishuf", fam: "Kishuf", n: "כישוף", en: "RFX Kishuf", ver: 3, styles: [["KishufThin", "דק"], ["Kishuf", "רגיל"], ["KishufOutline", "חלול"]], sample: "עולם אחר", keys: "ACDEFHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%&$=~_+[]",
+    t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: דרקון, מכשפה על מטאטא, חתול שחור, טירה, ינשוף, קלחת, ספר לחשים, ביצת דרקון ותיבת אוצר, וגם קווי עיטור לכותרות. משפחה של שלושה משקלים: דק, רגיל וחלול.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
+  { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", ver: 3, styles: [["HalalLight", "דק"], ["Halal", "רגיל"], ["HalalBold", "עבה"]], sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+    t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים. משפחה של שלושה משקלים: דק, רגיל ועבה.", note: "" },
   { id: "romantasy", fam: "Romantasy", n: "רומנטזי", en: "RFX Romantasy", ver: 1, sample: "ליל הסער", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013",
     styles: [["Romantasy", "רגיל"], ["RomantasyColor", "זהב צבעוני"], ["RomantasyInit", "אותיות פתיחה"], ["RomantasyWood", "פתיחה בתחריט עץ"]],
     t: "פונט פנטזיה רומנטי: אותיות עבריות עם טקסטורה וחריטות עדינות, ולכל אות שלוש צורות שמתחלפות לאורך הטקסט. במשפחה גם גרסה צבעונית בזהב ואותיות פתיחה מעוטרות לפתיחת פרקים. בסמלים: לבבות, כתרים, ורדים, טירה, כנפיים וקווי עיטור.", note: "" }
 ];
+window.FONTS = FONTS;
 R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "פונטים מקוריים בעיצובו של דניאל רימון, גופנים שעוצבו לאוהבי היצירה הספקולטיבית. תמצאו סוגים שונים המתאימים ליצירות פנטזיה, אימה, מדע בדיוני וכל מה שביניהם. נסו אותם עכשיו.")}
  <p style="margin:-6px 0 18px"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונטים</a></p>
  <section class="ftest card">
@@ -637,7 +638,7 @@ R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", 
    <button type="button" class="btn ghost" id="fclear">ניקוי</button></div>
  </section>
  ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
-  <p class="lead">${f.t}</p>${f.styles ? `<div class="fstyles" role="group" aria-label="סגנון">${f.styles.map(([fam, nm], i) => `<button type="button" data-fst="${fam}" data-ff="${f.id}" class="${i ? "" : "on"}" style="font-family:${fam}">${nm}</button>`).join("")}</div>` : ""}${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
+  <p class="lead">${f.t}</p>${f.styles ? `<div class="fstyles" role="group" aria-label="סגנון">${f.styles.map(([fam, nm], i) => `<button type="button" data-fst="${fam}" data-ff="${f.id}" class="${fam === f.fam ? "on" : ""}" style="font-family:${fam}">${nm}</button>`).join("")}</div>` : ""}${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
   <p><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
   <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${f.id === "romantasy" ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>

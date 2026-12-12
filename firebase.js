@@ -37,6 +37,45 @@ window.FB_OWNER = "UYBoSTxEuCSmcaG7Dn8S7k0P2Kn2";
       return null;
     }
   };
+
+  /* חשבונות במייל וסיסמה + הורדת פונטים שנרכשו */
+  const uid = () => auth.currentUser && auth.currentUser.uid;
+  const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+  window.FBA = {
+    ready,
+    email: () => { const u = auth.currentUser; return u && !u.isAnonymous ? u.email : ""; },
+    signUp: async (email, pass, name) => {
+      const u = auth.currentUser, cred = firebase.auth.EmailAuthProvider.credential(email, pass);
+      const r = u && u.isAnonymous ? await u.linkWithCredential(cred) : await auth.createUserWithEmailAndPassword(email, pass);
+      await db.collection("members").doc(r.user.uid).set({ email, name: String(name || "").slice(0, 40), at: new Date().toISOString() });
+    },
+    signIn: (e, p) => auth.signInWithEmailAndPassword(e, p),
+    signOut: () => auth.signOut(),
+    reset: e => auth.sendPasswordResetEmail(e),
+    myFonts: async () => { const g = await db.collection("grants").doc(uid()).get(); return (g.exists && g.data().fonts) || []; },
+    index: async fid => { const d = await db.collection("fontindex").doc(fid).get(); return (d.exists && d.data().files) || []; },
+    download: async (id, name) => {
+      const d = await db.collection("fontfiles").doc(id).get(); if (!d.exists) throw 0;
+      const bin = atob(d.data().data), a8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a8[i] = bin.charCodeAt(i);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([a8])); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    },
+    /* מנהל בלבד */
+    members: async () => (await db.collection("members").get()).docs.map(d => Object.assign({ id: d.id }, d.data())),
+    grants: async () => { const o = {}; (await db.collection("grants").get()).docs.forEach(d => o[d.id] = d.data().fonts || []); return o; },
+    setGrant: (id, fonts) => db.collection("grants").doc(id).set({ fonts, at: new Date().toISOString() }),
+    upload: async (fid, file) => {
+      if (file.size > 700000) throw new Error("big");
+      const id = fid + "__" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await db.collection("fontfiles").doc(id).set({ font: fid, name: file.name, data: await b64(file) });
+      const files = await window.FBA.index(fid); files.push({ id, name: file.name, size: file.size });
+      await db.collection("fontindex").doc(fid).set({ files });
+    },
+    remove: async (fid, id) => {
+      await db.collection("fontfiles").doc(id).delete();
+      await db.collection("fontindex").doc(fid).set({ files: (await window.FBA.index(fid)).filter(f => f.id !== id) });
+    }
+  };
   /* כניסת מנהל: כתובת האתר + #admin */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function adminBox() {
