@@ -288,11 +288,11 @@ async function loadMember() {
   try { const my = await FBA.myFonts();
     if (!my.length) { out.innerHTML = `<p>עדיין אין פונטים להורדה. אחרי רכישה, דניאל יפתח לך את ההורדה כאן. <a href="#fonts">לעמוד הפונטים</a></p>`; return; }
     const L = await Promise.all(my.map(async id => [id, await FBA.index(id).catch(() => [])]));
-    out.innerHTML = L.map(([id, files]) => `<div class="mbfont"><b style="font-family:${esc(((window.FONTS || []).find(f => f.id === id) || {}).fam || "inherit")}">${esc(fontName(id))}</b><div>${files.length ? files.map(f => `<button class="btn ghost" type="button" data-mbdl="${esc(f.id)}" data-mbname="${esc(f.name)}">⬇ ${esc(f.name)} <small>${kb(f.size)}</small></button>`).join("") : `<span class="note">הקבצים יעלו בקרוב.</span>`}</div></div>`).join("")
+    out.innerHTML = L.map(([id, files]) => `<div class="mbfont"><b style="font-family:${esc(((window.FONTS || []).find(f => f.id === id) || {}).fam || "inherit")}">${esc(fontName(id))}</b><div>${files.length ? files.map(f => `<button class="btn ghost" type="button" data-mbdl="${esc(f.id)}" data-mbname="${esc(f.name)}" data-mbch="${f.chunks || 1}">⬇ ${esc(f.name)} <small>${kb(f.size)}</small></button>`).join("") : `<span class="note">הקבצים יעלו בקרוב.</span>`}</div></div>`).join("")
       + `<p class="note">הפונטים מיועדים לשימוש האישי שלך לפי תנאי הרישיון. אין להעביר את הקבצים הלאה.</p>`;
   } catch (e) { console.error("mb", e); out.innerHTML = `<p class="note">טעינת הפונטים נכשלה. נסו לרענן.</p>`; }
 }
-const fontAdmin = () => window.FBA ? `<ol class="asteps"><li>מעלים את קובצי הפונט, עד 700KB לקובץ.</li><li>מסמנים לכל משתמש רשום אילו פונטים פתוחים לו. הסימון נשמר מיד.</li><li>המשתמש רואה את כפתורי ההורדה באזור האישי שלו.</li></ol><h4>קבצים להורדה</h4><div id="fa_files"><p class="note">טוען...</p></div><h4>משתמשים רשומים במייל</h4><div class="atable" id="fa_users"><p class="note">טוען...</p></div>` : "";
+const fontAdmin = () => window.FBA ? `<ol class="asteps"><li>מעלים את קובצי הפונט (עד 30MB לקובץ; קובץ גדול נשמר בחלקים).</li><li>מסמנים לכל משתמש רשום אילו פונטים פתוחים לו. הסימון נשמר מיד.</li><li>המשתמש רואה את כפתורי ההורדה באזור האישי שלו.</li></ol><h4>קבצים להורדה</h4><div id="fa_files"><p class="note">טוען...</p></div><h4>משתמשים רשומים במייל</h4><div class="atable" id="fa_users"><p class="note">טוען...</p></div>` : "";
 async function loadFontAdmin() {
   if (!window.FBA || !$("#fa_files")) return;
   try {
@@ -307,7 +307,7 @@ async function loadFontAdmin() {
 document.addEventListener("change", async e => {
   const up = e.target.closest("[data-faup]"), g = e.target.closest("[data-fag]");
   if (up && isOwner.v) { const fid = up.dataset.faup, lab = up.parentElement; lab.firstChild.textContent = "מעלה... ";
-    for (const f of up.files) { try { await FBA.upload(fid, f); } catch (x) { alert(x && x.message === "big" ? `${f.name}: הקובץ גדול מ־700KB` : `${f.name}: ההעלאה נכשלה`); } }
+    for (const f of up.files) { try { await FBA.upload(fid, f, (i, n) => { lab.firstChild.textContent = n > 1 ? `מעלה ${f.name} (${i}/${n})... ` : `מעלה ${f.name}... `; }); } catch (x) { alert(x && x.message === "big" ? `${f.name}: הקובץ גדול מ־30MB` : `${f.name}: ההעלאה נכשלה`); } }
     loadFontAdmin(); }
   if (g && isOwner.v) { const id = g.dataset.fag, fonts = [...document.querySelectorAll(`[data-fag="${CSS.escape(id)}"]`)].filter(x => x.checked).map(x => x.value);
     g.disabled = true; try { await FBA.setGrant(id, fonts); } catch (x) { g.checked = !g.checked; } g.disabled = false; }
@@ -315,7 +315,7 @@ document.addEventListener("change", async e => {
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-mb],[data-mbdl],[data-fadel]"); if (!b || !window.FBA) return;
   if (b.dataset.fadel && isOwner.v) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "למחוק?"; return; } await FBA.remove(b.dataset.faf, b.dataset.fadel).catch(() => {}); loadFontAdmin(); return; }
-  if (b.dataset.mbdl) { const t = b.innerHTML; b.textContent = "מוריד..."; try { await FBA.download(b.dataset.mbdl, b.dataset.mbname); b.innerHTML = t; } catch (x) { b.textContent = "ההורדה נכשלה"; } return; }
+  if (b.dataset.mbdl) { const t = b.innerHTML; b.textContent = "מוריד..."; try { await FBA.download(b.dataset.mbdl, b.dataset.mbname, +b.dataset.mbch || 1); b.innerHTML = t; } catch (x) { b.textContent = "ההורדה נכשלה"; } return; }
   const k = b.dataset.mb, err = $("#mb_err"), m = ($("#mb_mail") || {}).value, p = ($("#mb_pass") || {}).value;
   const msg = c => ({ "auth/email-already-in-use": "המייל הזה כבר רשום. אפשר להיכנס או לאפס סיסמה.", "auth/credential-already-in-use": "המייל הזה כבר רשום. אפשר להיכנס.", "auth/invalid-email": "כתובת המייל לא תקינה.", "auth/weak-password": "הסיסמה קצרה מדי (לפחות 6 תווים).", "auth/invalid-credential": "המייל או הסיסמה לא נכונים.", "auth/wrong-password": "המייל או הסיסמה לא נכונים.", "auth/user-not-found": "אין חשבון עם המייל הזה.", "auth/too-many-requests": "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות." })[c] || "משהו השתבש. נסו שוב.";
   try {

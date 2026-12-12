@@ -54,26 +54,33 @@ window.FB_OWNER = "UYBoSTxEuCSmcaG7Dn8S7k0P2Kn2";
     reset: e => auth.sendPasswordResetEmail(e),
     myFonts: async () => { const g = await db.collection("grants").doc(uid()).get(); return (g.exists && g.data().fonts) || []; },
     index: async fid => { const d = await db.collection("fontindex").doc(fid).get(); return (d.exists && d.data().files) || []; },
-    download: async (id, name) => {
-      const d = await db.collection("fontfiles").doc(id).get(); if (!d.exists) throw 0;
-      const bin = atob(d.data().data), a8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a8[i] = bin.charCodeAt(i);
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([a8])); a.download = name; document.body.appendChild(a); a.click();
+    download: async (id, name, chunks) => {
+      const ids = [id].concat(Array.from({ length: Math.max(0, (chunks || 1) - 1) }, (_, i) => id + "__c" + (i + 1)));
+      const parts = await Promise.all(ids.map(async x => { const d = await db.collection("fontfiles").doc(x).get(); if (!d.exists) throw 0;
+        const bin = atob(d.data().data), a8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a8[i] = bin.charCodeAt(i); return a8; }));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(parts)); a.download = name; document.body.appendChild(a); a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     },
     /* מנהל בלבד */
     members: async () => (await db.collection("members").get()).docs.map(d => Object.assign({ id: d.id }, d.data())),
     grants: async () => { const o = {}; (await db.collection("grants").get()).docs.forEach(d => o[d.id] = d.data().fonts || []); return o; },
     setGrant: (id, fonts) => db.collection("grants").doc(id).set({ fonts, at: new Date().toISOString() }),
-    upload: async (fid, file) => {
-      if (file.size > 700000) throw new Error("big");
+    upload: async (fid, file, onProg) => {
+      if (file.size > 30e6) throw new Error("big");
+      const CH = 600000, n = Math.max(1, Math.ceil(file.size / CH));
       const id = fid + "__" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      await db.collection("fontfiles").doc(id).set({ font: fid, name: file.name, data: await b64(file) });
-      const files = await window.FBA.index(fid); files.push({ id, name: file.name, size: file.size });
+      for (let i = 0; i < n; i++) {
+        const part = file.slice(i * CH, (i + 1) * CH);
+        await db.collection("fontfiles").doc(i ? id + "__c" + i : id).set({ font: fid, name: file.name, part: i, data: await b64(part) });
+        if (onProg) onProg(i + 1, n);
+      }
+      const files = await window.FBA.index(fid); files.push({ id, name: file.name, size: file.size, chunks: n });
       await db.collection("fontindex").doc(fid).set({ files });
     },
     remove: async (fid, id) => {
-      await db.collection("fontfiles").doc(id).delete();
-      await db.collection("fontindex").doc(fid).set({ files: (await window.FBA.index(fid)).filter(f => f.id !== id) });
+      const files = await window.FBA.index(fid), f = files.find(x => x.id === id) || {};
+      for (let i = 0; i < (f.chunks || 1); i++) await db.collection("fontfiles").doc(i ? id + "__c" + i : id).delete();
+      await db.collection("fontindex").doc(fid).set({ files: files.filter(x => x.id !== id) });
     }
   };
   /* כניסת מנהל: כתובת האתר + #admin */
