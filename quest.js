@@ -1103,13 +1103,17 @@ function play(t) {
   if (t.type === "match") {
     const L = shuffle(t.pairs.map(p => p[0])), R = shuffle(t.pairs.map(p => p[1])); let sel = null, ok = 0, mt = 0;
     frame(t, `<h3 class="qq">לחצו על פריט מימין ואז על ההתאמה שלו משמאל</h3><div class="qmatch"><div>${L.map(l => `<button type="button" class="ml" data-v="${esc(l)}">${esc(l)}</button>`).join("")}</div><div>${R.map(r => `<button type="button" class="mr" data-v="${esc(r)}">${t.text ? esc(r) : `<img src="${r}" alt="">`}</button>`).join("")}</div></div>`, "puzzle");
-    if (t.limit) { const TL = t.limit + (P.time || 0) * 2; let left = TL; $("#qscene").querySelector(".qplay .eyebrow").insertAdjacentHTML("afterend", `<div class="qtimer"><i id="qtb"></i><b id="qtn">${TL}</b></div>`); clearInterval(window._qmt); mt = window._qmt = setInterval(() => { left -= .1; const b = $("#qtb"); if (!b) return clearInterval(mt); b.style.width = (left / TL * 100) + "%"; $("#qtn").textContent = Math.ceil(left); if (left <= 0) { clearInterval(mt); fb("נגמר הזמן! מתחילים מחדש.", false); setTimeout(() => play(t), 1300); } }, 100); }
+    if (t.limit) { st.slideTry = st.slideTry || {}; const again = (st.slideTry[t.id] || 0) > 0; const TL = t.limit + (P.time || 0) * 2 + (again ? 30 : 0); let left = TL; $("#qscene").querySelector(".qplay .eyebrow").insertAdjacentHTML("afterend", `<div class="qtimer"><i id="qtb"></i><b id="qtn">${TL}</b></div>`); clearInterval(window._qmt); mt = window._qmt = setInterval(() => { left -= .1; const b = $("#qtb"); if (!b) return clearInterval(mt); b.style.width = (left / TL * 100) + "%"; $("#qtn").textContent = Math.ceil(left); if (left <= 0) { clearInterval(mt); st.slideTry[t.id] = (st.slideTry[t.id] || 0) + 1; save(); fb("נגמר הזמן!", false); setTimeout(() => {
+      frame(t, `<h3 class="qq">הזמן נגמר. מה עכשיו?</h3><div class="qopts qbranch"><button type="button" id="qsagain">לנסות שוב – עם עוד חצי דקה (נאמנות מלאה, חצי מהכסף)</button><button type="button" id="qsskip">לדלג (בלי נאמנות ובלי פרס)</button></div>`);
+      $("#qsagain").onclick = () => play(t);
+      $("#qsskip").onclick = () => { st.done[t.id] = 1; delete st.slideTry[t.id]; save(); hud(); talk(t.npc, ["(הוא סוגר את הפנקס.) לא היום. זיכרון של מפקד לא נבנה ביום אחד."], () => openSpot(st.spot || t.at)); };
+    }, 1200); } }, 100); }
     const box = $("#qscene");
     box.querySelectorAll(".ml").forEach(b => b.onclick = () => { box.querySelectorAll(".ml").forEach(x => x.classList.remove("sel")); if (!b.disabled) { sel = b; b.classList.add("sel"); } });
     box.querySelectorAll(".mr").forEach(b => b.onclick = () => {
       if (!sel) { fb("קודם בחרו פריט מימין.", false); return; }
       const want = t.pairs.find(p => p[0] === sel.dataset.v)[1];
-      if (b.dataset.v === want) { sel.disabled = b.disabled = true; sel.classList.add("ok"); b.classList.add("ok"); sel.classList.remove("sel"); sel = null; ok++; fb("התאמה!", true); if (ok === t.pairs.length) { clearInterval(mt); setTimeout(() => finish(t, true, pts()), 700); } }
+      if (b.dataset.v === want) { sel.disabled = b.disabled = true; sel.classList.add("ok"); b.classList.add("ok"); sel.classList.remove("sel"); sel = null; ok++; fb("התאמה!", true); if (ok === t.pairs.length) { clearInterval(mt); const again = t.limit && (st.slideTry || {})[t.id]; const T2 = again ? Object.assign({}, t, { coins: Math.round((t.coins || 0) / 2) }) : t; if (st.slideTry) { delete st.slideTry[t.id]; save(); } setTimeout(() => finish(T2, true, pts()), 700); } }
       else { tries++; fb("לא מתאים.", false); }
     });
   }
@@ -1136,16 +1140,20 @@ function play(t) {
     return;
   }
   if (t.type === "slide") {
-    const N = 3, TL = (t.limit || 150) + (P.time || 0) * 3; let b = [...Array(N * N).keys()], e = N * N - 1, left = TL, last = -1;
+    st.slideTry = st.slideTry || {}; const again = (st.slideTry[t.id] || 0) > 0; const N = 3, TL = (t.limit || 150) + (P.time || 0) * 3 + (again ? 60 : 0); let b = [...Array(N * N).keys()], e = N * N - 1, left = TL, last = -1;
     const nb = i => [i - N, i + N, i % N ? i - 1 : -1, (i + 1) % N ? i + 1 : -1].filter(x => x >= 0 && x < N * N);
-    for (let k = 0; k < 120; k++) { const o = nb(e).filter(x => x !== last); const x = o[Math.floor(Math.random() * o.length)]; [b[e], b[x]] = [b[x], b[e]]; last = e; e = x; }
+    for (let k = 0; k < (again ? 14 : 120); k++) { const o = nb(e).filter(x => x !== last); const x = o[Math.floor(Math.random() * o.length)]; [b[e], b[x]] = [b[x], b[e]]; last = e; e = x; }
     if (b.every((v, i) => v === i)) { const x = nb(e)[0]; [b[e], b[x]] = [b[x], b[e]]; e = x; }
-    frame(t, `<div class="qtimer"><i id="qtb"></i><b id="qtn">${TL}</b></div><p class="note">${g("לחצ/י")} על חלק שליד המקום הריק כדי להזיז אותו.</p><div class="qslide" id="qsl"></div><div class="qslref"><img src="${t.img}" alt=""><small>התמונה המקורית</small></div>`, "timer");
+    frame(t, `<div class="qtimer"><i id="qtb"></i><b id="qtn">${TL}</b></div><p class="note">${g("לחצ/י")} על חלק שליד המקום הריק כדי להזיז אותו.${again ? " (ניסיון נוסף: הפאזל פשוט יותר ויש יותר זמן – אבל השכר חצי.)" : ""}</p><div class="qslide" id="qsl"></div><div class="qslref"><img src="${t.img}" alt=""><small>התמונה המקורית</small></div>`, "timer");
     const draw = () => { $("#qsl").innerHTML = b.map((v, i) => v === N * N - 1 ? `<i class="emp"></i>` : `<button type="button" data-i="${i}" style="background-image:url(${t.img});background-position:${(v % N) * 50}% ${Math.floor(v / N) * 50}%"></button>`).join("");
       $("#qsl").querySelectorAll("button").forEach(x => x.onclick = () => { const i = +x.dataset.i; if (!nb(e).includes(i)) return; [b[e], b[i]] = [b[i], b[e]]; e = i; if (window.SND) SND.fx.ok(); draw();
-        if (b.every((v, k) => v === k)) { clearInterval(window._qst); $("#qsl").classList.add("done"); $("#qsl").innerHTML = `<img src="${t.img}" alt="">`; fb("התמונה שלמה!", true); setTimeout(() => finish(t, true, Math.round(t.pts * (.5 + .5 * left / TL))), 1000); } }); };
+        if (b.every((v, k) => v === k)) { clearInterval(window._qst); $("#qsl").classList.add("done"); $("#qsl").innerHTML = `<img src="${t.img}" alt="">`; fb("התמונה שלמה!", true); const T2 = again ? Object.assign({}, t, { coins: Math.round((t.coins || 0) / 2) }) : t; delete st.slideTry[t.id]; save(); setTimeout(() => finish(T2, true, Math.round(t.pts * (again ? .5 : (.5 + .5 * left / TL)))), 1000); } }); };
     draw(); clearInterval(window._qst);
-    window._qst = setInterval(() => { left -= .1; const bb = $("#qtb"); if (!bb) return clearInterval(window._qst); bb.style.width = (left / TL * 100) + "%"; $("#qtn").textContent = Math.ceil(left); if (left <= 0) { clearInterval(window._qst); fb("נגמר הזמן! החלקים מתערבבים מחדש.", false); setTimeout(() => play(t), 1500); } }, 100);
+    window._qst = setInterval(() => { left -= .1; const bb = $("#qtb"); if (!bb) return clearInterval(window._qst); bb.style.width = (left / TL * 100) + "%"; $("#qtn").textContent = Math.ceil(left); if (left <= 0) { clearInterval(window._qst); st.slideTry[t.id] = (st.slideTry[t.id] || 0) + 1; save(); fb("נגמר הזמן!", false); setTimeout(() => {
+      frame(t, `<h3 class="qq">הזמן נגמר. מה עכשיו?</h3><div class="qopts qbranch"><button type="button" id="qsagain">לנסות שוב – פאזל קל יותר ועוד דקה (נאמנות מלאה, חצי מהכסף)</button><button type="button" id="qsskip">לדלג (בלי נאמנות ובלי כסף)</button></div>`);
+      $("#qsagain").onclick = () => play(t);
+      $("#qsskip").onclick = () => { st.done[t.id] = 1; delete st.slideTry[t.id]; save(); hud(); talk(t.npc, ["(התמונה נשארת מפוזרת על השולחן.)", "לא נורא. אבל את הסוד הזה – לא תשמע ממני היום."], () => openSpot(st.spot || t.at)); };
+    }, 1200); } }, 100);
     return;
   }
   if (t.type === "song") {
