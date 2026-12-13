@@ -587,7 +587,7 @@ const PROJ = [
 PROJ.push(PROJ.shift()); PROJ.push(PROJ.shift()); window.PROJ = PROJ;
 
 /* ---------- כתבות מהעיתון + הקראה ---------- */
-const ARTICLES = [{ id: "galileo275", title: "תגידו גבינה!", pub: "גליליאו צעיר · גיליון 275 · דצמבר 2026", cover: "img/press_galileo_cover.jpg", pages: ["img/press_galileo_p1.jpg", "img/press_galileo_p2.jpg"],
+const ARTICLES = [{ id: "galileo275", title: "תגידו גבינה!", pub: "גליליאו צעיר · גיליון 275 · דצמבר 2026", cover: "img/press_galileo_cover.jpg", pages: ["img/press_galileo_20.jpg", "img/press_galileo_21.jpg", "img/press_galileo_22.jpg", "img/press_galileo_23.jpg"],
   about: "כתבה פרי עטי שהתפרסמה בגיליון דצמבר של גליליאו צעיר, מגזין ירחוני לילדים ולנוער, ועוסקת בהתפתחות הצילום. מסע בעקבות הדרך שבה הפכה המצאת הצילום מטכנולוגיה מסורבלת ומורכבת לכלי נגיש שנמצא כמעט בכל כיס, לצד הצצה למדע שמאחורי העדשה: איך מצלמה לוכדת אור והופכת אותו לתמונה?",
   lead: "היום לכל אחד מאיתנו יש מצלמה בכף היד, אבל איך הכול התחיל? כשבני האדם גילו שאפשר לצייר בעזרת אור!",
   body: [
@@ -629,8 +629,27 @@ const ARTICLES = [{ id: "galileo275", title: "תגידו גבינה!", pub: "ג�
   sum: ["ראיון עם דניאל רימון, אז בן 28, לקראת צאת \"עולם אחר: טקס האש\", הספר הראשון בסדרה. דניאל מספר על עבודתו כמורה לקולנוע שהקים את מגמת הקולנוע בחטיבת הביניים \"עתיד\" בכפר יונה, ועל המפגש עם בני הנוער, שנתן לו את ההשראה לכתיבת הספר ותסריט הסרט.",
    "הכתבה מספרת גם על סרט האימה הקצר \"אסור לשחק באוכל\", שצולם בבת חפר וזכה בפרסים בפסטיבלים בחו\"ל, ועל הקשר בין הסרט לספר: בשניהם הדמות הראשית מחפשת את ייעודה ומנסה להבין את עצמה. דניאל מסביר שהספר מתאר מציאות עתידית בחברה הישראלית אחרי מלחמה גדולה, ושחשוב לו שבני הנוער יידעו שהם לא צריכים להיות פסיביים, ושמציאות יכולה להשתנות."], thanks: "הכתבה המלאה מופיעה בתמונה. תודה לסימה בורקובסקי ולעלון בת חפר." }];
 window.ARTICLES = ARTICLES;
-function pressSum(A) { let n = 0;
-  return `<article class="press" id="ar-${A.id}" aria-labelledby="art-${A.id}">
+function pageBook(A) { const N = A.pages.length;
+  return `<div class="pbook" data-book="${A.id}" data-i="0" tabindex="0" role="region" aria-label="עמודי הכתבה. אפשר לדפדף בחיצי המקלדת"><div class="pbpages">${A.pages.map((p, i) => `<figure class="pbpg"><img src="${p}" alt="עמוד ${i + 1} מתוך ${N} של הכתבה, לחצו להגדלה" data-zoom="${p}"><figcaption>עמוד ${i + 1}</figcaption></figure>`).join("")}</div>
+   ${N > 1 ? `<div class="pbctl"><button type="button" class="btn ghost" data-bk="-1">→ הקודם</button><span class="pbnum" aria-live="polite"></span><small class="pbhint">אפשר גם להחליק או להשתמש בחיצים</small><button type="button" class="btn ghost" data-bk="1">הבא ←</button></div>` : ""}</div>`; }
+function bookShow(b) { const F = [...b.querySelectorAll(".pbpg")], per = innerWidth < 760 ? 1 : 2; let i = +b.dataset.i || 0; i = Math.max(0, Math.min(i - i % per, F.length - 1)); b.dataset.i = i;
+  F.forEach((f, k) => f.hidden = !(k >= i && k < i + per)); b.classList.toggle("single", F.length === 1 || per === 1 || i + 1 >= F.length);
+  const n = b.querySelector(".pbnum"); if (n) n.textContent = per > 1 && i + 1 < F.length ? `עמודים ${i + 1}–${i + 2} מתוך ${F.length}` : `עמוד ${i + 1} מתוך ${F.length}`;
+  const [pv, nx] = b.querySelectorAll("[data-bk]"); if (pv) pv.disabled = i === 0; if (nx) nx.disabled = i + per >= F.length; }
+function bookInit() { document.querySelectorAll(".pbook").forEach(bookShow); }
+const bookStep = (b, d) => { const per = innerWidth < 760 ? 1 : 2; b.dataset.i = (+b.dataset.i || 0) + d * per; bookShow(b); };
+document.addEventListener("keydown", e => { const b = e.target.closest && e.target.closest(".pbook"); if (!b || !["ArrowLeft", "ArrowRight"].includes(e.key)) return; e.preventDefault(); bookStep(b, e.key === "ArrowLeft" ? 1 : -1); });
+document.addEventListener("touchstart", e => { const b = e.target.closest && e.target.closest(".pbook"); window._bkX = b ? [b, e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+document.addEventListener("touchend", e => { const s = window._bkX; if (!s) return; const t = e.changedTouches[0], dx = t.clientX - s[1], dy = t.clientY - s[2]; window._bkX = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) bookStep(s[0], dx > 0 ? 1 : -1); }, { passive: true });
+window.addEventListener("resize", () => { clearTimeout(window._bkT); window._bkT = setTimeout(bookInit, 150); });
+document.addEventListener("click", e => { const k = e.target.closest("[data-bk]"), t = e.target.closest("[data-art]");
+  if (k) { const b = k.closest(".pbook"), per = innerWidth < 760 ? 1 : 2; b.dataset.i = (+b.dataset.i || 0) + (+k.dataset.bk) * per; bookShow(b); return; }
+  if (t) { window._art = t.dataset.art; if (TTS.on) ttsStop();
+    document.querySelectorAll("[data-art]").forEach(x => { const on = x === t; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+    document.querySelectorAll(".press").forEach(p => p.hidden = p.id !== "ar-" + t.dataset.art);
+    const p = document.getElementById("ar-" + t.dataset.art); if (p) { bookInit(); p.scrollIntoView({ behavior: "smooth", block: "start" }); } } });
+function pressSum(A, hid) { let n = 0;
+  return `<article class="press" role="tabpanel" id="ar-${A.id}" aria-labelledby="art-${A.id}"${hid}>
   <div class="presshead"><img class="presscover" src="${A.cover}" alt="הכתבה כפי שהתפרסמה ב${esc(A.pub)}, לחצו להגדלה" data-zoom="${A.cover}"><div>
    <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${esc(A.title)}</h3>${A.by ? `<p class="pressby">כתבה: ${esc(A.by)}</p>` : ""}
    <div class="tts" role="group" aria-label="הקראת תקציר הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
@@ -641,10 +660,11 @@ function pressSum(A) { let n = 0;
     <h4 class="ttsp" data-tts="${n++}" style="margin-top:4px">תקציר הכתבה</h4>${A.sum.map(s => `<p class="ttsp" data-tts="${n++}">${esc(s)}</p>`).join("")}
     ${A.quote ? `<blockquote class="quote ttsp" data-tts="${n++}">"${esc(A.quote)}"<cite>– דניאל רימון</cite></blockquote>` : ""}
     <p class="note">${A.thanks || "הכתבה המלאה מופיעה בתמונות למטה."}</p></div>
-  </div></div>${A.pages.length > 1 ? `<h4 class="pressgh">הכתבה המלאה</h4><div class="presspages pp2">${A.pages.map((p, i) => `<img src="${p}" alt="עמוד ${i + 1} של הכתבה, לחצו להגדלה" data-zoom="${p}" width="1200" height="1697" loading="lazy">`).join("")}</div>` : ""}</article>`; }
-function pressHtml() { return `<nav class="pressnav" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<a class="btn ghost" href="#" data-goto="ar-${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></a>`).join("")}</nav>` + ARTICLES.map(A => { let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
-  if (!A.body) return pressSum(A);
-  return `<article class="press" id="ar-${A.id}" aria-labelledby="art-${A.id}">
+  </div></div><h4 class="pressgh">הכתבה המלאה</h4>${pageBook(A)}</article>`; }
+function pressHtml() { const cur = ARTICLES.some(A => A.id === window._art) ? window._art : ARTICLES[0].id; setTimeout(bookInit, 30);
+  return `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<button type="button" role="tab" class="btn fire${A.id === cur ? " on" : ""}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></button>`).join("")}</nav>` + ARTICLES.map(A => { const hid = A.id === cur ? "" : " hidden"; let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
+  if (!A.body) return pressSum(A, hid);
+  return `<article class="press" role="tabpanel" id="ar-${A.id}" aria-labelledby="art-${A.id}"${hid}>
   <div class="presshead"><img class="presscover" src="${A.cover}" alt="שער ${esc(A.pub)}" data-zoom="${A.cover}"><div>
    <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${esc(A.title)}</h3><p class="lead">${esc(A.about)}</p>
    <div class="tts" role="group" aria-label="הקראת הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
@@ -657,7 +677,7 @@ function pressHtml() { return `<nav class="pressnav" aria-label="רשימת הכ
    <aside class="card pressbox"><h4 class="ttsp" data-tts="${n++}">${esc(A.box.h)}</h4><p class="ttsp" data-tts="${n++}"><b>מה צריך?</b> ${esc(A.box.need)}</p><p class="ttsp" data-tts="${n++}"><b>מה עושים?</b></p><ol>${A.box.steps.map(s => `<li class="ttsp" data-tts="${n++}">${esc(s)}</li>`).join("")}</ol>${P(A.box.end)}</aside>
    <p class="pressbio ttsp" data-tts="${n++}">${esc(A.bio)}</p>
   </div>
-  <h4 class="pressgh">הכתבה כפי שהתפרסמה במגזין</h4><div class="presspages">${A.pages.map((p, i) => `<img src="${p}" alt="עמוד ${i + 1} של הכתבה במגזין, לחצו להגדלה" data-zoom="${p}" width="2000" height="1285" loading="lazy">`).join("")}</div>
+  <h4 class="pressgh">הכתבה כפי שהתפרסמה במגזין</h4>${pageBook(A)}
  </article>`; }).join(""); }
 /* הקראה בקול באמצעות מנוע הדיבור של הדפדפן */
 const TTS = { id: null, i: 0, on: false };
