@@ -650,7 +650,7 @@ document.addEventListener("click", e => { const k = e.target.closest("[data-bk]"
     const p = document.getElementById("ar-" + t.dataset.art); if (p) { bookInit(); p.scrollIntoView({ behavior: "smooth", block: "start" }); } } });
 function pressSum(A, hid) { let n = 0;
   return `<article class="press" role="tabpanel" id="ar-${A.id}" aria-labelledby="art-${A.id}"${hid}>
-  <div class="presshead"><img class="presscover" src="${A.cover}" alt="הכתבה כפי שהתפרסמה ב${esc(A.pub)}, לחצו להגדלה" data-zoom="${A.cover}"><div>
+  <div class="presshead nocov"><div>
    <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${esc(A.title)}</h3>${A.by ? `<p class="pressby">כתבה: ${esc(A.by)}</p>` : ""}
    <div class="tts" role="group" aria-label="הקראת תקציר הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
     <label class="ttsrate">מהירות <select data-tts-rate="${A.id}" aria-label="מהירות ההקראה"><option value="0.8">איטית</option><option value="1" selected>רגילה</option><option value="1.2">מהירה</option></select></label>

@@ -950,3 +950,4 @@ body.qnoscroll{overflow:hidden}
 .pbctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:12px}.pbctl .btn{min-height:44px}.pbctl .btn:disabled{opacity:.35;cursor:default}.pbnum{min-width:150px;text-align:center}
 .press[hidden],.pbpg[hidden]{display:none}
 .pbctl{flex-wrap:wrap}.pbhint{flex-basis:100%;text-align:center;opacity:.6;font-size:12px}.pbook:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
+.presshead.nocov{grid-template-columns:1fr}
