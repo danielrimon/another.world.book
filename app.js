@@ -500,7 +500,7 @@ const PROJ = [
   { id: "press", n: "כתבות מהעיתון", sub: "כתבות שכתבתי לעיתונות", img: "img/press_galileo_cover.jpg", nologo: 1,
     t: "כתבות פרי עטי שהתפרסמו בעיתונים ובמגזינים, על מדע, טכנולוגיה, צילום ותרבות.",
     role: "כותב הכתבות.",
-    tabs: [{ k: "art", n: "כתבות", html: () => pressHtml() }] },
+    nav: () => pressNav(), tabs: [{ k: "art", n: "כתבות", html: () => pressHtml() }] },
   { id: "talks", n: "הרצאות ופאנלים", sub: "בכנסים ובמפגשים", img: "img/aurot.webp",
     t: "הרצאות ופאנלים בכנסים ובמפגשים של קהילות הספרות, הפנטזיה והמדע הבדיוני: על פורטלים לעולמות אחרים, על בניית עולמות וסדרות, ועל ייצוג בספרות.",
     role: "מרצה ומשתתף בפאנלים.",
@@ -661,8 +661,10 @@ function pressSum(A, hid) { let n = 0;
     ${A.quote ? `<blockquote class="quote ttsp" data-tts="${n++}">"${esc(A.quote)}"<cite>– דניאל רימון</cite></blockquote>` : ""}
     <p class="note">${A.thanks || "הכתבה המלאה מופיעה בתמונות למטה."}</p></div>
   </div></div><h4 class="pressgh">הכתבה המלאה</h4>${pageBook(A)}</article>`; }
-function pressHtml() { const cur = ARTICLES.some(A => A.id === window._art) ? window._art : ARTICLES[0].id; setTimeout(bookInit, 30);
-  return `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<button type="button" role="tab" class="btn fire${A.id === cur ? " on" : ""}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></button>`).join("")}</nav>` + ARTICLES.map(A => { const hid = A.id === cur ? "" : " hidden"; let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
+const artCur = () => ARTICLES.some(A => A.id === window._art) ? window._art : ARTICLES[0].id;
+function pressNav() { const cur = artCur(); return `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<button type="button" role="tab" class="btn fire${A.id === cur ? " on" : ""}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></button>`).join("")}</nav>`; }
+function pressHtml() { const cur = artCur(); setTimeout(bookInit, 30);
+  return ARTICLES.map(A => { const hid = A.id === cur ? "" : " hidden"; let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
   if (!A.body) return pressSum(A, hid);
   return `<article class="press" role="tabpanel" id="ar-${A.id}" aria-labelledby="art-${A.id}"${hid}>
   <div class="presshead"><img class="presscover" src="${A.cover}" alt="שער ${esc(A.pub)}" data-zoom="${A.cover}"><div>
@@ -724,7 +726,7 @@ window.R_project = () => {
   const T = P.tabs.find(t => t.k === tk) || P.tabs[0];
   return `<div class="band"><div class="wrap pjwrap">
    ${P.banner ? `<img class="pjbanner" src="${P.banner}" alt="${esc(P.n)}">` : P.nologo ? "" : `<img class="pjlogo" src="img/aurot_t.webp" alt="אורות הצפון">`}<div class="pjhero"><div><div class="eyebrow">${esc(P.sub)}</div>${P.banner ? "" : `<h2>${esc(P.n)}</h2>`}<p class="lead">${esc(P.t)}</p><p class="pjrole"><b>התפקיד שלי:</b> ${esc(P.role)}</p></div></div>
-   <div class="pjtabs">${P.tabs.map(t => `<a class="btn ${t === T ? "fire" : "ghost"}" href="#project/${P.id}/${t.k}">${esc(t.n)}</a>`).join("")}</div>
+   ${P.nav ? P.nav() : `<div class="pjtabs">${P.tabs.map(t => `<a class="btn ${t === T ? "fire" : "ghost"}" href="#project/${P.id}/${t.k}">${esc(t.n)}</a>`).join("")}</div>`}
    <div class="card pjbody">${T.html ? T.html() : `${T.intro || `<h3>${esc(T.n)}</h3>`}${pjPlayer(T)}`}</div>
    <div class="pjbackwrap"><a class="btn ghost pjback" href="#author">→ חזרה לעמוד הסופר</a></div>
   </div></div>`;
