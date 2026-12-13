@@ -951,3 +951,4 @@ body.qnoscroll{overflow:hidden}
 .press[hidden],.pbpg[hidden]{display:none}
 .pbctl{flex-wrap:wrap}.pbhint{flex-basis:100%;text-align:center;opacity:.6;font-size:12px}.pbook:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:12px}
 .presshead.nocov{grid-template-columns:1fr}
+.pbhint{order:9}
