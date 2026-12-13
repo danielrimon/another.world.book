@@ -551,7 +551,7 @@ document.addEventListener("owner-ready", () => { refreshWho(); const v = locatio
 loadUpdates();
 
 /* ---------- חיבור לנתב ---------- */
-var R_games; const R2 = { games: () => R_games(), me: R_me, updates: R_updates, project: () => window.R_project() };
+var R_games; const R2 = { games: () => R_games(), me: R_me, updates: R_updates, project: () => window.R_project(), press: () => window.R_press() };
 window.R2 = R2;
 const head = (eyebrow, title, lead) => `<div class="sect-h"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</div></div>`;
 addEventListener("hashchange", () => { refreshWho(); const v = location.hash.slice(1).split("/")[0]; if (v === "updates" && $("#updpage")) { renderUpd(); window.scrollTo({ top: Math.max(0, $("#updpage").getBoundingClientRect().top + scrollY - 110), behavior: "smooth" }); } else if (R2[v]) route2(); });
