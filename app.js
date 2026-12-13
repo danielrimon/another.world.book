@@ -645,7 +645,7 @@ window.addEventListener("resize", () => { clearTimeout(window._bkT); window._bkT
 document.addEventListener("click", e => { const k = e.target.closest("[data-bk]"), t = e.target.closest("[data-art]");
   if (k) { const b = k.closest(".pbook"), per = innerWidth < 760 ? 1 : 2; b.dataset.i = (+b.dataset.i || 0) + (+k.dataset.bk) * per; bookShow(b); return; }
   if (t) { window._art = t.dataset.art; if (TTS.on) ttsStop();
-    document.querySelectorAll("[data-art]").forEach(x => { const on = x === t; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
+    document.querySelectorAll("[data-art]").forEach(x => { const on = x === t; x.classList.toggle("on", on); x.classList.toggle("fire", on); x.classList.toggle("ghost", !on); x.setAttribute("aria-selected", on); });
     document.querySelectorAll(".press").forEach(p => p.hidden = p.id !== "ar-" + t.dataset.art);
     const p = document.getElementById("ar-" + t.dataset.art); if (p) { bookInit(); p.scrollIntoView({ behavior: "smooth", block: "start" }); } } });
 function pressSum(A, hid) { let n = 0;
@@ -662,7 +662,7 @@ function pressSum(A, hid) { let n = 0;
     <p class="note">${A.thanks || "הכתבה המלאה מופיעה בתמונות למטה."}</p></div>
   </div></div><h4 class="pressgh">הכתבה המלאה</h4>${pageBook(A)}</article>`; }
 const artCur = () => ARTICLES.some(A => A.id === window._art) ? window._art : ARTICLES[0].id;
-function pressNav() { const cur = artCur(); return `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<button type="button" role="tab" class="btn fire${A.id === cur ? " on" : ""}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></button>`).join("")}</nav>`; }
+function pressNav() { const cur = artCur(); return `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<button type="button" role="tab" class="btn ${A.id === cur ? "fire on" : "ghost"}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></button>`).join("")}</nav>`; }
 function pressHtml() { const cur = artCur(); setTimeout(bookInit, 30);
   return ARTICLES.map(A => { const hid = A.id === cur ? "" : " hidden"; let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
   if (!A.body) return pressSum(A, hid);
