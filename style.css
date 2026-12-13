@@ -957,3 +957,4 @@ body.qnoscroll{overflow:hidden}
 .presslogo{width:100%;max-width:220px;justify-self:center;filter:drop-shadow(0 6px 18px rgba(0,0,0,.4))}
 .pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}.pgal figure{margin:0}.pgal img{width:100%;height:auto;border-radius:10px;cursor:zoom-in;box-shadow:0 6px 20px rgba(0,0,0,.4)}.pgal figcaption{font-size:13px;opacity:.75;margin-top:6px}
 .presst .lat{font-family:Assistant,system-ui,sans-serif;font-weight:800;font-size:.75em;letter-spacing:0}
+.rvgrp{margin:0 0 6px}.rvgh{font-size:20px;color:var(--gold);margin:18px 0 10px;font-weight:800}.rvgh span{font-size:14px;opacity:.7;font-weight:400}.rvgrp .pressnav{margin-bottom:12px}

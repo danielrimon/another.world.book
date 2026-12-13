@@ -752,7 +752,16 @@ const PCATS = [["news", "כתבות מהעיתון"], ["aurot", "ראיונות 
 const pCat = () => { const c = (location.hash.split("/")[1] || ""); return PCATS.some(x => x[0] === c) ? c : "news"; };
 const catArts = () => ARTICLES.filter(A => (A.cat || "news") === pCat());
 const artCur = () => { const L = catArts(); return L.some(A => A.id === window._art) ? window._art : (L[0] || {}).id; };
-function pressNav() { const cur = artCur(); return `<nav class="pjtabs pcats" aria-label="סוגי כתבות">${PCATS.map(([k, n]) => `<a class="btn ${k === pCat() ? "fire" : "ghost"}" href="#press/${k}"${k === pCat() ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>` + (catArts().length > 1 ? `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${catArts().map(A => `<button type="button" role="tab" class="btn ${A.id === cur ? "fire on" : "ghost"}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></button>`).join("")}</nav>` : ""); }
+const RVB = [["both", "טקס האש והחול זוכר", "שני הספרים – טקס האש והחול זוכר"], ["sand", "החול זוכר", "החול זוכר – הספר השני"], ["fire", "טקס האש", "טקס האש – הספר הראשון"]];
+const rvBook = A => (RVB.find(b => A.title.startsWith(b[1] + " ")) || ["other", "", "סקירות נוספות"])[0];
+function pressNav() { const cur = artCur();
+  const btn = (A, t) => `<button type="button" role="tab" class="btn ${A.id === cur ? "fire on" : "ghost"}" aria-selected="${A.id === cur}" aria-controls="ar-${A.id}" data-art="${A.id}">${latFix(t)}<small>${esc(A.pub)}</small></button>`;
+  const cats = `<nav class="pjtabs pcats" aria-label="סוגי כתבות">${PCATS.map(([k, n]) => `<a class="btn ${k === pCat() ? "fire" : "ghost"}" href="#press/${k}"${k === pCat() ? ' aria-current="page"' : ""}>${n}</a>`).join("")}</nav>`;
+  const L = catArts(); if (L.length < 2) return cats;
+  if (pCat() !== "reviews") return cats + `<nav class="pressnav" role="tablist" aria-label="רשימת הכתבות">${L.map(A => btn(A, A.title)).join("")}</nav>`;
+  const G = [...RVB.slice(2), RVB[1], RVB[0], ["other", "", "סקירות נוספות"]];
+  return cats + G.map(([k, pre, h]) => { const g = L.filter(A => rvBook(A) === k); if (!g.length) return "";
+    return `<section class="rvgrp" aria-labelledby="rvg-${k}"><h3 class="rvgh" id="rvg-${k}">${esc(h)} <span>(${g.length})</span></h3><nav class="pressnav" role="tablist" aria-label="${esc(h)}">${g.map(A => btn(A, pre ? A.title.slice(pre.length).replace(/^\s*–\s*/, "") : A.title)).join("")}</nav></section>`; }).join(""); }
 function pressHtml() { const cur = artCur(); setTimeout(bookInit, 30);
   if (!cur) return `<p class="lead" style="text-align:center;margin:20px 0">עוד אין כאן פריטים. בקרוב יתווספו.</p>`;
   return catArts().map(A => { const hid = A.id === cur ? "" : " hidden"; let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
