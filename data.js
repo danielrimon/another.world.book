@@ -222,7 +222,10 @@ window.PORTRAITS = {
   "קונלי": "img/p_konli.jpg",
   "גורי הינדל": "img/p_konli.jpg",
   "אוסלו זילברבך": "img/p_oslo.jpg",
-  "אליעד גריטלין": "img/p_eliad.jpg"
+  "אליעד גריטלין": "img/p_eliad.jpg",
+  "אלמוג קאי קדם": "img/npc/almog.jpg",
+  "הוד כוכב": "img/npc/hod.jpg",
+  "זאב רודניק": "img/npc/zeev.jpg"
 };
 window.PORTRAITS_FULL = { "קלריס רודניק": "img/p_claris_full.jpg", "הרוח הסוערת": "img/p_storm_full.jpg", "דלינדה": "img/p_delinda_full.jpg", "קונלי": "img/p_konli_full.jpg", "גורי הינדל": "img/p_konli_full.jpg", "אוסלו זילברבך": "img/p_oslo_full.jpg", "אליעד גריטלין": "img/p_eliad_full.jpg" };
 

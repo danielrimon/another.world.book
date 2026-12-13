@@ -923,3 +923,21 @@ body.qnoscroll{overflow:hidden}
 @media(max-width:820px){.atabs button{flex:1 1 30%;font-size:14px;padding:8px}}
 .faup{position:relative}.favh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.faup:focus-within{outline:3px solid var(--ember2);outline-offset:2px}
 .excerpt .xtog{margin:6px 0 14px}.excerpt .xtext:not([hidden]){animation:xin .35s ease}@keyframes xin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.press{display:block}.presshead{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:24px;align-items:start;margin-bottom:22px}
+.presscover{width:100%;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:zoom-in}.presst{font-size:clamp(34px,4vw,50px);color:var(--gold);margin:4px 0 8px}
+.tts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.tts .btn{min-height:44px}.ttsrate{display:inline-flex;gap:6px;align-items:center;font-size:15px}.ttsrate select{min-height:40px;border-radius:10px;padding:4px 8px;background:rgba(0,0,0,.35);color:inherit;border:1px solid var(--line)}
+.tts .btn:focus-visible,.ttsrate select:focus-visible{outline:3px solid var(--ember2);outline-offset:2px}
+.pressbody{max-width:780px;margin:0 auto;font-size:19px;line-height:1.9}.pressbody p{text-align:justify}.pressbody h4{color:var(--gold);font-size:26px;margin:26px 0 8px}
+.pressbody .presslead{font-size:24px;line-height:1.6;color:var(--ink,#f2e6cc);margin-top:0}.pressby{color:var(--gold);font-weight:700;margin-top:-4px}
+.pressbox{margin:26px 0;border-color:#5f8f6a;background:rgba(60,110,70,.12)}.pressbox h4{margin-top:0;font-size:22px}.pressbox ol{padding-inline-start:24px;margin:6px 0}
+.pressbio{font-size:16px;opacity:.85;border-top:1px solid var(--line);padding-top:12px}
+.ttsp{transition:background .2s;border-radius:6px}.ttsp.ttson{background:rgba(232,194,122,.18);box-shadow:0 0 0 6px rgba(232,194,122,.18)}
+.pressgh{color:var(--gold);margin:30px 0 12px}.presspages{display:grid;gap:14px}.presspages img{width:100%;border-radius:8px;cursor:zoom-in}
+@media(max-width:700px){.presshead{grid-template-columns:1fr}.presscover{max-width:220px}.pressbody{font-size:17px}}
+
+.pressnav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}.pressnav .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:start;line-height:1.3}.pressnav small{font-weight:400;font-size:12px;opacity:.75}
+.press+.press{margin-top:38px;padding-top:30px;border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.presspages.pp2{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.press{scroll-margin-top:130px}.presspages img{aspect-ratio:auto}

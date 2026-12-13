@@ -408,7 +408,7 @@ function treeHtml(id) {
   const T = TREES.find(x => x.id === id), f = FAM.fams.find(x => x.id === id);
   const sur = T.title.replace("ראשוני ", "").replace("משפחת ", "").replace(" הנשיאותית", "").trim();
   if (treeMode === "book") {
-    return `<div class="bookpage"><div class="eyebrow" style="margin-bottom:6px">${esc(T.title)}</div><div class="bp-scroll"><div class="bp" style="aspect-ratio:${T.ar}"><img src="img/tree_${id}.jpg?v=2" alt="אילן היוחסין של ${esc(T.title)} כפי שהוא מופיע בספר">
+    return `<div class="bookpage"><div class="eyebrow" style="margin-bottom:6px">${esc(T.title)}</div><div class="bp-scroll"><div class="bp" style="aspect-ratio:${T.ar}"><img src="img/tree_${id}.jpg?v=3" alt="אילן היוחסין של ${esc(T.title)} כפי שהוא מופיע בספר">
      ${T.spots.map((s, i) => `<button data-fam="${id}" class="spot${BIOS[s.t] ? " has" : ""}${(window.PORTRAITS || {})[s.t] ? " pic" : ""}" data-nm="${esc(s.t)}" style="left:${s.l}%;top:${s.tp}%;width:${s.w}%;height:${s.h}%;animation-delay:${-(i % 7) * .6}s" aria-label="${esc(s.t)}"></button>`).join("")}</div></div>
      <p class="legend">✦ ניצוץ זהוב – דמות עם תיאור מתוך הספרים. במסך צר אפשר לגלול את האילן הצידה.</p></div>`;
   } else {
@@ -497,6 +497,10 @@ R.storm = () => `<div class="band"><div class="wrap">
 
 /* ---------- המיזמים שלי ---------- */
 const PROJ = [
+  { id: "press", n: "כתבות מהעיתון", sub: "כתבות שכתבתי לעיתונות", img: "img/press_galileo_cover.jpg", nologo: 1,
+    t: "כתבות פרי עטי שהתפרסמו בעיתונים ובמגזינים, על מדע, טכנולוגיה, צילום ותרבות.",
+    role: "כותב הכתבות.",
+    tabs: [{ k: "art", n: "כתבות", html: () => pressHtml() }] },
   { id: "talks", n: "הרצאות ופאנלים", sub: "בכנסים ובמפגשים", img: "img/aurot.webp",
     t: "הרצאות ופאנלים בכנסים ובמפגשים של קהילות הספרות, הפנטזיה והמדע הבדיוני: על פורטלים לעולמות אחרים, על בניית עולמות וסדרות, ועל ייצוג בספרות.",
     role: "מרצה ומשתתף בפאנלים.",
@@ -580,7 +584,110 @@ const PROJ = [
       ] }
     ] }
 ];
-PROJ.push(PROJ.shift()); window.PROJ = PROJ;
+PROJ.push(PROJ.shift()); PROJ.push(PROJ.shift()); window.PROJ = PROJ;
+
+/* ---------- כתבות מהעיתון + הקראה ---------- */
+const ARTICLES = [{ id: "galileo275", title: "תגידו גבינה!", pub: "גליליאו צעיר · גיליון 275 · דצמבר 2026", cover: "img/press_galileo_cover.jpg", pages: ["img/press_galileo_p1.jpg", "img/press_galileo_p2.jpg"],
+  about: "כתבה פרי עטי שהתפרסמה בגיליון דצמבר של גליליאו צעיר, מגזין ירחוני לילדים ולנוער, ועוסקת בהתפתחות הצילום. מסע בעקבות הדרך שבה הפכה המצאת הצילום מטכנולוגיה מסורבלת ומורכבת לכלי נגיש שנמצא כמעט בכל כיס, לצד הצצה למדע שמאחורי העדשה: איך מצלמה לוכדת אור והופכת אותו לתמונה?",
+  lead: "היום לכל אחד מאיתנו יש מצלמה בכף היד, אבל איך הכול התחיל? כשבני האדם גילו שאפשר לצייר בעזרת אור!",
+  body: [
+    "עצמו את העיניים, ספרו עד שלוש ופקחו אותן. מה אתם רואים? אולי את החדר שלכם, את הכלב הרץ בחצר או את השקיעה מבעד החלון. עכשיו דמיינו שהייתם רוצים לשמור את הרגע הזה לנצח, אבל אין לכם טלפון או מצלמה. איך הייתם עושים את זה?",
+    "במשך אלפי שנים זו הייתה אחת השאלות שהעסיקו אנשים. הם רצו לשמור רגעים מהחיים, אבל יכלו רק לצייר אותם. עד שלפני כמאתיים שנה קרה משהו מדהים: בני האדם גילו שאפשר \"לכתוב\" או \"לצייר\" בעזרת אור. כך נולד הצילום.",
+    ["h", "קסם בתוך חדר חשוך"],
+    "לפני שהמציאו את המצלמה יצרו מתקן פשוט אך מופלא שנקרא קמרה אובסקורה (בעברית: החדר החשוך). דמיינו חדר סגור לחלוטין, שבאחד מקירותיו יש חור קטן מאוד. קרני האור מבחוץ חודרות דרך החור ומקרינות על הקיר שממול תמונה של העולם שבחוץ. אבל הפתעה: התמונה מופיעה הפוכה!",
+    "מדוע? כי קרני האור נעות בקווים ישרים. האור המגיע מראש העץ למשל עובר דרך החור ופוגע בתחתית הקיר של החדר, ואילו האור מהאדמה העובר דרך החור מגיע לחלק העליון של הקיר.",
+    "כבר לפני מאות שנים השתמשו אומנים בשיטה הזאת כדי לצייר נופים בדיוק רב. הם עוד לא ידעו איך לשמור את התמונה, אבל הרעיון כבר היה שם. הם רק לא ידעו כיצד לממש אותו.",
+    ["h", "האיש שחיכה שעות"],
+    "לפני מאתיים שנה הצליח ממציא צרפתי בשם ז'וזף ניספור נייפס לעשות דבר שאיש לא עשה לפניו. הוא הציב קמרה אובסקורה מול חלון ביתו ומרח על לוח מתכת חומר מיוחד שהתקשה כשהאור פגע בו. ואז... הוא פשוט חיכה. לא דקה. לא שעה. שעות ארוכות!",
+    "רק לאחר זמן רב התקבלה התמונה הראשונה שנשמרה. אם תביטו בה היום, היא תיראה לכם מטושטשת ופשוטה מאוד, אבל באותו רגע היא שינתה את ההיסטוריה: בפעם הראשונה הצליח אדם ללכוד רגע אמיתי בעזרת אור בלבד, ללא מגע יד!",
+    "במשך הזמן פותחה שיטתו של ממציא הצילום ושונתה מאוד ואפשרה לקבל תמונות חדות על לוחות מתכת.",
+    ["h", "למה אף אחד לא חייך?"],
+    "המצלמה פועלת בדומה לעין שלנו: עדשת המצלמה מרכזת את קרני האור בדומה לקרנית ולעדשה שבעין. הצמצם קובע כמה אור ייכנס, כמו האישון שלנו המתרחב בחושך ומצטמצם באור. החיישן או סרט הצילום קולטים את התמונה, כמו המוח שלנו שמפרש את מה שאנחנו רואים.",
+    "אם ראיתם פעם תמונות ישנות בשחור־לבן, אולי שמתם לב שכמעט תמיד המצולמים נראים בהן רציניים מאוד ואף אחד אינו מחייך. זה לא מפני שהם לא אהבו לצחוק או מפני שהצלמים לא ידעו לבקש \"סיי צ'יז\". אלא מאחר שבראשית ימי הצילום היה צריך לשבת כמעט בלי לזוז במשך דקות ארוכות כדי שהתמונה תצליח. אפילו מצמוץ קטן היה עלול לטשטש את הפנים. נסו לדמיין ילד בן ארבע שמבקשים ממנו לשבת בלי לזוז במשך חמש דקות...",
+    ["h", "מצלמה לכל ילד"],
+    "שנים רבות יכלו רק אנשים עשירים או צלמים מקצועיים להרשות לעצמם לקנות מצלמה. ואז הגיע יזם אמריקני בשם ג'ורג' איסטמן והקים את חברת הצילום קודאק בסוף המאה ה־19. בהתחלה מכרה החברה אביזרי צילום בטכניקה הישנה והמסורבלת, אבל איסטמן עבד על פיתוח שיטה יעילה יותר. כך יצרה בשנת 1885 החברה את סרט הצילום הגמיש הראשון. בסרט זה החומר הרגיש לאור נמצא על נייר.",
+    "בשנת 1888 רשם איסטמן פטנט על המצלמה שמתאימה לסרט הזה והחל למכור אותה תמורת 25 דולר בלבד, כולל גליל ראשון שאפשר לצלם בו מאה תמונות, ואותו היו שולחים למטה החברה לפיתוח ולהדפסה.",
+    "ברגע שהתהליך המסובך והיקר של פיתוח התמונות נעשה פשוט וזול – הצילום נהיה נגיש יותר, והמצלמה זכתה להצלחה מיידית. פתאום יכלה כמעט כל משפחה לצלם. ילדים צילמו את הכלב. הורים תיעדו ימי הולדת. אנשים חזרו מחופשה עם אלבום שלם. הצילום נעשה חלק מהחיים.",
+    ["h", "העולם מקבל צבע"],
+    "אך סרט הצילום שפיתח איסטמן היה בשחור־לבן, וכל התמונות הודפסו בשחור־לבן. בשנת 1935 הוצג לראשונה סרט הצילום הצבעוני, ולפתע היה אפשר ללכוד בתמונה את העולם כמו שאנחנו רואים אותו באמת.",
+    "ואז, לאחר כמעט מאה שנות צילום על סרטים, הגיע עידן חדש: קודאק פיתחה את המצלמה הדיגיטלית הראשונה בעולם. במקום בסרט צילום, מצלמות השתמשו בחיישן דיגיטלי. החיישן הוא משטח זעיר ובו מיליוני נקודות קטנות, כל אחת מהן קולטת אור ויוצרת ממנו מידע, ואת המידע הזה המחשב מעבד. כיום כמעט בכל טלפון נייד יש מצלמה חזקה יותר ממצלמות מקצועיות רבות שהיו קיימות רק לפני שלושים שנה.",
+    "אך המצלמה היא רק כלי להשגת התמונה. מה שעושה תמונה מיוחדת הוא האדם המצלם. הצלם בוחר את הרגע, את הזווית, את התאורה ואת הסיפור שהוא רוצה לספר בעזרת התמונה. לפעמים תמונה אחת מצליחה לרגש יותר מאלף מילים, ואולי דווקא אתם תצלמו את התמונה הבאה שתשנה את הדרך שאנשים רואים את העולם."
+  ],
+  box: { h: "עשו זאת בעצמכם! איך לבנות קמרה אובסקורה בבית?", need: "קופסת נעליים עם מכסה, נייר שחור, נייר אפייה, ריבוע קטן של נייר אלומיניום, דבק, מספריים וסיכה.",
+    steps: ["מרפדים את פנים הקופסה בנייר שחור.", "חותכים חלון קטן באחד הצדדים ומדביקים עליו נייר אפייה.", "בצד שמולו יוצרים פתח קטן ומכסים אותו בנייר אלומיניום.", "בעזרת סיכה מחוררים חור זעיר במרכז נייר האלומיניום.", "סוגרים היטב את הקופסה.", "מכוונים את החור לעבר חלון מואר."],
+    end: "אם הכול הצליח, אפשר לראות על נייר האפייה תמונה קטנה והפוכה של העולם שמחוץ לקופסה. ממש כך התחיל הסיפור של הצילום!" },
+  bio: "דניאל רימון הוא סופר שכתב את סדרת הספרים \"עולם אחר\" (פנטזיה ומדע בדיוני), מרצה לתקשורת ולצילום ומייסד קבוצת \"אורות הצפון\". מאמין שאפשר להכיר אנשים דרך התמונות שהם מצלמים."  },
+ { id: "rec", title: "המלצת השבוע: סדרת הספרים \"עולם אחר\" של דניאל רימון", pub: "המלצת הקריאה השבועית · כתבה וראיון", cover: "img/press_rec1.jpg", pages: ["img/press_rec1.jpg", "img/press_rec2.jpg", "img/press_rec3.jpg", "img/press_rec4.jpg"],
+  sum: ["סדרת \"עולם אחר\" נבחרה כהמלצת הקריאה של השבוע, אחרי שהגיעו למערכת המלצות רבות עליה מבני נוער ומבוגרים. הכתבה מציגה את עולם הסדרה: ישראל חלופית בעתיד דיסטופי, אחרי מלחמה גדולה, עם חמש ערים שונות מאוד זו מזו ודמויות שחוקרות את המדינה החדשה.",
+   "בראיון מספר דניאל רימון, אז בן 32, איך הכול התחיל: מאהבה לספרים, לקולנוע ולתיאטרון, דרך הסרט הקצר \"אסור לשחק באוכל\" (2016) ועד לרעיון שהפך מטרילוגיה לסדרה של ארבעה ספרים. הוא מסביר באילו נושאים עוסק כל ספר, למה הסדרה מתאימה לבני נוער ולמבוגרים, ומה הוא שומע מקוראים צעירים ומבוגרים.",
+   "בסוף הכתבה מובאים תקציר הספר הראשון, \"טקס האש\", הסבר על שם הספר השני, \"החול זוכר\", והמלצות של קוראים ומבקרי ספרות."] },
+ { id: "bh2021", title: "\"ברוכים הבאים לעתיד\" גרסת דניאל רימון", pub: "עלון בת חפר · ראש השנה 2021", by: "סימה בורקובסקי", cover: "img/press_bh2021.jpg", pages: ["img/press_bh2021.jpg"],
+  sum: ["כתבה בעלון היישוב בת חפר לקראת צאת הספר השני בסדרה, \"החול זוכר\". הכתבה מספרת על ההצלחה של \"טקס האש\", שיצא ב־2019 והתקבל באהבה בקרב בני נוער, ועל הדרך להוצאת הספר השני בהוצאת \"אופיר ביכורים\", בעזרת מימון המונים בהדסטארט שעבר את היעד.",
+   "דניאל מספר על סבתו, רחל מזרחי ז\"ל, שליוותה ותמכה בו לאורך כל הדרך, ועל עולם הספרים: עתיד דיסטופי שבו ירושלים חרבה, הערים מוקפות חומות, והמדינה החדשה נשלטת בידי משפחות אליטה. בהמשך הוא מסביר מה חשוב לו להעביר לבני הנוער: ערכים, חירות ובחירה, ולא לוותר על חלומות."],
+  quote: "יש אנשים שבוחרים לוותר על חלומות, אני בוחר להגשים אותם", thanks: "הכתבה המלאה מופיעה בתמונה. תודה לסימה בורקובסקי ולעלון בת חפר." },
+ { id: "bhdreams", title: "חלומות צריך להגשים", pub: "עלון בת חפר · מדור \"אצלינו בחצר\"", by: "סימה בורקובסקי", cover: "img/press_bh_dreams.jpg", pages: ["img/press_bh_dreams.jpg"],
+  sum: ["ראיון עם דניאל רימון, אז בן 28, לקראת צאת \"עולם אחר: טקס האש\", הספר הראשון בסדרה. דניאל מספר על עבודתו כמורה לקולנוע שהקים את מגמת הקולנוע בחטיבת הביניים \"עתיד\" בכפר יונה, ועל המפגש עם בני הנוער, שנתן לו את ההשראה לכתיבת הספר ותסריט הסרט.",
+   "הכתבה מספרת גם על סרט האימה הקצר \"אסור לשחק באוכל\", שצולם בבת חפר וזכה בפרסים בפסטיבלים בחו\"ל, ועל הקשר בין הסרט לספר: בשניהם הדמות הראשית מחפשת את ייעודה ומנסה להבין את עצמה. דניאל מסביר שהספר מתאר מציאות עתידית בחברה הישראלית אחרי מלחמה גדולה, ושחשוב לו שבני הנוער יידעו שהם לא צריכים להיות פסיביים, ושמציאות יכולה להשתנות."], thanks: "הכתבה המלאה מופיעה בתמונה. תודה לסימה בורקובסקי ולעלון בת חפר." }];
+window.ARTICLES = ARTICLES;
+function pressSum(A) { let n = 0;
+  return `<article class="press" id="ar-${A.id}" aria-labelledby="art-${A.id}">
+  <div class="presshead"><img class="presscover" src="${A.cover}" alt="הכתבה כפי שהתפרסמה ב${esc(A.pub)}, לחצו להגדלה" data-zoom="${A.cover}"><div>
+   <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${esc(A.title)}</h3>${A.by ? `<p class="pressby">כתבה: ${esc(A.by)}</p>` : ""}
+   <div class="tts" role="group" aria-label="הקראת תקציר הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
+    <label class="ttsrate">מהירות <select data-tts-rate="${A.id}" aria-label="מהירות ההקראה"><option value="0.8">איטית</option><option value="1" selected>רגילה</option><option value="1.2">מהירה</option></select></label>
+    <span class="note" role="status" aria-live="polite" data-tts-status="${A.id}"></span></div>
+   <div class="pressbody" data-tts-body="${A.id}" style="margin:16px 0 0;max-width:none">
+    <span class="ttsp sr" data-tts="${n++}">${esc(A.title)}.${A.by ? ` כתבה: ${esc(A.by)},` : ""} ${esc(A.pub)}.</span>
+    <h4 class="ttsp" data-tts="${n++}" style="margin-top:4px">תקציר הכתבה</h4>${A.sum.map(s => `<p class="ttsp" data-tts="${n++}">${esc(s)}</p>`).join("")}
+    ${A.quote ? `<blockquote class="quote ttsp" data-tts="${n++}">"${esc(A.quote)}"<cite>– דניאל רימון</cite></blockquote>` : ""}
+    <p class="note">${A.thanks || "הכתבה המלאה מופיעה בתמונות למטה."}</p></div>
+  </div></div>${A.pages.length > 1 ? `<h4 class="pressgh">הכתבה המלאה</h4><div class="presspages pp2">${A.pages.map((p, i) => `<img src="${p}" alt="עמוד ${i + 1} של הכתבה, לחצו להגדלה" data-zoom="${p}" width="1200" height="1697" loading="lazy">`).join("")}</div>` : ""}</article>`; }
+function pressHtml() { return `<nav class="pressnav" aria-label="רשימת הכתבות">${ARTICLES.map(A => `<a class="btn ghost" href="#" data-goto="ar-${A.id}">${esc(A.title)}<small>${esc(A.pub)}</small></a>`).join("")}</nav>` + ARTICLES.map(A => { let n = 0; const P = t => `<p class="ttsp" data-tts="${n++}">${esc(t)}</p>`;
+  if (!A.body) return pressSum(A);
+  return `<article class="press" id="ar-${A.id}" aria-labelledby="art-${A.id}">
+  <div class="presshead"><img class="presscover" src="${A.cover}" alt="שער ${esc(A.pub)}" data-zoom="${A.cover}"><div>
+   <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${esc(A.title)}</h3><p class="lead">${esc(A.about)}</p>
+   <div class="tts" role="group" aria-label="הקראת הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
+    <label class="ttsrate">מהירות <select data-tts-rate="${A.id}" aria-label="מהירות ההקראה"><option value="0.8">איטית</option><option value="1" selected>רגילה</option><option value="1.2">מהירה</option></select></label>
+    <span class="note" role="status" aria-live="polite" data-tts-status="${A.id}"></span></div>
+  </div></div>
+  <div class="pressbody" data-tts-body="${A.id}">
+   <h4 class="ttsp presslead" data-tts="${n++}">${esc(A.lead)}</h4><p class="pressby">כתב: דניאל רימון</p>
+   ${A.body.map(b => Array.isArray(b) ? `<h4 class="ttsp" data-tts="${n++}">${esc(b[1])}</h4>` : P(b)).join("")}
+   <aside class="card pressbox"><h4 class="ttsp" data-tts="${n++}">${esc(A.box.h)}</h4><p class="ttsp" data-tts="${n++}"><b>מה צריך?</b> ${esc(A.box.need)}</p><p class="ttsp" data-tts="${n++}"><b>מה עושים?</b></p><ol>${A.box.steps.map(s => `<li class="ttsp" data-tts="${n++}">${esc(s)}</li>`).join("")}</ol>${P(A.box.end)}</aside>
+   <p class="pressbio ttsp" data-tts="${n++}">${esc(A.bio)}</p>
+  </div>
+  <h4 class="pressgh">הכתבה כפי שהתפרסמה במגזין</h4><div class="presspages">${A.pages.map((p, i) => `<img src="${p}" alt="עמוד ${i + 1} של הכתבה במגזין, לחצו להגדלה" data-zoom="${p}" width="2000" height="1285" loading="lazy">`).join("")}</div>
+ </article>`; }).join(""); }
+/* הקראה בקול באמצעות מנוע הדיבור של הדפדפן */
+const TTS = { id: null, i: 0, on: false };
+const ttsVoice = () => { const V = speechSynthesis.getVoices(); return V.find(v => /^he|^iw/i.test(v.lang)) || null; };
+const ttsUI = () => { document.querySelectorAll("[data-tts-play]").forEach(b => { const me = b.dataset.ttsPlay === TTS.id && TTS.on, paused = me && speechSynthesis.paused;
+  b.textContent = !me ? "🔊 הקראת הכתבה" : paused ? "▶ המשך הקראה" : "⏸ השהיה"; b.setAttribute("aria-pressed", me && !paused); });
+  document.querySelectorAll("[data-tts-stop]").forEach(b => b.disabled = !(TTS.on && b.dataset.ttsStop === TTS.id)); };
+const ttsMark = () => document.querySelectorAll(".ttsp").forEach(p => p.classList.toggle("ttson", TTS.on && p.closest(`[data-tts-body="${TTS.id}"]`) && +p.dataset.tts === TTS.i));
+function ttsSpeak() { const body = document.querySelector(`[data-tts-body="${TTS.id}"]`); if (!body) return ttsStop();
+  const L = [...body.querySelectorAll(".ttsp")]; if (TTS.i >= L.length) { ttsStop(); const st = document.querySelector(`[data-tts-status="${TTS.id}"]`); if (st) st.textContent = "ההקראה הסתיימה."; return; }
+  const el = L[TTS.i], u = new SpeechSynthesisUtterance(el.textContent); u.lang = "he-IL"; const v = ttsVoice(); if (v) u.voice = v;
+  u.rate = +(document.querySelector(`[data-tts-rate="${TTS.id}"]`) || {}).value || 1;
+  u.onend = () => { if (!TTS.on) return; TTS.i++; ttsSpeak(); }; u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled") { const st = document.querySelector(`[data-tts-status="${TTS.id}"]`); ttsStop(); if (st) st.textContent = "ההקראה לא זמינה כרגע במכשיר הזה. אפשר להשתמש בקורא המסך של המכשיר."; } };
+  ttsMark(); el.scrollIntoView({ block: "center", behavior: "smooth" }); speechSynthesis.speak(u); }
+function ttsStop() { TTS.on = false; try { speechSynthesis.cancel(); } catch (e) {} ttsMark(); ttsUI(); }
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.goto); if (t) { t.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => t.scrollIntoView({ block: "start" }), 700); t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } return; } });
+document.addEventListener("click", e => { const p = e.target.closest("[data-tts-play]"), s = e.target.closest("[data-tts-stop]"), para = e.target.closest(".ttsp");
+  if (s) { ttsStop(); const st = document.querySelector(`[data-tts-status="${s.dataset.ttsStop}"]`); if (st) st.textContent = "ההקראה נעצרה."; return; }
+  if (p) { const st = document.querySelector(`[data-tts-status="${p.dataset.ttsPlay}"]`);
+    if (!("speechSynthesis" in window)) { if (st) st.textContent = "הדפדפן הזה לא תומך בהקראה. אפשר להשתמש בקורא המסך של המכשיר."; return; }
+    if (TTS.on && TTS.id === p.dataset.ttsPlay) { if (speechSynthesis.paused) speechSynthesis.resume(); else speechSynthesis.pause(); ttsUI(); return; }
+    ttsStop(); TTS.id = p.dataset.ttsPlay; TTS.i = 0; TTS.on = true; ttsUI();
+    if (st) st.textContent = ttsVoice() ? "מקריא... אפשר ללחוץ על פסקה כדי לקפוץ אליה." : "מקריא... אם לא שומעים כלום, צריך להתקין קול עברי בהגדרות ההקראה של המכשיר.";
+    ttsSpeak(); return; }
+  if (para && TTS.on && para.closest(`[data-tts-body="${TTS.id}"]`)) { TTS.on = false; speechSynthesis.cancel(); TTS.i = +para.dataset.tts; TTS.on = true; setTimeout(ttsSpeak, 60); ttsUI(); }
+});
+document.addEventListener("change", e => { const r = e.target.closest("[data-tts-rate]"); if (r && TTS.on && TTS.id === r.dataset.ttsRate) { TTS.on = false; speechSynthesis.cancel(); TTS.on = true; setTimeout(ttsSpeak, 60); } });
+window.addEventListener("hashchange", () => { if (TTS.on) ttsStop(); });
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+
 const ytId = u => { const m = String(u || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u || "") ? u : ""); };
 const pjEp = (e, i) => { const id = ytId(e.yt); return `<div class="card pjep"><h4>${esc(e.n)}</h4>${(e.g || []).length ? `<ul class="pjg">${e.g.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<p>${esc(e.t)}</p>
   ${id ? `<div class="pjvid pjlazy" data-yt="${id}" style="background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)"><button type="button" class="pjplay" aria-label="לצפייה בפרק">▶</button></div>` : `<a class="btn ghost" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.q || e.n)}" target="_blank" rel="noopener">▶ לצפייה ביוטיוב</a>`}</div>`; };
@@ -596,7 +703,7 @@ window.R_project = () => {
   const [, pid, tk] = location.hash.slice(1).split("/"); const P = PROJ.find(p => p.id === pid) || PROJ[0];
   const T = P.tabs.find(t => t.k === tk) || P.tabs[0];
   return `<div class="band"><div class="wrap pjwrap">
-   ${P.banner ? `<img class="pjbanner" src="${P.banner}" alt="${esc(P.n)}">` : `<img class="pjlogo" src="img/aurot_t.webp" alt="אורות הצפון">`}<div class="pjhero"><div><div class="eyebrow">${esc(P.sub)}</div>${P.banner ? "" : `<h2>${esc(P.n)}</h2>`}<p class="lead">${esc(P.t)}</p><p class="pjrole"><b>התפקיד שלי:</b> ${esc(P.role)}</p></div></div>
+   ${P.banner ? `<img class="pjbanner" src="${P.banner}" alt="${esc(P.n)}">` : P.nologo ? "" : `<img class="pjlogo" src="img/aurot_t.webp" alt="אורות הצפון">`}<div class="pjhero"><div><div class="eyebrow">${esc(P.sub)}</div>${P.banner ? "" : `<h2>${esc(P.n)}</h2>`}<p class="lead">${esc(P.t)}</p><p class="pjrole"><b>התפקיד שלי:</b> ${esc(P.role)}</p></div></div>
    <div class="pjtabs">${P.tabs.map(t => `<a class="btn ${t === T ? "fire" : "ghost"}" href="#project/${P.id}/${t.k}">${esc(t.n)}</a>`).join("")}</div>
    <div class="card pjbody">${T.html ? T.html() : `${T.intro || `<h3>${esc(T.n)}</h3>`}${pjPlayer(T)}`}</div>
    <div class="pjbackwrap"><a class="btn ghost pjback" href="#author">→ חזרה לעמוד הסופר</a></div>
