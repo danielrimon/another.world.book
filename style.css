@@ -774,7 +774,7 @@ body.qnoscroll{overflow:hidden}
 
 .qlocbtns{position:relative;z-index:1;display:flex;gap:10px;align-self:flex-end;flex-wrap:wrap}.qnewgo span{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle,#3a2a18,#120c08 75%);border:1px solid #b08a4a}
 
-@font-face{font-family:"Romantasy";src:url(fonts/romantasy.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyColor";src:url(fonts/romantasy_color.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyInit";src:url(fonts/romantasy_init.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyWood";src:url(fonts/romantasy_wood.ttf?v=1) format("truetype");font-display:swap}
+@font-face{font-family:"Romantasy";src:url(fonts/romantasy.woff?v=2) format("woff"),url(fonts/romantasy.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyColor";src:url(fonts/romantasy_color.woff?v=2) format("woff"),url(fonts/romantasy_color.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyInit";src:url(fonts/romantasy_init.woff?v=2) format("woff"),url(fonts/romantasy_init.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyWood";src:url(fonts/romantasy_wood.woff?v=2) format("woff"),url(fonts/romantasy_wood.ttf?v=1) format("truetype");font-display:swap}
 .fstyles{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.fstyles button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}.fstyles button.on{border-color:var(--gold);color:var(--gold);background:rgba(232,194,122,.1)}
 
 /* עדכונים – כרטיסיות */
