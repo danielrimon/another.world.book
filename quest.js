@@ -848,7 +848,7 @@ const spend = n => { st.coins = (st.coins || 0) - n; save(); debtCheck(); };
 const chTasks = c => TASKS.filter(t => t.ch === c && !t.bonus && canSee(t));
 const QM = k => { if (window._qsong && !window._qsong.paused && !window._qsong.ended) return; if (window.MUS && MUS.track) { MUS.track.theme = "audio/theme.mp3"; MUS.track.market = "audio/market.mp3"; MUS.track.forest = "audio/forest.mp3"; MUS.track.mansion = "audio/mansion.mp3"; MUS.track.riddle = "audio/riddle.mp3"; MUS.track.puzzle = "audio/puzzle.mp3"; MUS.track.timer = "audio/timer.mp3"; MUS.track.action = "audio/action.mp3"; MUS.track.sad = "audio/sad.mp3"; MUS.track.credits = "audio/credits.mp3"; if (MUS.want !== k) MUS.play(k); } };
 const g = s => window.gx ? gx(s) : s;
-const pic = (img, n, cls) => img ? `<img class="${cls || ""}" src="${img}" alt="${esc(n)}">` : `<span class="${cls || ""} qletter">${esc(n[0])}</span>`;
+const pic = (img, n, cls) => img ? `<img class="${cls || ""}" src="${img}" alt="${esc(n)}" decoding="async" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]+'?r='+Date.now()}">` : `<span class="${cls || ""} qletter">${esc(n[0])}</span>`;
 
 /* ---------- מסגרת ---------- */
 window.initQuest = () => {
