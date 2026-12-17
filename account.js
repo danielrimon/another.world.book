@@ -173,13 +173,13 @@ async function syncProfile() {
   } catch (e) {}
 }
 document.addEventListener("store-ready", syncProfile);
-const refreshTab = () => { const t = $("#tabme"); if (!t) return; const img = ACC ? avImg() : isOwner.v ? "img/av/author.jpg" : ""; t.href = ACC || isOwner.v ? "#me" : "#games"; t.querySelector(".tme").innerHTML = img ? `<img src="${img}" alt="">` : `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`; t.lastElementChild.textContent = ACC ? "האזור שלי" : isOwner.v ? "לוח בקרה" : "הרשמה"; };
-const refreshWho = () => { refreshTab(); const w = $("#whoami"); if (!w) return; w.innerHTML = ACC ? `<a href="#me" class="mechip" title="האזור האישי"><img src="${avImg()}" alt=""><span>${esc(ACC.nick)} · האזור שלי</span></a>` : isOwner.v ? `<a href="#me" class="mechip"><img src="img/av/author.jpg" alt=""><span>לוח הבקרה</span></a>` : `<a href="#games" class="mechip"><span>הרשמה</span></a>`; };
+const refreshTab = () => { const t = $("#tabme"); if (!t) return; const img = ACC ? avImg() : isOwner.v ? "img/av/author.jpg" : ""; t.href = ACC || isOwner.v ? "#me" : "#signup"; t.querySelector(".tme").innerHTML = img ? `<img src="${img}" alt="">` : `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`; t.lastElementChild.textContent = ACC ? "האזור שלי" : isOwner.v ? "לוח בקרה" : "הרשמה"; };
+const refreshWho = () => { refreshTab(); const w = $("#whoami"); if (!w) return; w.innerHTML = ACC ? `<a href="#me" class="mechip" title="האזור האישי"><img src="${avImg()}" alt=""><span>${esc(ACC.nick)} · האזור שלי</span></a>` : isOwner.v ? `<a href="#me" class="mechip"><img src="img/av/author.jpg" alt=""><span>לוח הבקרה</span></a>` : `<a href="#signup" class="mechip"><span>הרשמה</span></a>`; };
 
 /* בלוק חשבון בתוך המשחקים (מחליף את טופס השם) */
 window.playerBlock = () => ACC
   ? `<div class="pblock acchip"><img src="${avImg()}" alt=""><div><b>${esc(ACC.nick)}</b> · ${esc(gx(AV(ACC.avatar).n))}${subText(ACC) ? ` · ${esc(subText(ACC))}` : ""}<br><small>${esc(perkList(getPerks()).join(" · ") || "ללא יתרון מיוחד")}</small></div><a href="#me" class="pchg">פרופיל</a></div>`
-  : `<div class="pblock acchip need"><div><b>כדי לשחק צריך משתמש</b><br><small>בוחרים דמות, כינוי ויתרון – לוקח דקה.</small></div><a class="btn fire" href="#games">להרשמה</a></div>`;
+  : `<div class="pblock acchip need"><div><b>כדי לשחק צריך משתמש</b><br><small>בוחרים דמות, כינוי ויתרון – לוקח דקה.</small></div><a class="btn fire" href="#signup">להרשמה</a></div>`;
 window.ensurePlayer = () => { if (ACC) return true; location.hash = "#games"; return false; };
 
 /* ---------- בחירת דמות ---------- */
@@ -227,11 +227,18 @@ R_games = () => {
   <section class="avsec"><h2>מאגר הדמויות</h2><p class="lead">${ACC ? "לחצו על דמות כדי לקרוא עליה. דמויות מהספרים נפתחות בנקודות עולם." : "לחצו על דמות כדי לקרוא עליה ולבחור בה."}</p>${gallery(ACC ? ACC.avatar : draft?.avatar)}</section>${ACC ? "" : `</div>`}
   </div></div>`;
 };
+const R_signup = () => {
+  if (ACC) return `<div class="band"><div class="wrap">${head("הרשמה", "כבר יש לך משתמש", "")}<div class="card signdone"><img src="${avImg()}" alt=""><div><h3>${esc(ACC.nick)}</h3><p>${window.FBA && FBA.email && FBA.email() ? `${gx("מחובר")} עם המייל <b dir="ltr">${esc(FBA.email())}</b>.` : window.FBA ? "אפשר להוסיף מייל וסיסמה באזור האישי, כדי להיכנס מכל מכשיר ולקבל פונטים." : ""}</p><p><a class="btn fire" href="#me">לאזור האישי</a> <a class="btn ghost" href="#games">למשחקים</a></p></div></div></div></div>`;
+  return `<div class="band"><div class="wrap">${head("הצטרפות לעולם אחר", "הרשמה לאתר", "משתמש אחד לכל האתר: משחקים, טבלאות שיאים, הודעות לדניאל ופונטים להורדה.")}
+  <p class="note signin">כבר ${gx("נרשמת")}? <a href="#me">לכניסה עם מייל וסיסמה</a></p>
+  <div class="regwrap">${regForm()}<section class="avsec"><h2>בחירת דמות</h2><p class="lead">לחצו על דמות כדי לקרוא עליה ולבחור בה.</p>${gallery(draft?.avatar)}</section></div></div></div>`;
+};
 const regForm = () => `<section class="reg" id="reg"><div class="eyebrow">הרשמה</div><h2>יצירת משתמש</h2>
   <p>כדי לשחק ${gx("צריך/צריכה")} משתמש: כינוי לטבלת השיאים, מייל ודמות.</p>
   <form class="regf" onsubmit="return false">
    <label>כינוי<input id="r_nick" maxlength="24" autocomplete="nickname" value="${esc(draft?.nick || "")}"></label>
    <label>מייל<input id="r_mail" type="email" maxlength="80" autocomplete="email" value="${esc(draft?.email || "")}"></label>
+   ${window.FBA ? `<label>סיסמה<input id="r_pass" type="password" minlength="6" autocomplete="new-password"></label><p class="note" style="margin:-4px 0 6px">לפחות 6 תווים. עם המייל והסיסמה נכנסים לאתר מכל מכשיר, וכך מקבלים גם פונטים להורדה.</p>` : ""}
    <div class="pg">${[["m", "זכר"], ["f", "נקבה"], ["x", "אחר"]].map(([v, l]) => `<label><input type="radio" name="r_g" value="${v}" ${(draft?.gender || "x") === v ? "checked" : ""}> ${l}</label>`).join("")}</div>
    <fieldset class="rbooks"><legend>אילו ספרים ${gx("קראת")}?</legend><p class="note">הדמויות והחידונים נפתחים לפי הספרים שקראתם – בלי ספוילרים.</p>${bookPick("rr", draft?.read)}</fieldset>
    <div class="chosen" id="r_av">${draft?.avatar ? chosenHtml(draft) : `<span class="note">בחרו דמות ממאגר הדמויות ←</span>`}</div>
@@ -241,7 +248,7 @@ const regForm = () => `<section class="reg" id="reg"><div class="eyebrow">הרש
 const chosenHtml = d => { const a = AV(d.avatar), tmp = ACC; ACC = d; const s = `<img src="${avImg()}" alt=""><div><b>${esc(gx(a.n))}</b>${subText(d) ? `<br><small>${esc(subText(d))}</small>` : ""}<br><small>✦ ${esc(perkList(getPerks()).join(" · ") || "")}</small></div>`; ACC = tmp; return s; };
 const readDraft = () => { if (!$("#r_nick")) return; const rd = {}; document.querySelectorAll("[data-rr]").forEach(c => rd[c.dataset.rr] = c.checked); draft = Object.assign(draft || {}, { read: rd, nick: $("#r_nick").value.trim(), email: $("#r_mail").value.trim(), gender: (document.querySelector("input[name=r_g]:checked") || {}).value || "x" }); };
 
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const c = e.target.closest(".avc"); if (c) { readDraft(); aboutAvatar(c.dataset.av, !!$("#reg") || !!$("#mepick")); return; }
   const p = e.target.closest("[data-pick]");
   if (p) {
@@ -258,13 +265,17 @@ document.addEventListener("click", e => {
   if (e.target.id === "r_go") {
     readDraft(); const d = draft || {};
     const err = !d.nick ? "נא לבחור כינוי" : !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(d.email || "") ? "נא לכתוב מייל תקין" : !d.avatar ? "נא לבחור דמות" : !unlocked(AV(d.avatar)) ? "הדמות שבחרת שייכת לספר שלא סימנת שקראת" : !$("#r_ok").checked ? "צריך לאשר את יצירת המשתמש" : "";
-    $("#r_err").textContent = err; if (err) return;
+    const pw = $("#r_pass"), pv = pw ? pw.value : "", err2 = err || (pw && pv.length < 6 ? "הסיסמה צריכה להיות לפחות 6 תווים" : "");
+    $("#r_err").textContent = err2; if (err2) return;
+    if (pw && window.FBA) { const go = $("#r_go"); go.disabled = true; $("#r_err").textContent = "יוצר את החשבון...";
+      try { await FBA.ready; if (!FBA.email()) await FBA.signUp(d.email, pv, d.nick); }
+      catch (x) { go.disabled = false; const c = x && x.code; $("#r_err").innerHTML = c === "auth/email-already-in-use" || c === "auth/credential-already-in-use" ? `המייל הזה כבר רשום. <a href="#me">לכניסה עם מייל וסיסמה</a>` : c === "auth/invalid-email" ? "כתובת המייל לא תקינה." : c === "auth/weak-password" ? "הסיסמה חלשה מדי (לפחות 6 תווים)." : "ההרשמה נכשלה. נסו שוב."; return; } }
     saveAcc(Object.assign({ at: new Date().toISOString(), newsletter: false, allowContact: false }, d)); draft = null;
     toast("✨", "המשתמש נוצר!", "אפשר לשחק. בפרופיל אפשר להוסיף עוד פרטים.");
-    route2(); scrollTo({ top: 0, behavior: "smooth" });
+    if (location.hash.slice(1).split("/")[0] === "signup") location.hash = "#me"; else route2(); scrollTo({ top: 0, behavior: "smooth" });
   }
 });
-const route2 = () => { const v = (location.hash.slice(1) || "portal").split("/")[0]; const el = $("#v-" + v); if (el && R2[v]) el.innerHTML = R2[v](); refreshWho(); };
+const route2 = () => { const v = (location.hash.slice(1) || "portal").split("/")[0]; const el = $("#v-" + v); const other = { games: "signup", signup: "games" }[v]; if (other && $("#v-" + other)) $("#v-" + other).innerHTML = ""; if (el && R2[v]) el.innerHTML = R2[v](); refreshWho(); };
 
 /* ---------- פרופיל ---------- */
 const BOOKS4 = [["fire", "טקס האש"], ["sand", "החול זוכר"], ["salt", "העיר ביער עצי המלח"], ["storm", "ליל הסער"]];
@@ -301,7 +312,7 @@ async function loadFontAdmin() {
       <label class="btn ghost faup">+ העלאת קבצים<input type="file" multiple class="favh" data-faup="${id}" aria-label="העלאת קבצים לפונט ${esc(fontName(id))}"></label></div>`).join("");
     const [mem, gr] = await Promise.all([FBA.members(), FBA.grants()]); aBadge("fonts", mem.length);
     mem.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    $("#fa_users").innerHTML = mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")}</td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" aria-label="${esc(fontName(id))} עבור ${esc(m.email || "")}" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`;
+    $("#fa_users").innerHTML = mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")} <button type="button" class="plink" data-fareset="${esc(m.email || "")}" title="שליחת מייל לאיפוס סיסמה">איפוס סיסמה</button></td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" aria-label="${esc(fontName(id))} עבור ${esc(m.email || "")}" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`;
   } catch (e) { $("#fa_files").innerHTML = `<p class="note">טעינה נכשלה. צריך לעדכן את חוקי Firestore (הקובץ firestore.rules).</p>`; }
 }
 document.addEventListener("change", async e => {
@@ -313,6 +324,7 @@ document.addEventListener("change", async e => {
     g.disabled = true; try { await FBA.setGrant(id, fonts); } catch (x) { g.checked = !g.checked; } g.disabled = false; }
 });
 document.addEventListener("click", async e => {
+  const rs = e.target.closest("[data-fareset]"); if (rs && window.FBA && isOwner.v) { if (!rs.dataset.sure) { rs.dataset.sure = 1; rs.textContent = "לשלוח מייל איפוס?"; return; } try { await FBA.reset(rs.dataset.fareset); rs.textContent = "נשלח ✓"; } catch (x) { rs.textContent = "השליחה נכשלה"; } rs.disabled = true; return; }
   const b = e.target.closest("[data-mb],[data-mbdl],[data-fadel]"); if (!b || !window.FBA) return;
   if (b.dataset.fadel && isOwner.v) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "למחוק?"; return; } await FBA.remove(b.dataset.faf, b.dataset.fadel).catch(() => {}); loadFontAdmin(); return; }
   if (b.dataset.mbdl) { const t = b.innerHTML; b.textContent = "מוריד..."; try { await FBA.download(b.dataset.mbdl, b.dataset.mbname, +b.dataset.mbch || 1); b.innerHTML = t; } catch (x) { b.textContent = "ההורדה נכשלה"; } return; }
@@ -371,7 +383,8 @@ async function loadAdmin() {
     const news = rows.filter(r => r.news).length, readN = k => rows.filter(r => (r.read || r.p.read || {})[k]).length;
     st.innerHTML = [["נרשמים", rows.length, "users"], ["רוצים עדכון על ליל הסער", news, "users"], ["הודעות", ADMIN.msgN || 0, "msgs"], ["שיחקו טקס האש", fi.docs.length], ["שיחקו בחידון", qu.docs.length], ["קראו טקס האש", readN("fire")], ["קראו החול זוכר", readN("sand")], ["קראו העיר ביער", readN("salt")]].map(([l, v, go]) => go ? `<button type="button" class="astat" data-ago="${go}"><b>${v}</b><span>${l}</span></button>` : `<div class="astat"><b>${v}</b><span>${l}</span></div>`).join("");
     const fmt = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]}.${+m[2]}.${m[1]}` : ""; };
-    $("#a_list").innerHTML = rows.length ? `<table><thead><tr><th>כינוי</th><th>מייל</th><th>דמות</th><th>נק'</th><th>קרא</th><th>עדכון</th><th>הצטרף</th></tr></thead><tbody>${rows.map(r => `<tr><td><button class="plink" data-player="${esc(r.id)}" data-pname="${esc(r.nick || r.p.nick || "")}">${esc(r.nick || r.p.nick || "")}</button></td><td dir="ltr">${esc(r.email || "")}</td><td>${esc(r.p.side || "")}${r.p.sub ? " · " + esc(r.p.sub) : ""}</td><td>${+r.p.xp || 0}</td><td>${BOOKS4.filter(([k]) => (r.read || r.p.read || {})[k]).map(x => esc(x[1])).join(", ")}</td><td>${r.news ? "✓" : ""}</td><td>${fmt(r.at || r.p.at)}</td></tr>`).join("")}</tbody></table>` : `<p class="note">עוד אין נרשמים.</p>`;
+    let MEM = null; if (window.FBA) { try { const mm = await FBA.members(); MEM = {}; mm.forEach(m => { if (m.email) MEM[String(m.email).toLowerCase()] = m; }); rows.forEach(r => { r.pw = !!(r.email && MEM[String(r.email).toLowerCase()]); }); mm.forEach(m => { if (m.email && !rows.some(r => String(r.email || "").toLowerCase() === String(m.email).toLowerCase())) rows.push({ id: m.id, nick: m.name || "", email: m.email, at: m.at, pw: true, p: {} }); }); aBadge("users", rows.length); } catch (x) {} }
+    $("#a_list").innerHTML = rows.length ? `<table><thead><tr><th>כינוי</th><th>מייל</th>${MEM ? "<th>מייל וסיסמה</th>" : ""}<th>דמות</th><th>נק'</th><th>קרא</th><th>עדכון</th><th>הצטרף</th></tr></thead><tbody>${rows.map(r => `<tr><td><button class="plink" data-player="${esc(r.id)}" data-pname="${esc(r.nick || r.p.nick || "")}">${esc(r.nick || r.p.nick || "")}</button></td><td dir="ltr">${esc(r.email || "")}</td>${MEM ? `<td>${r.pw ? "✓" : ""}</td>` : ""}<td>${esc(r.p.side || "")}${r.p.sub ? " · " + esc(r.p.sub) : ""}</td><td>${+r.p.xp || 0}</td><td>${BOOKS4.filter(([k]) => (r.read || r.p.read || {})[k]).map(x => esc(x[1])).join(", ")}</td><td>${r.news ? "✓" : ""}</td><td>${fmt(r.at || r.p.at)}</td></tr>`).join("")}</tbody></table>` : `<p class="note">עוד אין נרשמים.</p>`;
   } catch (e) { st.innerHTML = "<span>טעינת הנתונים נכשלה.</span>"; }
 }
 document.addEventListener("click", async e => {
@@ -574,7 +587,7 @@ document.addEventListener("owner-ready", () => { refreshWho(); const v = locatio
 loadUpdates();
 
 /* ---------- חיבור לנתב ---------- */
-var R_games; const R2 = { games: () => R_games(), me: R_me, updates: R_updates, project: () => window.R_project(), press: () => window.R_press() };
+var R_games; const R2 = { games: () => R_games(), signup: () => R_signup(), me: R_me, updates: R_updates, project: () => window.R_project(), press: () => window.R_press() };
 window.R2 = R2;
 const head = (eyebrow, title, lead) => `<div class="sect-h"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2>${lead ? `<p class="lead">${lead}</p>` : ""}</div></div>`;
 addEventListener("hashchange", () => { refreshWho(); const v = location.hash.slice(1).split("/")[0]; if (v === "updates" && $("#updpage")) { renderUpd(); window.scrollTo({ top: Math.max(0, $("#updpage").getBoundingClientRect().top + scrollY - 110), behavior: "smooth" }); } else if (R2[v]) route2(); });

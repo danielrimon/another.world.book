@@ -975,7 +975,7 @@ R.policy = () => `<div class="band"><div class="wrap policy">${head("עודכן 
 </div></div>`;
 
 /* ---------- ניתוב ---------- */
-const views = ["portal", "books", "games", "fire", "quiz", "quest", "me", "map", "trees", "storm", "author", "updates", "fonts", "policy", "contact", "project", "press"];
+const views = ["portal", "books", "games", "fire", "quiz", "quest", "me", "map", "trees", "storm", "author", "updates", "fonts", "policy", "contact", "project", "press", "signup"];
 const built = {};
 function route() {
   document.body.classList.remove("qnoscroll"); const mo = document.getElementById("qmapov"); if (mo) mo.classList.add("hide");
@@ -984,9 +984,10 @@ function route() {
   if (v === "kibbutz") { history.replaceState(null, "", "#map"); v = "map"; setTimeout(() => { const k = $("#citykib"); if (k) k.scrollIntoView({ behavior: "smooth" }); }, 300); }
   if (!views.includes(v)) v = "portal";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-  const nv = v === "fire" || v === "quiz" || v === "quest" || v === "me" ? "games" : v === "updates" ? "portal" : v === "project" ? "author" : v;
+  const nv = v === "fire" || v === "quiz" || v === "quest" || v === "me" || v === "signup" ? "games" : v === "updates" ? "portal" : v === "project" ? "author" : v;
   document.querySelectorAll("#navlinks a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + nv));
   document.querySelectorAll("#tabbar a").forEach(a => a.classList.toggle("on", a.dataset.v.split(" ").includes(v)));
+  { const other = { games: "signup", signup: "games" }[v]; if (other && $("#v-" + other)) $("#v-" + other).innerHTML = ""; }
   if (window.R2 && R2[v]) $("#v-" + v).innerHTML = R2[v]();
   else if (R[v] && (!built[v] || v === "portal")) { $("#v-" + v).innerHTML = R[v](); built[v] = 1;
     if (v === "map") showCity("aviv"); if (v === "trees") drawTree(curFam); }
