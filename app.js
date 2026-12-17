@@ -876,7 +876,7 @@ const FONTS = [
     t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: דרקון, מכשפה על מטאטא, חתול שחור, טירה, ינשוף, קלחת, ספר לחשים, ביצת דרקון ותיבת אוצר, וגם קווי עיטור לכותרות. משפחה של שלושה משקלים: דק, רגיל וחלול.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
   { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", ver: 3, styles: [["HalalLight", "דק"], ["Halal", "רגיל"], ["HalalBold", "עבה"]], sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
     t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים. משפחה של שלושה משקלים: דק, רגיל ועבה.", note: "" },
-  { id: "botany", fam: "Botany", n: "בוטני", en: "RFX Botany", ver: 4, free: "2026-12-18", sample: "גן הפרחים הנסתר", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013\uE020\uE021\uE022\uE023\uE024\uE025\uE040\uE041\uE042\uE043\uE044\uE045\uE046\uE047\uE048\uE049\uE04A\uE04B\uE050\uE051\uE052\uE053\uE054\uE055\uE056\uE057\uE058\uE059\uE05A",
+  { id: "botany", fam: "Botany", n: "בוטני", en: "RFX Botany", ver: 4, free: "2026-12-18", freeUntil: "2026-12-19", sample: "גן הפרחים הנסתר", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013\uE020\uE021\uE022\uE023\uE024\uE025\uE040\uE041\uE042\uE043\uE044\uE045\uE046\uE047\uE048\uE049\uE04A\uE04B\uE050\uE051\uE052\uE053\uE054\uE055\uE056\uE057\uE058\uE059\uE05A",
     t: "פונט פרחוני: אותיות עבריות עבות שבתוכן מסתתרים עלים, ענפים ופרחים קטנים, כמו גן נסתר בתוך כל אות. לכל אות סופית ארבע צורות נוספות – צורה שנייה, סלסול ארוך, לולאה וסלסול קטן – ובסמלים עיטורי פרחים, פרחים בודדים וקווי עיטור לכותרות ולהזמנות.", note: "" },
   { id: "romantasy", fam: "Romantasy", n: "רומנטזי", en: "RFX Romantasy", ver: 1, sample: "ליל הסער", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013",
     styles: [["Romantasy", "רגיל"], ["RomantasyColor", "זהב צבעוני"], ["RomantasyInit", "אותיות פתיחה"], ["RomantasyWood", "פתיחה בתחריט עץ"]],
@@ -886,23 +886,38 @@ window.FONTS = FONTS;
 R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "פונטים מקוריים בעיצובו של דניאל רימון, גופנים שעוצבו לאוהבי היצירה הספקולטיבית. תמצאו סוגים שונים המתאימים ליצירות פנטזיה, אימה, מדע בדיוני וכל מה שביניהם. נסו אותם עכשיו.")}
  <p style="margin:-6px 0 18px"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונטים</a></p>
  <section class="ftest card">
-  <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small>${f.free ? `<em class="ffree">חינם</em>` : ""}</button>`).join("")}</div>
+  <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small>${freeOn(f) ? `<em class="ffree">חינם</em>` : ""}</button>`).join("")}</div>
   <label class="fl" for="ftxt">כתבו כאן</label>
   <textarea id="ftxt" rows="2" dir="rtl" spellcheck="false" style="font-family:Kishuf">עולם אחר</textarea>
   <div class="fctl"><label>גודל <input type="range" id="fsize" min="24" max="160" value="72"> <output id="fsizeo">72</output></label>
    <div class="fcol" role="group" aria-label="צבע">${["#e8c27a", "#ffffff", "#ff8a3c", "#9ad0ff", "#c9a8ff"].map((c, i) => `<button type="button" data-c="${c}" style="--c:${c}" class="${i ? "" : "on"}" aria-label="צבע ${i + 1}"></button>`).join("")}</div>
    <button type="button" class="btn ghost" id="fclear">ניקוי</button></div>
  </section>
- ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}${f.free ? `<em class="ffree">חינם</em>` : ""}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
+ ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}${freeOn(f) ? `<em class="ffree">חינם</em>` : ""}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
   <p class="lead">${f.t}</p>${f.styles ? `<div class="fstyles" role="group" aria-label="סגנון">${f.styles.map(([fam, nm], i) => `<button type="button" data-fst="${fam}" data-ff="${f.id}" class="${fam === f.fam ? "on" : ""}" style="font-family:&quot;${fam}&quot;, &quot;${f.fam}&quot;">${nm}</button>`).join("")}</div>` : ""}${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
-  ${f.free ? freeBox(f) : `<p><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>`}
+  ${freeOn(f) ? freeBox(f) : `<p><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>`}
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
   <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${f.id === "romantasy" || f.id === "botany" ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>
   <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}"><span style="font-family:${f.fam}">${k}</span><small>${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}</small></button>`).join("")}</div></section>`).join("")}
  </div></div>`;
-const freeOpen = f => !!f.free && Date.now() >= new Date(f.free + "T00:00:00Z").getTime();
-const freeDate = f => f.free.split("-").reverse().slice(0, 2).map(Number).join(".");
-function freeBox(f) { return `<div class="ffreebox"><p><b>🎁 מתנה לקהילה:</b> הפונט "${f.n}" ${freeOpen(f) ? "פתוח" : `ייפתח ב־${freeDate(f)}`} להורדה בחינם לכל מי שנרשם לאתר עם מייל וסיסמה.</p><p>${freeOpen(f) ? `<a class="btn fire" href="#me">להורדה באזור האישי</a>` : `<button class="btn fire" type="button" disabled>ייפתח להורדה ב־${freeDate(f)}</button>`} <a class="btn ghost" href="#me">להרשמה לאתר</a></p><p class="note">הפונט מיועד לשימוש אישי ומסחרי לפי תנאי הרישיון שמצורף לקובץ. אין להעביר את הקובץ הלאה.</p></div>`; }
+/* תאריך היום לפי שעון ישראל (YYYY-MM-DD) */
+const ilDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+window.ilDay = ilDay;
+const freeOn = f => !!f.free && ilDay() <= (f.freeUntil || f.free);
+const freeOpen = f => freeOn(f) && ilDay() >= f.free;
+const freeDate = (f, k) => (k ? f[k] : f.free).split("-").reverse().slice(0, 2).map(Number).join(".");
+function freeBox(f) { return `<div class="ffreebox"><p><b>🎁 מתנה לקהילה:</b> הפונט "${f.n}" ${freeOpen(f) ? "פתוח" : `ייפתח ב־${freeDate(f)}`} להורדה בחינם לכל מי שנרשם לאתר עם מייל וסיסמה – עד ${freeDate(f, "freeUntil")} בלבד. אחר כך הוא יימכר בתשלום.</p><p>${freeOpen(f) ? `<a class="btn fire" href="#me">להורדה באזור האישי</a>` : `<button class="btn fire" type="button" disabled>ייפתח להורדה ב־${freeDate(f)}</button>`} <a class="btn ghost" href="#me">להרשמה לאתר</a></p><p class="note">הפונט מיועד לשימוש אישי ומסחרי לפי תנאי הרישיון שמצורף לקובץ. אין להעביר את הקובץ הלאה.</p></div>`; }
+/* חלונית בעמוד הבית: בוטני בחינם (עד 19.12), ויום ההולדת של דניאל ב־18.12 עם קונפטי */
+const BDAY = "2026-12-18";
+function confetti(box) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C = ["#ffcf5a", "#ff8a3c", "#7fd17f", "#9ad0ff", "#c9a8ff", "#ff6b8b"]; const w = document.createElement("div"); w.className = "confw"; w.setAttribute("aria-hidden", "true");
+  w.innerHTML = Array.from({ length: 110 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${C[i % C.length]};animation-delay:${(Math.random() * 2.5).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 2.4).toFixed(2)}s;transform:rotate(${Math.round(Math.random() * 360)}deg);width:${6 + Math.round(Math.random() * 6)}px"></i>`).join(""); box.appendChild(w); }
+function botanyPop() { const f = FONTS.find(x => x.id === "botany"), d = ilDay(); if (!f || !freeOn(f) || LS.get("botpop_" + d, false)) return; LS.set("botpop_" + d, true);
+  const bd = d === BDAY, open = freeOpen(f);
+  setTimeout(() => { openModal(`<div class="botpop${bd ? " bday" : ""}">${bd ? `<div class="eyebrow">🎂 18.12 · היום יום ההולדת של הסופר דניאל רימון</div><h1>תצטרפו לחגיגה!</h1><p class="lead">לכבוד יום ההולדת, דניאל מעניק מתנה לכל הקוראים: הפונט <b>"בוטני"</b> בחינם לכל מי שנרשם לאתר.</p>` : `<div class="eyebrow">🎁 מתנה לקהילה</div><h1>הפונט "בוטני" בחינם</h1><p class="lead">${open ? "הפונט פתוח עכשיו להורדה בחינם" : `ב־${freeDate(f)} ייפתח להורדה בחינם`} לכל מי שנרשם לאתר עם מייל וסיסמה.</p>`}
+    <div class="botsample" style="font-family:Botany">${f.sample}</div>
+    <p><b>רק עד ${freeDate(f, "freeUntil")}.</b> מ־20.12 הפונט יימכר בתשלום.</p>
+    <p class="botbtns"><a class="btn fire" href="#me" onclick="document.getElementById('modal').classList.add('hide')">${open ? "להרשמה ולהורדה" : "להרשמה לאתר"}</a><a class="btn ghost" href="#fonts" onclick="document.getElementById('modal').classList.add('hide')">לעמוד הפונט</a></p></div>`);
+    if (bd) confetti($("#mbody .botpop")); }, 600); }
 window.freeFonts = () => FONTS.filter(freeOpen).map(f => f.id);
 let curFont = "kishuf";
 const setFont = id => { curFont = id; document.querySelectorAll(".fsec").forEach(x => x.classList.toggle("hide", x.id !== "fs-" + id)); const f = FONTS.find(x => x.id === id); document.querySelectorAll(".fntabs button").forEach(b => { b.classList.toggle("on", b.dataset.f === id); b.setAttribute("aria-selected", b.dataset.f === id); }); const t = $("#ftxt"); if (t) t.style.fontFamily = f.fam; };
@@ -986,7 +1001,8 @@ function route() {
     openModal(`<div style="text-align:center;padding:10px"><div class="eyebrow">השער נפתח</div><h1 style="color:var(--gold);font-size:clamp(40px,7vw,70px)">ברוכים הבאים לעולם אחר</h1>
      <p class="lead" style="margin:14px auto">"היה אמיץ, בטוח ומאמין." מכאן אפשר לחקור את מדינת ישראל החדשה, לבחור דמות, לשחק בטקס האש ולהתחרות בחידון של ליידי אוב.</p>
      <button class="btn fire" onclick="document.getElementById('modal').classList.add('hide')">להיכנס</button></div>`);
-  }
+  }  else if (v === "portal") botanyPop();
+
 }
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]"); if (o) $("#bk-" + o.dataset.open).classList.toggle("open");

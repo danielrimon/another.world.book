@@ -286,7 +286,7 @@ async function loadMember() {
   box.innerHTML = `<div class="ph2"><h3>הפונטים שלי</h3><div class="note">${gx("מחובר")} כ־<b dir="ltr">${esc(mail)}</b> · <button class="plink" type="button" data-mb="out">יציאה</button></div></div><div id="mb_fonts"><p class="note">טוען...</p></div>`;
   const out = $("#mb_fonts");
   try { const my = [...new Set([...(window.freeFonts ? freeFonts() : []), ...(await FBA.myFonts().catch(() => []))])];
-    if (!my.length) { out.innerHTML = `<p>עדיין אין פונטים להורדה. אחרי רכישה, דניאל יפתח לך את ההורדה כאן. ב־18.12 ייפתח כאן גם הפונט "בוטני" במתנה. <a href="#fonts">לעמוד הפונטים</a></p>`; return; }
+    if (!my.length) { out.innerHTML = `<p>עדיין אין פונטים להורדה. אחרי רכישה, דניאל יפתח לך את ההורדה כאן.${window.ilDay && ilDay() < "2026-12-18" ? ' ב־18.12 ייפתח כאן גם הפונט "בוטני" במתנה, עד 19.12.' : ""} <a href="#fonts">לעמוד הפונטים</a></p>`; return; }
     const L = await Promise.all(my.map(async id => [id, await FBA.index(id).catch(() => [])]));
     out.innerHTML = L.map(([id, files]) => `<div class="mbfont"><b style="font-family:${esc(((window.FONTS || []).find(f => f.id === id) || {}).fam || "inherit")}">${esc(fontName(id))}</b><div>${files.length ? files.map(f => `<button class="btn ghost" type="button" data-mbdl="${esc(f.id)}" data-mbname="${esc(f.name)}" data-mbch="${f.chunks || 1}">⬇ ${esc(f.name)} <small>${kb(f.size)}</small></button>`).join("") : `<span class="note">הקבצים יעלו בקרוב.</span>`}</div></div>`).join("")
       + `<p class="note">הפונטים מיועדים לשימוש האישי שלך לפי תנאי הרישיון. אין להעביר את הקבצים הלאה.</p>`;

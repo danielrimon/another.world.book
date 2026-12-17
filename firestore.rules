@@ -3,10 +3,11 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function owner() { return request.auth != null && request.auth.uid == "UYBoSTxEuCSmcaG7Dn8S7k0P2Kn2"; }
     function self(id) { return request.auth != null && request.auth.uid == id; }
-    /* פונט חינמי: פתוח לכל מי שנרשם במייל וסיסמה, מהתאריך שנקבע */
+    /* פונט חינמי: פתוח לכל מי שנרשם במייל וסיסמה, מ־18.12 00:00 עד 19.12 23:59 שעון ישראל */
     function free(fid) {
       return request.auth != null && fid == "botany"
-        && request.time >= timestamp.date(2026, 12, 18)
+        && request.time >= timestamp.date(2026, 12, 17) + duration.value(22, "h")
+        && request.time < timestamp.date(2026, 12, 19) + duration.value(22, "h")
         && exists(/databases/$(database)/documents/members/$(request.auth.uid));
     }
     function granted(fid) {

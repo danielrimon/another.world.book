@@ -183,7 +183,7 @@ const LOY = { zih_kochav: ["משפחת כוכב", "zih"], zih_kai: ["משפחת 
 const LOYG = { zih: "צי\"ח", reb: "המורדים", pir: "שודדי הים", city: "הערים" };
 const loyTotal = () => Object.values(st.loy || {}).reduce((a, b) => a + Math.max(0, b), 0);
 const addLoy = (o, quiet) => { if (!o) return; st.loy = st.loy || {}; const msg = []; Object.entries(o).forEach(([k, v]) => { if (!LOY[k] || !v) return; st.loy[k] = (st.loy[k] || 0) + v; msg.push(`${v > 0 ? "+" : ""}${v} ${LOY[k][0]}`); }); save(); if (msg.length && !quiet && window.toast) toast("💎", "נאמנות", msg.join(" · ")); };
-const QCAT = { army: "משימות צבא", city: "שומרי העיר", rebels: "משימות מורדים", religion: "דת ואמונה", messengers: "משימות שליחים", invest: "משימות חקירה", secret: "משימות סודיות" };
+const QCAT = { work: "עבודות בשכר", army: "משימות צבא", city: "שומרי העיר", rebels: "משימות מורדים", religion: "דת ואמונה", messengers: "משימות שליחים", invest: "משימות חקירה", secret: "משימות סודיות" };
 const catOf = t => t.cat || ((t.letter || /^l_/.test(t.item || "")) ? "messengers" : ["oslo", "rebel", "almog"].includes(t.npc) ? "army" : ["guard", "robe"].includes(t.npc) ? "city" : ["dorian", "smug", "lucia"].includes(t.npc) ? "rebels" : (["spirit", "wind", "storm", "water", "parade"].includes(t.npc) || /temple/.test(t.at)) ? "religion" : (t.type === "branch" || ["pirate", "ruler", "delinda"].includes(t.npc)) ? "secret" : "invest");
 const cityOf = t => (SPOT[t.at] || {}).at;
 const loyOf = t => { if (t.loy) return t.loy; const c = catOf(t), city = cityOf(t);
@@ -579,6 +579,48 @@ const TASKS = [
   { id: "pb_split", ch: 2, at: "ta_canals", npc: "pirate", n: "חצי־חצי", type: "pay", cost: 250, coinOnly: 1, req: ["pb_bank"], pts: 30, bonus: 1, item: "pirates", cat: "secret", loy: { pirates: 3 },
     pre: ["(השודד פושט יד.) 250. כמו שסיכמנו."],
     post: ["שודד שעומד במילה שלו. נדיר.", "קח את הסמל שלנו. מי שנושא אותו – הנמל פתוח בפניו."] },
+  /* ===== עבודות בשכר – אחרי החוב בבנק הכחול. עבודה חוזרת (rep) נפתחת שוב אחרי משימה אחרת ===== */
+  { id: "w_bank", ch: 3, at: "ta_bank", npc: "clerk", n: "ספירת מטבעות", type: "code", req: ["b_clerk"], rep: 6, gap: 0, pts: 10, bonus: 1, coins: 40, cat: "work",
+    pre: ["(הפקיד מצביע על ערימת שקים.) רוצה להוריד מהחוב? הבנק תמיד צריך עוד מישהו שיספור.", "כל שק שתספור נכון – 40 שקלים חזקים ישר לחשבון שלך."],
+    gen: () => { const a = 2 + RND(7), b = [5, 10, 20, 25][RND(4)], c = 1 + RND(9); return { q: `בשק יש ${a} שקיות של ${b} שקלים חזקים, ועוד ${c} מטבעות בודדים של שקל אחד. כמה שקלים יש בשק?`, ans: String(a * b + c), hint: `מכפילים ${a} ב־${b}, ואז מוסיפים ${c}.` }; },
+    post: ["(הפקיד רושם בספר.) מדויק. 40 שקלים עברו לחשבון שלך. יש עוד שקים, אם תרצה."] },
+  { id: "w_docks", ch: 3, at: "ta_docks", npc: "almog", n: "פריקת מטען", type: "find", req: ["b_clerk"], rep: 5, gap: 1, pts: 15, bonus: 1, coins: 50, cat: "work",
+    pre: ["(אלמוג קאי קדם בודק רשימה.) ספינה נכנסה הלילה, והסבלים שלי עסוקים. אני משלם 50 שקלים חזקים למי שמוצא את המכולה הנכונה בפעם הראשונה."],
+    gen: () => { const R = [["שהמספר שלה מתחלק ב־7", n => n % 7 === 0], ["שהמספר שלה אי־זוגי וגדול מ־60", n => n % 2 === 1 && n > 60], ["שסכום הספרות שלה הוא 10", n => Math.floor(n / 10) + n % 10 === 10], ["שהמספר שלה זוגי וקטן מ־30", n => n % 2 === 0 && n < 30]][RND(4)];
+      const all = Array.from({ length: 89 }, (_, i) => i + 11), yes = all.filter(R[1]), no = shuffle(all.filter(n => !R[1](n))).slice(0, 5), ok = yes[RND(yes.length)], tiles = shuffle(no.concat(ok)).map(String);
+      return { q: `המטען שלי במכולה ${R[0]}. איזו מכולה לפתוח?`, tiles, ans: tiles.indexOf(String(ok)), hint: `רק מכולה אחת היא כזאת: ${R[0]}.` }; },
+    post: ["(הוא מסמן וי ברשימה וזורק לך שק קטן.) 50. ואם תחזור מחר – תמיד יש עוד ספינה."] },
+  { id: "w_inn", ch: 3, at: "ta_inn", npc: "innkeeper", n: "משמרת בפונדק", type: "choice", req: ["b_clerk"], rep: 5, gap: 1, pts: 10, bonus: 1, coins: 35, cat: "work",
+    pre: ["(בעלת הפונדק מנגבת כוס.) הנערה שלי חולה, והפונדק מלא. תגיש, תגבה כסף – ותקבל 35 שקלים חזקים למשמרת.", "רק אל תטעה בחשבון. לקוחות של נמל לא סולחים."],
+    gen: () => { const F = shuffle([["apple", 8], ["jam", 25], ["pear", 8], ["bananas", 12], ["carrot", 6], ["candle", 15]]).slice(0, 2), q1 = 1 + RND(3), q2 = 1 + RND(2), sum = F[0][1] * q1 + F[1][1] * q2;
+      const nm = k => Q_ITEMS[k].n, o = [sum, sum + 5, sum - 4, sum + 10].filter((v, i, s) => v > 0 && s.indexOf(v) === i);
+      return { q: `שולחן ליד האח הזמין ${q1} × ${nm(F[0][0])} (${F[0][1]} שקלים ליחידה) ו־${q2} × ${nm(F[1][0])} (${F[1][1]} שקלים ליחידה). כמה לגבות?`, opts: o.map(v => v + " שקלים חזקים") }; },
+    post: ["(היא סופרת את הקופה ומהנהנת.) לא חסר אף מטבע. הנה החלק שלך."] },
+  { id: "w_solta", ch: 3, at: "ta_solta", npc: "merchant", n: "לסדר את הדוכן", type: "order", req: ["b_clerk"], rep: 5, gap: 1, pts: 10, bonus: 1, coins: 30, cat: "work",
+    pre: ["(הסוחר משוק הבשר מנגב את הידיים בסינר.) אני צריך מישהו שיסדר לי את הסחורה לפני המכירה הפומבית. 30 שקלים חזקים לסידור."],
+    gen: () => { const L = shuffle(Object.keys(PRICE).filter(k => Q_ITEMS[k] && PRICE[k] <= 60)).reduce((o, k) => (o.length < 4 && !o.some(x => PRICE[x] === PRICE[k]) ? o.concat(k) : o), []).sort((x, y) => PRICE[x] - PRICE[y]);
+      return { q: `סדרו מהזול ליקר: ${shuffle(L.slice()).map(k => `${Q_ITEMS[k].n} (${PRICE[k]})`).join(", ")}`, items: L.map(k => Q_ITEMS[k].n) }; },
+    post: ["יפה. ככה הקונים רואים קודם את המציאות. קח את השכר שלך."] },
+  { id: "w_library", ch: 3, at: "ta_library", npc: "ruler", n: "לשחזר ספרים רטובים", type: "code", req: ["b_clerk"], rep: 4, gap: 1, pts: 15, bonus: 1, coins: 45, cat: "work",
+    pre: ["(בן השליטים מרים ספר שנוטפים ממנו מים.) המים של הספרייה הרסו לי כמה עמודים. אני משלם 45 שקלים חזקים למי שמשחזר את מספרי העמודים שנמחקו."],
+    gen: () => { const s = 3 + RND(40), d = 2 + RND(9), L = [0, 1, 2, 3, 4].map(i => s + d * i), m = 1 + RND(3); return { q: `מספרי העמודים בפרק: ${L.map((v, i) => i === m ? "?" : v).join(", ")}. איזה מספר נמחק?`, ans: String(L[m]), hint: `ההפרש בין כל שני עמודים הוא ${d}.` }; },
+    post: ["(הוא מחייך.) לא ציפיתי שמישהו מהדרכים יידע לספור. הנה השכר."] },
+  { id: "w_stav", ch: 3, at: "s_market", npc: "stavm", n: "סיפורים בשוק", type: "bookq", req: ["b_clerk"], rep: 4, gap: 1, pts: 15, bonus: 1, coins: 35, cat: "work",
+    pre: ["(הסוחרת החדשה מסדרת סלים בין גזעי עצי המלח.) הקונים שלי אוהבים סיפורים. מי שעונה נכון על שאלה – אני משלמת לו 35 שקלים חזקים, והוא מספר אותה ליד הדוכן."],
+    alt: { q: "איזו עיר לעולם אינה נמצאת במקום אחד?", opts: ["תל־משווה", "תל־חורף", "תל־סתיו", "תל־קיץ"] },
+    post: ["(היא מניחה שקלים בכף ידך.) הנה. ותחזור – תמיד יש קונים חדשים."] },
+  { id: "w_camp", ch: 3, at: "s_camp", npc: "oslo", n: "אימון טירונים", type: "timed", req: ["b_clerk"], rep: 3, gap: 2, pts: 20, bonus: 1, coins: 60, cat: "work", again: "אוסלו מחכה שתנסה שוב.",
+    pre: ["(אוסלו זילברבך עומד מול שורת טירונים.) הטירונים שלי צריכים לשמוע שאלות מהר, כמו בקרב. ארבע שאלות, ושלוש תשובות נכונות לפחות.", "תעמוד במבחן – 60 שקלים חזקים."],
+    gen: () => { const rk = ["fire", "sand", "salt"].filter(k => window.hasRead && hasRead(k)), pool = (window.QBANK || []).filter(x => (x[0] === "world" || rk.includes(x[0])) && x[1] !== "hard"); return { qs: shuffle(pool).slice(0, 4).map(x => [x[2], x[3]]) }; },
+    post: ["(אוסלו מהנהן אל הטירונים.) ככה עונים. קח את השכר שלך."] },
+  { id: "w_cargo", ch: 3, at: "ta_docks", npc: "almog", n: "ארגז חסר", type: "give", want: "crate", req: ["b_clerk"], pts: 20, bonus: 1, coins: 120, cat: "work", loy: { zih_kai: 1 },
+    pre: ["(אלמוג מקלל בשקט.) ארגז אספקה אחד נעלם מהמשלוח. אם תמצא לי ארגז אספקה – אשלם 120 שקלים חזקים, ולא אשאל מאיפה."],
+    post: ["(הוא בודק את החותם ומחייך.) לא אשאל. כמו שהבטחתי. 120 שקלים חזקים."] },
+  { id: "w_syrup", ch: 3, at: "ta_inn", npc: "innkeeper", n: "אורח מתל־משווה", type: "give", want: "syrup", req: ["b_clerk"], pts: 20, bonus: 1, coins: 90, cat: "work",
+    pre: ["(בעלת הפונדק לוחשת.) יש לי אורח מתל־משווה, והוא מבקש סירופ מהבית. אין לי אף בקבוק.", "אם תביא לי בקבוק סירופ – 90 שקלים חזקים. הוא משלם כפול."],
+    post: ["(היא מחביאה את הבקבוק מתחת לדלפק.) אתה מציל לי את הערב. הנה."] },
+  { id: "w_temple", ch: 3, at: "ta_temple", npc: "wind", n: "לנקות את המים", type: "talk", req: ["b_clerk"], pts: 15, bonus: 1, coins: 40, cat: "work", loy: { city_aviv: 1 },
+    pre: ["(איש הרוח מצביע על המים הטהורים שמציפים את המקדש.) עלים וענפים נסחפו לכאן בלילה. המקדש משלם 40 שקלים חזקים למי שמנקה בשקט ובכבוד.", "(אתה עובד שעה ארוכה במים הקרים, עד שהם צלולים שוב.)", "המים נקיים. הרוח רואה. קח את השכר."] },
   /* ===== הבנק הכחול (פרק ד׳) ===== */
   { id: "b_call", ch: 3, at: "ta_gate", npc: "guard", n: "זימון לבנק", type: "talk", pts: 15, cat: "city",
     pre: ["(שומר כחול חוסם את דרכך.) אתה. הבנק הכחול מזמן אותך – מיד.", "עד שלא תדבר עם הפקיד, אף אחד בעיר לא יעבוד איתך. אלה ההוראות."] },
@@ -840,7 +882,10 @@ const inside = sid => { const S = SPOT[sid]; return S && ACCESS[S.at] && !S.gate
 const canSee = t => { const k = inside(t.at); if (k && !canEnter(k)) return false; if (t.out && canEnter(t.out)) return false; if (t.flag && !(st.flags || {})[t.flag]) return false; if ((t.noflags || []).some(f => (st.flags || {})[f])) return false; if (t.inf !== undefined && informed() !== !!t.inf) return false; if (t.av && !t.av.includes(avId())) return false; return true; };
 const informed = () => ["honest", "inf_robe", "inf_mask", "al_snitch"].some(f => (st.flags || {})[f]);
 const frozen = t => { if (st.ch === 3 && !st.done.b_clerk && !st.fin) return !["b_call", "b_clerk"].includes(t.id); if (st.debtLock) return t.at !== "ta_bank"; return false; };
-const avail = t => t.ch <= st.ch && !st.done[t.id] && (t.req || []).every(r => st.done[r]) && canSee(t) && !frozen(t);
+const repLeft = t => t.rep ? t.rep - ((st.rep || {})[t.id] || 0) : 0;
+const repReady = t => !t.rep || (repLeft(t) > 0 && (st.workN || 0) >= ((st.repAt || {})[t.id] ?? -99) + 1 + (t.gap || 0));
+const avail = t => t.ch <= st.ch && !st.done[t.id] && repReady(t) && (t.req || []).every(r => st.done[r]) && canSee(t) && !frozen(t);
+const RND = n => Math.floor(Math.random() * n);
 /* חוב בבנק הכחול */
 const canSpend = n => st.debtOn ? true : (st.coins || 0) >= n;
 const debtCheck = () => { if (!st.debtOn) return; if ((st.coins || 0) >= 0) { st.debtOn = 0; st.debtLock = 0; save(); window.toast && toast("🏦", "החוב הוסדר", "החשבון שלך בבנק הכחול חזר לאפס."); return; } if (!st.debtLock && st.coins <= st.debtBase - 500) { st.debtLock = 1; save(); window.toast && toast("🏦", "שומר מחכה לך", "המינוס שלך הגיע ל־500 נוספים. עליך לחזור לבנק הכחול."); } else if (st.debtLock && st.coins > st.debtBase - 450) { st.debtLock = 0; save(); window.toast && toast("🏦", "הבנק משחרר אותך", "אפשר להמשיך במסע."); } };
@@ -1040,7 +1085,7 @@ function finish(t, ok, gained) {
   const P = PK(); gained = Math.round(gained * (P.all || 1) * (t.type === "code" ? P.code || 1 : 1) * (t.type === "bookq" ? P.book || 1 : 1) * (["c_mask", "c_spirit"].includes(t.id) ? P.parade || 1 : 1));
   const broken = t.letter && (st.opened || {})[t.want];
   const coin = Math.round((t.coins || 0) * (broken ? .5 : 1)) + (P.coinEach || 0); if (broken) window.toast && toast("✉️", "החותם היה שבור", "המקבל שם לב – קיבלת רק חצי שכר."); st.coins = (st.coins || 0) + coin; t._coin = coin;
-  st.done[t.id] = 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save(); addLoy(loyOf(t)); if (t.setFlag) { st.flags = st.flags || {}; st.flags[t.setFlag] = 1; save(); } if (t.onDone && DONE[t.onDone]) DONE[t.onDone](t); debtCheck();
+  if (t.rep) { st.rep = st.rep || {}; st.rep[t.id] = (st.rep[t.id] || 0) + 1; st.repAt = st.repAt || {}; st.repAt[t.id] = st.workN || 0; } else st.done[t.id] = 1; st.workN = (st.workN || 0) + 1; st.pts += gained; if (t.item) st.items[t.item] = 1; (t.extra || []).forEach(k => { st.items[k] = 1; delete st.gave[k]; }); if (t.clue) addClue(t.id, t.clue); save(); addLoy(loyOf(t)); if (t.setFlag) { st.flags = st.flags || {}; st.flags[t.setFlag] = 1; save(); } if (t.onDone && DONE[t.onDone]) DONE[t.onDone](t); debtCheck();
   if (window.SND) SND.fx.win();
   const after = () => {
     if (t.item) { const it = Q_ITEMS[t.item]; reward(`<div class="qgot">${itemPic(t.item, "qbig")}<div><div class="eyebrow">נוסף לתרמיל</div><h3>${esc(it.n)}</h3><p>${esc(it.t)}</p>${t._coin ? `<p class="qplus">+${t._coin} שקלים חזקים</p>` : ""}</div></div>`); }
@@ -1088,6 +1133,7 @@ const DONE = {
   hodpay: t => { if (st.debtOn || (st.coins || 0) < 0) { st.coins = Math.max(0, st.coins || 0); st.debtOn = 0; st.debtLock = 0; t._coin = 0; window.toast && toast("⭐", "הוד כוכב סגר את החוב", "החשבון שלך בבנק הכחול נקי."); } else { st.coins = (st.coins || 0) + 250; t._coin = 250; } save(); hud(); }
 };
 function play(t) {
+  if (t.gen) Object.assign(t, t.gen());
   let tries = 0, hints = 0, forgiven = 0; const P = PK();
   const miss = () => { if (P.forgive && !forgiven) { forgiven = 1; return; } tries++; setTimeout(offerForget, 0); };
   const offerForget = () => { if (!has("oblivion") || $("#qforget") || !tries) return; const f = $("#qfb"); if (!f) return;
@@ -1167,7 +1213,7 @@ function play(t) {
     };
     const nx = () => { i++; if (i < qs.length) return ask(); clearInterval(timer);
       if (right >= 3) finish(t, true, Math.round(t.pts * right / qs.length));
-      else { $("#qscene").innerHTML = `<div class="qreward"><h3>${right} מתוך ${qs.length}</h3><p>צריך לפחות 3 תשובות נכונות. הלוחמת מחכה שתנסה שוב.</p><button class="btn fire" id="qagain">עוד ניסיון</button></div>`; $("#qagain").onclick = () => play(t); } };
+      else { $("#qscene").innerHTML = `<div class="qreward"><h3>${right} מתוך ${qs.length}</h3><p>צריך לפחות 3 תשובות נכונות. ${esc(t.again || "הלוחמת מחכה שתנסה שוב.")}</p><button class="btn fire" id="qagain">עוד ניסיון</button></div>`; $("#qagain").onclick = () => play(t); } };
     ask();
   }
   if (t.type === "pay") {
@@ -1298,7 +1344,7 @@ function journal() {
   const chip = (grp, v, label) => `<button type="button" class="qjchip${JF[grp] === v ? " on" : ""}" data-jg="${grp}" data-jv="${v}">${label}</button>`;
   const cards = () => { const L = open.filter(t => (JF.kind === "all" || (JF.kind === "main") === !t.bonus) && (JF.cat === "all" || catOf(t) === JF.cat) && (JF.city === "all" || cityOf(t) === JF.city));
     const stt = t => st.done[t.id] ? "ok" : avail(t) ? "now" : "wait";
-    return L.length ? `<div class="qjcards">${L.sort((x, y) => ({ now: 0, wait: 1, ok: 2 })[stt(x)] - ({ now: 0, wait: 1, ok: 2 })[stt(y)]).map(t => `<div class="qjcard ${stt(t)}"><div class="qjst">${st.done[t.id] ? "✓ בוצעה" : avail(t) ? "◆ פתוחה" : "· עוד לא נפתחה"}</div><b>${esc(t.n)}</b><small>📍 ${esc(MAPLOC[cityOf(t)] ? MAPLOC[cityOf(t)].n : "")} · ${esc(SPOT[t.at].n)}</small><div class="qjtags"><span>${t.bonus ? "צדדית" : "עיקרית"}</span><span>${QCAT[catOf(t)]}</span>${t.npc && NPC[t.npc] ? `<span>${esc(NPC[t.npc].n)}</span>` : ""}</div></div>`).join("")}</div>` : `<p class="note">אין משימות שמתאימות לסינון.</p>`; };
+    return L.length ? `<div class="qjcards">${L.sort((x, y) => ({ now: 0, wait: 1, ok: 2 })[stt(x)] - ({ now: 0, wait: 1, ok: 2 })[stt(y)]).map(t => `<div class="qjcard ${stt(t)}"><div class="qjst">${st.done[t.id] ? "✓ בוצעה" : avail(t) ? "◆ פתוחה" : t.rep && (st.rep || {})[t.id] ? (repLeft(t) > 0 ? "⏳ תיפתח שוב אחרי משימה אחרת" : "✓ הושלמה") : "· עוד לא נפתחה"}${t.rep ? ` · ${(st.rep || {})[t.id] || 0}/${t.rep}` : ""}</div><b>${esc(t.n)}</b><small>📍 ${esc(MAPLOC[cityOf(t)] ? MAPLOC[cityOf(t)].n : "")} · ${esc(SPOT[t.at].n)}</small><div class="qjtags"><span>${t.bonus ? "צדדית" : "עיקרית"}</span><span>${QCAT[catOf(t)]}</span>${t.npc && NPC[t.npc] ? `<span>${esc(NPC[t.npc].n)}</span>` : ""}</div></div>`).join("")}</div>` : `<p class="note">אין משימות שמתאימות לסינון.</p>`; };
   const clueGroups = () => { const G = { prophecy: ["🔮 נבואות", []], rumor: ["👂 שמועות", []], info: ["🔎 מידע וחקירה", []], secret: ["🗝 סודות", []] };
     st.clues.forEach(c => { const k = /^r_/.test(c.id) ? "rumor" : /נבואה|האבנים/.test(c.t) ? "prophecy" : (tk(c.id) && catOf(tk(c.id)) === "secret") ? "secret" : "info"; G[k][1].push(c); });
     return Object.values(G).filter(g => g[1].length).map(g => `<div class="qjinfo"><h4>${g[0]} <small>(${g[1].length})</small></h4><ul>${g[1].map(c => `<li>${esc(c.t)}</li>`).join("")}</ul></div>`).join("") || `<p class="note">עוד לא גילית כלום. דברו עם דמויות והקשיבו לשמועות.</p>`; };
