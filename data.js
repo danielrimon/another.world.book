@@ -216,18 +216,19 @@ window.ARMORY = [
 
 /* תמונות אמיתיות לדמויות (אם יש): "שם מלא": "img/קובץ.jpg" */
 window.PORTRAITS = {
-  "קלריס רודניק": "img/p_claris.jpg",
-  "הרוח הסוערת": "img/p_storm.jpg",
-  "דלינדה": "img/p_delinda.jpg",
+  "קלריס רודניק": "img/npc/clarice.jpg",
+  "הרוח הסוערת": "img/av/storm.jpg",
+  "דלינדה": "img/av/delinda.jpg",
   "קונלי": "img/p_konli.jpg",
   "גורי הינדל": "img/p_konli.jpg",
-  "אוסלו זילברבך": "img/p_oslo.jpg",
-  "אליעד גריטלין": "img/p_eliad.jpg",
+  "אוסלו זילברבך": "img/npc/oslo.jpg",
+  "אליעד גריטלין": "img/npc/eliad.jpg",
   "אלמוג קאי קדם": "img/npc/almog.jpg",
   "הוד כוכב": "img/npc/hod.jpg",
-  "זאב רודניק": "img/npc/zeev.jpg"
+  "זאב רודניק": "img/npc/zeev.jpg",
+  "דובה מילק": "img/npc/dova.jpg"
 };
-window.PORTRAITS_FULL = { "קלריס רודניק": "img/p_claris_full.jpg", "הרוח הסוערת": "img/p_storm_full.jpg", "דלינדה": "img/p_delinda_full.jpg", "קונלי": "img/p_konli_full.jpg", "גורי הינדל": "img/p_konli_full.jpg", "אוסלו זילברבך": "img/p_oslo_full.jpg", "אליעד גריטלין": "img/p_eliad_full.jpg" };
+window.PORTRAITS_FULL = { "קונלי": "img/p_konli_full.jpg", "גורי הינדל": "img/p_konli_full.jpg" };
 
 window.MAIN_CHARS = [
   { n: "קונלי", role: "גיבור הסדרה", t: "חניך מקיבוץ עין־נחלים שחיכה כל חייו לטקס האש – עד שגילה, בשבוע האחרון לפני הטקס, שהעולם שלו אינו כפי שלימדו אותו. מאז הוא במנוסה: שורד בתל־אביב בחסותו של אתגר, ומסתתר מאחורי הזהות הבדויה \"גורי הינדל\". בחלומותיו הוא שומע קול הלוחש לו – \"הזדמנות אחרונה לגאולה\".", c: "#d9772b" },

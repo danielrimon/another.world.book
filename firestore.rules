@@ -3,8 +3,14 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function owner() { return request.auth != null && request.auth.uid == "UYBoSTxEuCSmcaG7Dn8S7k0P2Kn2"; }
     function self(id) { return request.auth != null && request.auth.uid == id; }
+    /* פונט חינמי: פתוח לכל מי שנרשם במייל וסיסמה, מהתאריך שנקבע */
+    function free(fid) {
+      return request.auth != null && fid == "botany"
+        && request.time >= timestamp.date(2026, 12, 18)
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
     function granted(fid) {
-      return request.auth != null
+      return free(fid) || request.auth != null
         && exists(/databases/$(database)/documents/grants/$(request.auth.uid))
         && fid in get(/databases/$(database)/documents/grants/$(request.auth.uid)).data.fonts;
     }

@@ -285,8 +285,8 @@ async function loadMember() {
     <p class="note" id="mb_err"></p><p class="note">הסיסמה לפחות 6 תווים. ההתקדמות במשחקים נשמרת גם אחרי ההרשמה.</p></form>`; return; }
   box.innerHTML = `<div class="ph2"><h3>הפונטים שלי</h3><div class="note">${gx("מחובר")} כ־<b dir="ltr">${esc(mail)}</b> · <button class="plink" type="button" data-mb="out">יציאה</button></div></div><div id="mb_fonts"><p class="note">טוען...</p></div>`;
   const out = $("#mb_fonts");
-  try { const my = await FBA.myFonts();
-    if (!my.length) { out.innerHTML = `<p>עדיין אין פונטים להורדה. אחרי רכישה, דניאל יפתח לך את ההורדה כאן. <a href="#fonts">לעמוד הפונטים</a></p>`; return; }
+  try { const my = [...new Set([...(window.freeFonts ? freeFonts() : []), ...(await FBA.myFonts().catch(() => []))])];
+    if (!my.length) { out.innerHTML = `<p>עדיין אין פונטים להורדה. אחרי רכישה, דניאל יפתח לך את ההורדה כאן. ב־18.12 ייפתח כאן גם הפונט "בוטני" במתנה. <a href="#fonts">לעמוד הפונטים</a></p>`; return; }
     const L = await Promise.all(my.map(async id => [id, await FBA.index(id).catch(() => [])]));
     out.innerHTML = L.map(([id, files]) => `<div class="mbfont"><b style="font-family:${esc(((window.FONTS || []).find(f => f.id === id) || {}).fam || "inherit")}">${esc(fontName(id))}</b><div>${files.length ? files.map(f => `<button class="btn ghost" type="button" data-mbdl="${esc(f.id)}" data-mbname="${esc(f.name)}" data-mbch="${f.chunks || 1}">⬇ ${esc(f.name)} <small>${kb(f.size)}</small></button>`).join("") : `<span class="note">הקבצים יעלו בקרוב.</span>`}</div></div>`).join("")
       + `<p class="note">הפונטים מיועדים לשימוש האישי שלך לפי תנאי הרישיון. אין להעביר את הקבצים הלאה.</p>`;
@@ -431,6 +431,8 @@ document.addEventListener("click", e => { const r = e.target.closest("[data-play
 
 /* ---------- עדכונים ---------- */
 let UPD = [], updAssets = null, UPD_HID = [];
+/* מקטין תמונה לפני העלאה (עד 900 פיקסלים), כדי שעדכון עם כמה תמונות לא יחרוג מהמגבלה */
+const imgSmall = f => new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b ? new File([b], (f.name || "img").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.78); }; im.onerror = () => res(f); im.src = u; });
 const ytId = u => (String(u).match(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,15})/) || [])[1];
 const safeUrl = u => /^(https:\/\/[^\s"'<>]+|#[\w\/-]+)$/.test(u || "") ? u : "";
 const safeImg = u => /^(https:\/\/[^\s"'<>]+|\/_blob\/[\w-]+|img\/[\w\/.-]+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+)$/.test(u || "") ? u : "";
@@ -450,7 +452,10 @@ const updBody = t => String(t || "").split(/\n/).reduce((o, line) => { const L =
 const updPlain = t => String(t || "").split(/\n/).filter(l => !/^##/.test(l.trim())).join(" ").replace(/\s+/g, " ").trim();
 const SITE = "https://danielrimon.github.io/another.world.book/";
 const SOCIAL = { facebook: (window.AUTHOR || {}).facebook || "", instagram: (window.AUTHOR || {}).instagram || "", whatsapp: "https://wa.me/972502024864" }; /* קישורים לעמודים הרשמיים */
-const UPP = 10; let UQ = "", UTAG = "", UPAGE = 0;
+const UPP = 8; let UQ = "", UTAG = "", UPAGE = 0, UMON = "";
+const uMon = u => String(u.at || u.date || "").slice(0, 7);
+const monName = m => { const [y, mo] = m.split("-"); return mo ? HMON[+mo - 1] + " " + y : m; };
+const uGal = u => (Array.isArray(u.gallery) ? u.gallery : []).map(safeImg).filter(Boolean).slice(0, 5);
 const uTags = u => (Array.isArray(u.tags) ? u.tags : String(u.tags || "").split(",")).map(s => String(s).trim()).filter(Boolean).slice(0, 8);
 const uMatch = u => (!UTAG || uTags(u).includes(UTAG)) && (!UQ || (u.title + " " + updPlain(u.text) + " " + uTags(u).join(" ")).toLowerCase().includes(UQ.toLowerCase()));
 const tagChips = u => uTags(u).length ? `<div class="utags">${uTags(u).map(t => `<button type="button" class="utag${t === UTAG ? " on" : ""}" data-utag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : "";
@@ -467,6 +472,7 @@ const updCard = (u, adm, short) => { const y = ytId(u.video), img = safeImg(u.im
   return `<article class="upd full" id="upd-${esc(k)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" data-zoom="${esc(img)}">` : ""}${y ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${esc(u.title)}" loading="lazy" allowfullscreen></iframe></div>` : ""}
    <div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3>${tagChips(u)}<div class="utext">${updBody(u.text)}</div>
    ${link ? `<a class="btn ghost" href="${esc(link)}"${link[0] === "#" ? "" : ' target="_blank" rel="noopener"'}>${esc(u.linkText || "לקישור")}</a>` : ""}${!y && safeUrl(u.video) ? ` <a class="btn ghost" href="${esc(safeUrl(u.video))}" target="_blank" rel="noopener">▶ לסרטון</a>` : ""}
+   ${uGal(u).length ? `<div class="ugal">${uGal(u).map((g, i) => `<img src="${esc(g)}" alt="תמונה ${i + 1} מתוך העדכון" loading="lazy" data-zoom="${esc(g)}">`).join("")}</div>` : ""}
    ${u.edited ? `<small class="uedited">נערך ${fmtWhen({ at: u.edited })}</small>` : ""}</div></article>`; };
 const updTile = u => { const th = uThumb(u), k = uKey(u); return `<article class="utile" data-uopen="${esc(k)}">${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : `<div class="uph">✦</div>`}<div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3>${tagChips(u)}<a class="btn ghost umore" href="#updates/${esc(k)}">קראו בהרחבה ←</a></div></article>`; };
 const updMini = u => { const th = uThumb(u); return `<a class="umini" href="#updates/${esc(uKey(u))}">${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : `<span class="uph">✦</span>`}<span><b>${esc(u.title)}</b><time>${fmtWhen(u)}</time></span></a>`; };
@@ -479,15 +485,24 @@ const updList = (n, adm, short) => { if (adm) return updAdminList(); const L = n
 window.updList = updList;
 function renderUpd(keepFocus) { const el = $("#updpage"); if (!el) return; const id = decodeURIComponent(location.hash.split("/")[1] || "");
   if (id) { const u = UPD.find(x => uKey(x) === id); if (u) { el.innerHTML = `<div class="uopen"><div class="umain">${updCard(u, false, false)}${shareBar(u)}${socialRow()}<p><a class="btn ghost" href="#updates">→ לכל העדכונים</a></p></div><aside class="uside"><h3>עוד עדכונים</h3>${UPD.filter(x => x !== u).slice(0, 12).map(updMini).join("") || `<p class="note">אין עוד עדכונים.</p>`}</aside></div>`; return; } }
-  const tags = [...new Set(UPD.flatMap(uTags))], L = UPD.filter(uMatch), pages = Math.max(1, Math.ceil(L.length / UPP)); UPAGE = Math.min(UPAGE, pages - 1);
-  el.innerHTML = `<div class="utools2"><input id="usearch" type="search" placeholder="🔍 חיפוש בעדכונים…" value="${esc(UQ)}">${tags.length ? `<div class="utags">${UTAG ? `<button type="button" class="utag clr" data-utag="">✕ הכול</button>` : ""}${tags.map(t => `<button type="button" class="utag${t === UTAG ? " on" : ""}" data-utag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}</div>
-   ${L.length ? `<div class="ugrid10">${L.slice(UPAGE * UPP, UPAGE * UPP + UPP).map(updTile).join("")}</div>` : `<p class="note">לא נמצאו עדכונים.</p>`}
-   ${pages > 1 ? `<div class="upager">${Array.from({ length: pages }, (_, i) => `<button type="button" class="${i === UPAGE ? "on" : ""}" data-upage="${i}">${i + 1}</button>`).join("")}</div>` : ""}${socialRow()}`;
+  const cnt = {}; UPD.forEach(u => uTags(u).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
+  let tags = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || x.localeCompare(y, "he")).slice(0, 5); if (UTAG && !tags.includes(UTAG)) tags = [UTAG].concat(tags.slice(0, 4));
+  const F = UPD.filter(uMatch), months = [...new Set(F.map(uMon).filter(Boolean))], filt = !!(UQ || UTAG);
+  if (UMON && !months.includes(UMON)) UMON = "";
+  const L = UMON ? F.filter(u => uMon(u) === UMON) : filt ? F : F.slice(0, UPP);
+  const mi = months.indexOf(UMON), prev = UMON ? (mi > 0 ? months[mi - 1] : "") : null, next = UMON ? months[mi + 1] : (!filt && F.length > UPP ? months.find(m => F.slice(UPP).some(u => uMon(u) === m)) : null);
+  el.innerHTML = `<div class="utools2"><input id="usearch" type="search" placeholder="🔍 חיפוש בעדכונים…" value="${esc(UQ)}">${tags.length ? `<div class="utags"><span class="utagh">תגיות פופולריות:</span>${UTAG ? `<button type="button" class="utag clr" data-utag="">✕ הכול</button>` : ""}${tags.map(t => `<button type="button" class="utag${t === UTAG ? " on" : ""}" data-utag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}</div>
+   <h3 class="umonh">${UMON ? monName(UMON) : filt ? `נמצאו ${F.length} עדכונים` : "העדכונים האחרונים"}</h3>
+   ${L.length ? `<div class="ugrid10">${L.map(updTile).join("")}</div>` : `<p class="note">לא נמצאו עדכונים.</p>`}
+   ${!filt && months.length && (UMON || F.length > UPP) ? `<nav class="upager2" aria-label="ארכיון העדכונים לפי חודש">${prev !== null ? `<button type="button" class="btn ghost" data-umon="${prev}">→ ${prev ? monName(prev) : "העדכונים האחרונים"}</button>` : "<span></span>"}
+     <label class="umonsel">ארכיון: <select id="umonsel"><option value="">העדכונים האחרונים</option>${months.map(m => `<option value="${m}"${m === UMON ? " selected" : ""}>${monName(m)}</option>`).join("")}</select></label>
+     ${next ? `<button type="button" class="btn fire" data-umon="${next}">${monName(next)} ←</button>` : "<span></span>"}</nav>` : ""}${socialRow()}`;
   if (keepFocus) { const s = $("#usearch"); s.focus(); s.selectionStart = s.selectionEnd = s.value.length; } }
-document.addEventListener("input", e => { if (e.target.id === "usearch") { UQ = e.target.value.trim(); UPAGE = 0; renderUpd(1); } });
+document.addEventListener("input", e => { if (e.target.id === "usearch") { UQ = e.target.value.trim(); UMON = ""; renderUpd(1); } });
+document.addEventListener("change", e => { if (e.target.id === "umonsel") { UMON = e.target.value; renderUpd(); $("#updpage").scrollIntoView({ behavior: "smooth", block: "start" }); } });
 document.addEventListener("click", async e => {
-  const tg = e.target.closest("[data-utag]"); if (tg) { e.preventDefault(); UTAG = tg.dataset.utag === UTAG ? "" : tg.dataset.utag; UPAGE = 0; if (location.hash !== "#updates") location.hash = "#updates"; else renderUpd(); return; }
-  const pg = e.target.closest("[data-upage]"); if (pg) { UPAGE = +pg.dataset.upage; renderUpd(); $("#updpage").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const tg = e.target.closest("[data-utag]"); if (tg) { e.preventDefault(); UTAG = tg.dataset.utag === UTAG ? "" : tg.dataset.utag; UMON = ""; if (location.hash !== "#updates") location.hash = "#updates"; else renderUpd(); return; }
+  const pg = e.target.closest("[data-umon]"); if (pg) { UMON = pg.dataset.umon; renderUpd(); $("#updpage").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const op = e.target.closest("[data-uopen]"); if (op && !e.target.closest("a,button")) { location.hash = "#updates/" + encodeURIComponent(op.dataset.uopen); return; }
   const ig = e.target.closest("[data-igshare]"); if (ig) { const u = UPD.find(x => uKey(x) === ig.dataset.igshare); if (!u) return;
     if (navigator.share) { try { await navigator.share({ title: u.title, text: u.title, url: uLink(u) }); } catch (x) {} return; }
@@ -501,20 +516,25 @@ const updForm = () => `<form class="card updf" id="updf" onsubmit="return false"
    <div class="utools"><button type="button" class="btn ghost" id="u_h">+ כותרת משנה</button><span class="note">שורה שמתחילה ב־## תוצג ככותרת. שורה ריקה מתחילה פסקה חדשה.</span></div>
    <div class="prow"><label>קישור חיצוני (https)<input id="u_l" type="url" placeholder="https://..."></label><label>טקסט לקישור<input id="u_lt" maxlength="30" placeholder="לקריאה"></label></div>
    <label>תגיות (מופרדות בפסיק)<input id="u_tags" maxlength="160" placeholder="ליל הסער, אירועים, ראיונות"></label>
-   <div class="prow"><label>קישור לסרטון (YouTube או אחר)<span class="uclr"><input id="u_v" type="url" placeholder="https://youtu.be/..."><button type="button" id="u_vx" title="הסרת הסרטון">✕</button></span></label><label>תמונה<input id="u_i" type="file" accept="image/*"></label></div>
-   <div class="ucur hide" id="u_cur"><img id="u_curimg" alt=""><button type="button" class="btn ghost" id="u_ix">✕ להסיר את התמונה מהעדכון</button></div>
+   <div class="prow"><label>קישור לסרטון (YouTube או אחר)<span class="uclr"><input id="u_v" type="url" placeholder="https://youtu.be/..."><button type="button" id="u_vx" title="הסרת הסרטון">✕</button></span></label><label>תמונת נושא (מופיעה בראש העדכון)<input id="u_i" type="file" accept="image/*"></label></div>
+   <div class="ucur hide" id="u_cur"><img id="u_curimg" alt=""><button type="button" class="btn ghost" id="u_ix">✕ להסיר את תמונת הנושא</button></div>
+   <label>תמונות נוספות – מופיעות בסוף העדכון (עד 5)<input id="u_g" type="file" accept="image/*" multiple></label>
+   <div class="ugcur" id="u_gcur"></div>
    <div class="perr" id="u_err"></div><button class="btn fire" id="u_go" type="button">פרסום העדכון</button> <button class="btn ghost hide" id="u_cancel" type="button">ביטול העריכה</button> <span class="note" id="u_ok"></span><input type="hidden" id="u_img0"></form>`;
-const updFormReset = () => { UPD_EDIT = null; ["u_t", "u_x", "u_l", "u_lt", "u_v", "u_img0", "u_tags"].forEach(i => { const el = $("#" + i); if (el) el.value = ""; }); const f = $("#u_i"); if (f) f.value = ""; const d = $("#u_d"); if (d) d.value = new Date().toISOString().slice(0, 10);
+let UGAL = [];
+const ugDraw = () => { const b = $("#u_gcur"); if (b) b.innerHTML = UGAL.map((g, i) => `<span><img src="${esc(g)}" alt=""><button type="button" data-ugx="${i}" title="הסרה" aria-label="הסרת תמונה ${i + 1}">✕</button></span>`).join(""); };
+const updFormReset = () => { UPD_EDIT = null; UGAL = []; ugDraw(); const ug = $("#u_g"); if (ug) ug.value = ""; ["u_t", "u_x", "u_l", "u_lt", "u_v", "u_img0", "u_tags"].forEach(i => { const el = $("#" + i); if (el) el.value = ""; }); const f = $("#u_i"); if (f) f.value = ""; const d = $("#u_d"); if (d) d.value = new Date().toISOString().slice(0, 10);
   const h = $("#u_head"); if (h) h.textContent = "עדכון חדש"; const g = $("#u_go"); if (g) g.textContent = "פרסום העדכון"; const c = $("#u_cancel"); if (c) c.classList.add("hide"); const cu = $("#u_cur"); if (cu) cu.classList.add("hide"); };
 const R_updates = () => `<div class="band"><div class="wrap">${head("מהשטח", "עדכונים", "חדשות על הסדרה, אירועים, ראיונות והספר הרביעי.")}<div id="updpage"></div></div></div>`;
 document.addEventListener("click", async e => {
   if (e.target.id === "u_h") { const ta = $("#u_x"), p = ta.selectionStart, v = ta.value, pre = v.slice(0, p), ins = (pre && !pre.endsWith("\n") ? "\n\n" : "") + "## "; ta.value = pre + ins + v.slice(p); ta.focus(); ta.selectionStart = ta.selectionEnd = p + ins.length; return; }
   const ed = e.target.closest("[data-uedit]");
   if (ed && isOwner.v) { const u = UPD.find(x => uKey(x) === ed.dataset.uedit); if (!u) return; UPD_EDIT = u;
-    $("#u_t").value = u.title || ""; $("#u_d").value = String(u.date || "").slice(0, 10); $("#u_x").value = u.text || ""; $("#u_l").value = u.link || ""; $("#u_lt").value = u.linkText || ""; $("#u_v").value = u.video || ""; $("#u_img0").value = u.img || ""; $("#u_i").value = ""; $("#u_tags").value = uTags(u).join(", "); const si = safeImg(u.img); $("#u_cur").classList.toggle("hide", !si); if (si) $("#u_curimg").src = si;
+    $("#u_t").value = u.title || ""; $("#u_d").value = String(u.date || "").slice(0, 10); $("#u_x").value = u.text || ""; $("#u_l").value = u.link || ""; $("#u_lt").value = u.linkText || ""; $("#u_v").value = u.video || ""; $("#u_img0").value = u.img || ""; $("#u_i").value = ""; $("#u_tags").value = uTags(u).join(", "); UGAL = uGal(u); ugDraw(); $("#u_g").value = ""; const si = safeImg(u.img); $("#u_cur").classList.toggle("hide", !si); if (si) $("#u_curimg").src = si;
     $("#u_head").textContent = "עריכת עדכון: " + (u.title || ""); $("#u_go").textContent = "שמירת השינויים"; $("#u_cancel").classList.remove("hide"); $("#u_ok").textContent = u.img ? "התמונה הקיימת תישאר, אלא אם תבחרו תמונה חדשה." : "";
     $("#updf").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (e.target.id === "u_vx") { $("#u_v").value = ""; return; }
+  const ugx = e.target.closest("[data-ugx]"); if (ugx) { UGAL.splice(+ugx.dataset.ugx, 1); ugDraw(); return; }
   if (e.target.id === "u_ix") { $("#u_img0").value = ""; $("#u_cur").classList.add("hide"); $("#u_ok").textContent = "התמונה תוסר כשתשמרו."; return; }
   if (e.target.id === "u_cancel") { updFormReset(); $("#u_ok").textContent = ""; return; }
   if (e.target.id === "u_go") {
@@ -524,10 +544,13 @@ document.addEventListener("click", async e => {
     if (!window.Store || !Store.ready) { err.textContent = "אין חיבור למאגר כרגע. נסו לרענן את הדף."; return; }
     e.target.disabled = true; $("#u_ok").textContent = "מפרסם...";
     try {
-      let img = $("#u_img0").value || ""; const f = $("#u_i").files[0];
-      if (f) { updAssets = updAssets || await claude.use("assets"); if (updAssets) { const r = await updAssets.upload(f); img = r.url || "/_blob/" + r.id; } }
+      let img = $("#u_img0").value || ""; const f = $("#u_i").files[0], gf = [...($("#u_g").files || [])];
+      if (UGAL.length + gf.length > 5) { err.textContent = "אפשר עד 5 תמונות נוספות. הסירו כמה מהן."; e.target.disabled = false; $("#u_ok").textContent = ""; return; }
+      const up = async file => { updAssets = updAssets || await claude.use("assets"); if (!updAssets) return ""; const r = await updAssets.upload(await imgSmall(file)); return r.url || (r.id ? "/_blob/" + r.id : ""); };
+      if (f) img = await up(f) || img;
+      const gallery = UGAL.slice(); for (const g of gf) { const s = await up(g); if (s) gallery.push(s); }
       const E = UPD_EDIT, now = new Date(), dd = $("#u_d").value;
-      const fields = { title: t, date: dd || now.toISOString().slice(0, 10), text: $("#u_x").value.trim(), link: l, linkText: $("#u_lt").value.trim(), video: v, img, tags: $("#u_tags").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 8) };
+      const fields = { title: t, date: dd || now.toISOString().slice(0, 10), text: $("#u_x").value.trim(), link: l, linkText: $("#u_lt").value.trim(), video: v, img, gallery, tags: $("#u_tags").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 8) };
       if (E) {
         const keepAt = E.at && String(E.at).slice(0, 10) === fields.date ? E.at : new Date(fields.date + "T" + (E.at ? new Date(E.at).toTimeString().slice(0, 5) : "12:00")).toISOString();
         if (E.id) await Store.db.doc("updates/" + E.id).set(Object.assign({}, fields, { at: keepAt, edited: now.toISOString() }));
@@ -539,7 +562,7 @@ document.addEventListener("click", async e => {
         await Store.db.doc("updates/" + id).set(Object.assign({ at }, fields));
         updFormReset(); $("#u_ok").textContent = "פורסם ✓"; await loadUpdates();
       }
-    } catch (x) { err.textContent = "הפרסום נכשל. נסו שוב."; }
+    } catch (x) { console.error("upd", x); err.textContent = /size|bytes|large/i.test(String(x && x.message)) ? "התמונות גדולות מדי לעדכון אחד. נסו פחות תמונות או תמונות קטנות יותר." : "הפרסום נכשל. נסו שוב."; }
     e.target.disabled = false;
   }
   const d = e.target.closest("[data-udel]");

@@ -103,7 +103,7 @@ const NPC = {
   smugw: { n: "מבריחת הסחורות", r: "המכולות בנמל · עובדת עם המורדים", img: "img/npc/hooded.jpg" },
   nsoldier: { n: "לוחם בשער", r: "עין־נחלים", img: "img/av/soldier_m.jpg" },
   stavm: { n: "סוחרת השוק החדשה", r: "השוק בין העצים", img: "img/npc/stavmerchant.jpg" },
-  wild: { n: "איש פרא", r: "בשולי היער", img: "img/wildman.jpg" },
+  wild: { n: "איש פרא", r: "בשולי היער", img: "img/av/wild_m.jpg" },
   mordechai: { n: "מרדכי", r: "ראש הקיבוץ עין־נחלים", img: "img/npc/mordechai.jpg" },
   clarice: { n: "קלריס רודניק", r: "משפחת רודניק", img: "img/npc/clarice.jpg" }
 };
