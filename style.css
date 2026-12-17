@@ -1010,3 +1010,9 @@ body.qnoscroll{overflow:hidden}
 @keyframes confall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(720px) rotate(720deg)}}
 .botpop>*:not(.confw){position:relative;z-index:1}.confw{z-index:0}
 .signdone{display:flex;gap:18px;align-items:center;padding:20px}.signdone img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}.signin{margin:-6px 0 14px}
+.sitenote{background:linear-gradient(90deg,#3a2a0e,#5a3a10,#3a2a0e);color:#ffe2a8;text-align:center;padding:8px 14px;font-size:15px;border-bottom:1px solid rgba(232,194,122,.35)}.sitenote[hidden]{display:none}
+.ffree.fnew{background:linear-gradient(180deg,#9ad0ff,#3a7fd1);color:#061a33}.ffree.fsale{background:linear-gradient(180deg,#ffb36b,#e0581c);color:#2a0b00}.fntabs .ffree+.ffree{margin-top:3px}
+.cfgf details{margin:0 0 12px;padding:14px 16px}.cfgf summary{cursor:pointer;font-weight:800;color:var(--gold);font-size:17px}.cfgf details[open] summary{margin-bottom:12px}
+.cfgf label{display:block;margin:0 0 10px;font-size:14px}.cfgf input:not([type=checkbox]),.cfgf select,.cfgf textarea{display:block;width:100%;margin-top:4px;min-height:40px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--ink);font:inherit}
+.cfgf .cchk{display:flex;gap:8px;align-items:center;font-weight:700}.cfgf .prow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.cfgf .cfont{align-items:end;border-top:1px solid var(--line);padding-top:10px}.cfgf .cfont b{font-size:26px;color:var(--gold);align-self:center}
+.cfgbar{position:sticky;bottom:10px;background:rgba(11,16,32,.92);padding:10px 14px;border-radius:14px;border:1px solid var(--line);z-index:5}

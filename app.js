@@ -16,6 +16,8 @@ const LS = ANON ? {
 };
 window.setAnon = on => { try { if (on) sessionStorage.setItem("aw_anon", "1"); else Object.keys(sessionStorage).filter(k => k.startsWith("aw_anon")).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} location.hash = "#portal"; location.reload(); };
 window.LS = LS;
+/* הגדרות שהמנהל קובע בלוח הבקרה (נשמרות במאגר, עותק מקומי לטעינה מהירה) */
+window.CFG = LS.get("cfg", null) || {};
 let PLAYER = LS.get("player", null);
 window.getPlayer = () => PLAYER;
 /* התאמת מגדר: "את/ה", "לוחם/ת", "חזור/חזרי" */
@@ -109,18 +111,20 @@ window.loadBoard = async (game, level, better) => {
   requestAnimationFrame(frame);
 }
 
-/* ---------- ספירה לאחור למבצע ---------- */
-{
-  const end = new Date(CONFIG.saleEnd).getTime(), cd = $("#cd"), sale = $("#sale");
-  if (CONFIG.saleUrl && CONFIG.saleUrl.startsWith("https://")) { sale.href = CONFIG.saleUrl; sale.target = "_blank"; sale.rel = "noopener"; }
-  const tick = () => {
-    const ms = end - Date.now();
-    if (ms <= 0) { sale.classList.add("hide"); document.body.classList.add("nosale"); document.documentElement.style.setProperty("--saleH", "0px"); return; }
-    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
-    cd.innerHTML = [[d, "ימים"], [h, "שעות"], [m, "דק'"], [s, "שנ'"]].map(([v, l]) => `<span>${String(v).padStart(2, "0")}<small>${l}</small></span>`).join("");
-  };
-  tick(); setInterval(tick, 1000);
-}
+/* ---------- ספירה לאחור למבצע (הטקסטים והתאריך ניתנים לשינוי בהגדרות המנהל) ---------- */
+const SALE0 = { k: "מבצע דצמבר", long: 'קונים ספר מסדרת "עולם אחר" ומקבלים את הפונט <b>"כישוף"</b> במתנה', short: 'הפונט <b>"כישוף"</b> במתנה', go: "לרכישה" };
+const saleOn = () => { const S = (window.CFG || {}).sale || {}; return S.on !== false && new Date(CONFIG.saleEnd).getTime() > Date.now(); };
+window.saleRefresh = () => { const sale = $("#sale"); if (!sale) return; const S = (window.CFG || {}).sale || {}, e2 = s => String(s || "").replace(/[<>]/g, "");
+  sale.querySelector(".k").textContent = S.k || SALE0.k;
+  sale.querySelector(".long").innerHTML = S.long ? e2(S.long) : SALE0.long; sale.querySelector(".short").innerHTML = S.short ? e2(S.short) : S.long ? e2(S.long) : SALE0.short;
+  sale.querySelector(".go").textContent = S.go || SALE0.go;
+  if (CONFIG.saleUrl && CONFIG.saleUrl.startsWith("https://")) { sale.href = CONFIG.saleUrl; sale.target = "_blank"; sale.rel = "noopener"; } else { sale.href = "#books"; sale.removeAttribute("target"); }
+  saleTick(); };
+const saleTick = () => { const sale = $("#sale"), cd = $("#cd"); if (!sale) return; const on = saleOn();
+  sale.classList.toggle("hide", !on); document.body.classList.toggle("nosale", !on); document.documentElement.style.setProperty("--saleH", on ? "" : "0px"); if (!on) return;
+  const ms = new Date(CONFIG.saleEnd).getTime() - Date.now(), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+  cd.innerHTML = [[d, "ימים"], [h, "שעות"], [m, "דק'"], [s, "שנ'"]].map(([v, l]) => `<span>${String(v).padStart(2, "0")}<small>${l}</small></span>`).join(""); };
+setInterval(saleTick, 1000);
 
 /* ---------- חלון ---------- */
 const modal = $("#modal");
@@ -474,10 +478,12 @@ window.stormExcerpt = () => LS.get("storm_unlock", false)
   ? `<div class="eyebrow" style="color:#ffd27a">קטע בלעדי · פרס על המסע ועל טקס האש</div><h3>מתוך "ליל הסער": תאיר, בת השליטים</h3><button type="button" class="btn fire xtog" aria-expanded="false" aria-controls="xtext_storm">📖 לקריאת הקטע</button><div class="xtext" id="xtext_storm" hidden>${[].concat(STORM_EXCERPT).map(p => `<p>${esc(p)}</p>`).join("")}</div>${CONFIG.goldCode ? `<p>קוד ההנחה שלך: <b class="code">${esc(CONFIG.goldCode)}</b> · <a href="${CONFIG.links.storm.grow || CONFIG.saleUrl}" target="_blank" rel="noopener">לרכישה</a></p>` : ""}`
   : `<div class="eyebrow" style="color:#ff8a8a">🔒 קטע נעול</div><h3>קטע בלעדי מ"ליל הסער"</h3><p>${gx("כדי לפתוח קטע שעוד לא ראה אור צריך:")}</p>${stormReq()}<a class="btn fire" href="#quest">${gx("למסע")}</a> <a class="btn ghost" href="#fire">${gx("לטקס האש")}</a>`;
 /* שלבי ההפקה של "ליל הסער" – PROD_AT הוא השלב הנוכחי (מספר מ־0) */
-const PROD = ["עריכה ספרותית", "קריאת בטא", "עריכה לשונית", "הגהה ראשונה", "עימוד", "הגהה שנייה", "ספר דיגיטלי", "הדפסה"], PROD_AT = 4;
-const prodFlow = () => `<section class="prodf" aria-labelledby="prodh"><div class="eyebrow" style="color:#ff8a8a">הספר הרביעי בהפקה</div><h2 id="prodh">איפה נמצא "ליל הסער" עכשיו?</h2>
+const PROD = ["עריכה ספרותית", "קריאת בטא", "עריכה לשונית", "הגהה ראשונה", "עימוד", "הגהה שנייה", "ספר דיגיטלי", "הדפסה"];
+window.PROD = PROD;
+const prodAt = () => { const v = +(window.CFG || {}).prodAt; return (window.CFG || {}).prodAt !== undefined && Number.isInteger(v) && v >= 0 && v <= PROD.length ? v : 4; };
+const prodFlow = () => { const PROD_AT = prodAt(); return `<section class="prodf" aria-labelledby="prodh"><div class="eyebrow" style="color:#ff8a8a">הספר הרביעי בהפקה</div><h2 id="prodh">איפה נמצא "ליל הסער" עכשיו?</h2>
  <ol class="pflow">${PROD.map((s, i) => `<li class="${i < PROD_AT ? "done" : i === PROD_AT ? "now" : "next"}"${i === PROD_AT ? ' aria-current="step"' : ""}><span class="pfi" aria-hidden="true">${i < PROD_AT ? "✓" : i + 1}</span><b>${s}</b><small>${i < PROD_AT ? "הושלם" : i === PROD_AT ? "אנחנו כאן" : "בהמשך"}</small></li>`).join("")}</ol>
- <p class="note">השלב הנוכחי: <b>${PROD[PROD_AT]}</b>. ${PROD_AT} מתוך ${PROD.length} השלבים כבר הושלמו.</p></section>`;
+ <p class="note">${PROD_AT >= PROD.length ? "כל השלבים הושלמו – הספר יצא לאור!" : `השלב הנוכחי: <b>${PROD[PROD_AT]}</b>. ${PROD_AT} מתוך ${PROD.length} השלבים כבר הושלמו.`}</p></section>`; };
 R.storm = () => `<div class="band"><div class="wrap">
  <div class="split" style="align-items:center"><div><div class="eyebrow" style="color:#ff8a8a">התפללו לרוח</div><h1>ליל הסער מתקרב</h1></div><img class="emb2" src="img/card_storm.webp" alt="" aria-hidden="true"></div>
  <p class="lead" style="color:#e8cfcf">${esc(STORM.what)}</p>
@@ -870,7 +876,7 @@ R.author = () => `<div class="band"><div class="wrap"><div class="author">
 
 
 /* ---------- הפונטים ---------- */
-const FONT_BUY = "https://pay.grow.link/NzU2OTA~ec313ee25d12a75e6dd7b11b9d1523de-NDQwODcxOA";
+let FONT_BUY = "https://pay.grow.link/NzU2OTA~ec313ee25d12a75e6dd7b11b9d1523de-NDQwODcxOA";
 const FONTS = [
   { id: "kishuf", fam: "Kishuf", n: "כישוף", en: "RFX Kishuf", ver: 3, styles: [["KishufThin", "דק"], ["Kishuf", "רגיל"], ["KishufOutline", "חלול"]], sample: "עולם אחר", keys: "ACDEFHJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%&$=~_+[]",
     t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: דרקון, מכשפה על מטאטא, חתול שחור, טירה, ינשוף, קלחת, ספר לחשים, ביצת דרקון ותיבת אוצר, וגם קווי עיטור לכותרות. משפחה של שלושה משקלים: דק, רגיל וחלול.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
@@ -886,16 +892,16 @@ window.FONTS = FONTS;
 R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "פונטים מקוריים בעיצובו של דניאל רימון, גופנים שעוצבו לאוהבי היצירה הספקולטיבית. תמצאו סוגים שונים המתאימים ליצירות פנטזיה, אימה, מדע בדיוני וכל מה שביניהם. נסו אותם עכשיו.")}
  <p style="margin:-6px 0 18px"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונטים</a></p>
  <section class="ftest card">
-  <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small>${freeOn(f) ? `<em class="ffree">חינם</em>` : ""}</button>`).join("")}</div>
+  <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}">${f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small>${fBadges(f)}</button>`).join("")}</div>
   <label class="fl" for="ftxt">כתבו כאן</label>
   <textarea id="ftxt" rows="2" dir="rtl" spellcheck="false" style="font-family:Kishuf">עולם אחר</textarea>
   <div class="fctl"><label>גודל <input type="range" id="fsize" min="24" max="160" value="72"> <output id="fsizeo">72</output></label>
    <div class="fcol" role="group" aria-label="צבע">${["#e8c27a", "#ffffff", "#ff8a3c", "#9ad0ff", "#c9a8ff"].map((c, i) => `<button type="button" data-c="${c}" style="--c:${c}" class="${i ? "" : "on"}" aria-label="צבע ${i + 1}"></button>`).join("")}</div>
    <button type="button" class="btn ghost" id="fclear">ניקוי</button></div>
  </section>
- ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}${freeOn(f) ? `<em class="ffree">חינם</em>` : ""}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
+ ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}${fBadges(f)}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
   <p class="lead">${f.t}</p>${f.styles ? `<div class="fstyles" role="group" aria-label="סגנון">${f.styles.map(([fam, nm], i) => `<button type="button" data-fst="${fam}" data-ff="${f.id}" class="${fam === f.fam ? "on" : ""}" style="font-family:&quot;${fam}&quot;, &quot;${f.fam}&quot;">${nm}</button>`).join("")}</div>` : ""}${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
-  ${freeOn(f) ? freeBox(f) : `<p><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>`}
+  ${freeOn(f) ? freeBox(f) : `<p><a class="btn fire" href="${fontBuy(f)}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>`}
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
   <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${f.id === "romantasy" || f.id === "botany" ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>
   <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}"><span style="font-family:${f.fam}">${k}</span><small>${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}</small></button>`).join("")}</div></section>`).join("")}
@@ -911,7 +917,15 @@ function freeBox(f) { return `<div class="ffreebox"><p><b>🎁 מתנה לקהי
 const BDAY = "2026-12-18";
 function confetti(box) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C = ["#ffcf5a", "#ff8a3c", "#7fd17f", "#9ad0ff", "#c9a8ff", "#ff6b8b"]; const w = document.createElement("div"); w.className = "confw"; w.setAttribute("aria-hidden", "true");
   w.innerHTML = Array.from({ length: 110 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${C[i % C.length]};animation-delay:${(Math.random() * 2.5).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 2.4).toFixed(2)}s;transform:rotate(${Math.round(Math.random() * 360)}deg);width:${6 + Math.round(Math.random() * 6)}px"></i>`).join(""); box.appendChild(w); }
-function botanyPop() { const f = FONTS.find(x => x.id === "botany"), d = ilDay(); if (!f || !freeOn(f) || LS.get("botpop_" + d, false)) return; LS.set("botpop_" + d, true);
+function customPop() { const P = (window.CFG || {}).pop || {}, d = ilDay(); if (!P.on || !P.title || (P.from && d < P.from) || (P.to && d > P.to)) return false;
+  const key = "cpop_" + d + "_" + String(P.title).length + String(P.text || "").length; if (LS.get(key, false)) return true; LS.set(key, true);
+  const url = /^(https:\/\/|#)/.test(P.url || "") ? P.url : "";
+  setTimeout(() => { openModal(`<div class="botpop${P.confetti ? " bday" : ""}">${P.eyebrow ? `<div class="eyebrow">${esc(P.eyebrow)}</div>` : ""}<h1>${esc(P.title)}</h1>${String(P.text || "").split(/\n+/).filter(Boolean).map(t => `<p class="lead">${esc(t)}</p>`).join("")}
+    ${P.img && /^(https:\/\/|img\/)/.test(P.img) ? `<p><img src="${esc(P.img)}" alt="" style="max-width:100%;max-height:260px;border-radius:12px"></p>` : ""}
+    <p class="botbtns">${url ? `<a class="btn fire" href="${esc(url)}"${url[0] === "#" ? "" : ' target="_blank" rel="noopener"'} onclick="document.getElementById('modal').classList.add('hide')">${esc(P.btn || "לפרטים")}</a>` : ""}<button class="btn ghost" type="button" onclick="document.getElementById('modal').classList.add('hide')">סגירה</button></p></div>`);
+    if (P.confetti) confetti($("#mbody .botpop")); }, 600); return true; }
+window.customPop = customPop;
+function botanyPop() { if (customPop()) return; const f = FONTS.find(x => x.id === "botany"), d = ilDay(); if (!f || !freeOn(f) || LS.get("botpop_" + d, false)) return; LS.set("botpop_" + d, true);
   const bd = d === BDAY, open = freeOpen(f);
   setTimeout(() => { openModal(`<div class="botpop${bd ? " bday" : ""}">${bd ? `<div class="eyebrow">🎂 18.12 · היום יום ההולדת של הסופר דניאל רימון</div><h1>תצטרפו לחגיגה!</h1><p class="lead">לכבוד יום ההולדת, דניאל מעניק מתנה לכל הקוראים: הפונט <b>"בוטני"</b> בחינם לכל מי שנרשם לאתר.</p>` : `<div class="eyebrow">🎁 מתנה לקהילה</div><h1>הפונט "בוטני" בחינם</h1><p class="lead">${open ? "הפונט פתוח עכשיו להורדה בחינם" : `ב־${freeDate(f)} ייפתח להורדה בחינם`} לכל מי שנרשם לאתר עם מייל וסיסמה.</p>`}
     <div class="botsample" style="font-family:Botany">${f.sample}</div>
@@ -1008,6 +1022,19 @@ function route() {
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]"); if (o) $("#bk-" + o.dataset.open).classList.toggle("open");
 });
+const fBadges = f => (freeOn(f) ? `<em class="ffree">חינם</em>` : "") + ({ new: `<em class="ffree fnew">חדש</em>`, sale: `<em class="ffree fsale">מבצע</em>` }[((window.CFG || {}).badge || {})[f.id]] || "");
+const fontBuy = f => { const B = (window.CFG || {}).buy || {}; return (B.fonts && /^https:\/\//.test(B.fonts[f.id] || "") && B.fonts[f.id]) || FONT_BUY; };
+window.noticeRefresh = () => { const N = (window.CFG || {}).notice || {}; let el = $("#sitenote"); if (!el) { el = document.createElement("div"); el.id = "sitenote"; el.className = "sitenote"; el.setAttribute("role", "status"); const nav = $("#nav"); nav.parentNode.insertBefore(el, nav.nextSibling); }
+  el.hidden = !(N.on && N.text); el.textContent = N.text || ""; };
+/* מחיל את ההגדרות של המנהל על הנתונים הקבועים */
+window.cfgApply = () => { const c = window.CFG || {}, ok = u => /^https:\/\//.test(u || "");
+  if (c.sale) { if (c.sale.end) CONFIG.saleEnd = c.sale.end; if (ok(c.sale.url)) CONFIG.saleUrl = c.sale.url; }
+  if (c.buy) { if (ok(c.buy.font)) FONT_BUY = c.buy.font; Object.entries(c.buy.books || {}).forEach(([k, v]) => { CONFIG.links[k] = CONFIG.links[k] || {}; ["grow", "evrit"].forEach(x => { if (ok(v[x])) CONFIG.links[k][x] = v[x]; }); }); }
+  if (c.social) ["facebook", "instagram", "tiktok", "whatsapp"].forEach(k => { if (ok(c.social[k])) AUTHOR[k] = c.social[k]; });
+  if (c.free) FONTS.forEach(f => { const F = c.free[f.id]; if (!F) return; if (F.from && F.until) { f.free = F.from; f.freeUntil = F.until; } else if (F.off) { delete f.free; delete f.freeUntil; } });
+  saleRefresh(); noticeRefresh(); };
+window.cfgSet = c => { window.CFG = c || {}; LS.set("cfg", window.CFG); cfgApply(); route(); };
+cfgApply();
 addEventListener("hashchange", route);
 window.route = route;
 window.refreshPortal = () => { const el = $("#v-portal"); if (el && el.classList.contains("on")) el.innerHTML = R.portal(); };

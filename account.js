@@ -341,16 +341,78 @@ document.addEventListener("click", async e => {
 });
 const ATABS = () => [["over", "📊", "סקירה"], ["users", "👥", "נרשמים"], ["msgs", "✉️", "הודעות"]].concat(window.FBA ? [["fonts", "🔤", "פונטים"]] : []).concat([["upd", "📢", "עדכונים"], ["set", "⚙️", "הגדרות"]]);
 const aTab = () => { const t = sessionStorage.getItem("atab") || "over"; return ATABS().some(x => x[0] === t) ? t : "over"; };
+/* ---------- טופס הגדרות האתר ---------- */
+const cv = (o, path, d = "") => { const v = path.split(".").reduce((x, k) => (x || {})[k], o); return v === undefined || v === null ? d : v; };
+const cin = (id, label, val, type = "text", extra = "") => `<label>${label}<input id="${id}" type="${type}" value="${esc(val)}" ${extra}></label>`;
+const cchk = (id, label, on) => `<label class="cchk"><input id="${id}" type="checkbox" ${on ? "checked" : ""}> ${label}</label>`;
+const cfgForm = () => { const C = window.CFG || {}, B = window.BOOKS || [], F = window.FONTS || [], PR = window.PROD || [];
+  const endLocal = String(cv(C, "sale.end", (window.CONFIG || {}).saleEnd || "")).slice(0, 16);
+  return `<form class="cfgf" id="cfgf" onsubmit="return false">
+  <details class="card" open><summary>📣 רצועת המבצע בראש האתר</summary>
+   ${cchk("c_sale_on", "להציג את הרצועה", cv(C, "sale.on", true) !== false)}
+   <div class="prow">${cin("c_sale_k", "כותרת (למשל: מבצע דצמבר)", cv(C, "sale.k"), "text", 'maxlength="30" placeholder="מבצע דצמבר"')}${cin("c_sale_go", "טקסט הכפתור", cv(C, "sale.go"), "text", 'maxlength="20" placeholder="לרכישה"')}</div>
+   ${cin("c_sale_long", "הטקסט ברצועה", cv(C, "sale.long"), "text", 'maxlength="140" placeholder="קונים ספר מסדרת עולם אחר ומקבלים את הפונט כישוף במתנה"')}
+   ${cin("c_sale_short", "טקסט קצר לטלפון (לא חובה)", cv(C, "sale.short"), "text", 'maxlength="60"')}
+   <div class="prow">${cin("c_sale_url", "קישור (https)", cv(C, "sale.url", (window.CONFIG || {}).saleUrl || ""), "url")}${cin("c_sale_end", "סוף הספירה לאחור (שעון ישראל)", endLocal, "datetime-local")}</div>
+   <p class="note">כשהספירה מגיעה לאפס, הרצועה נעלמת לבד.</p></details>
+  <details class="card"><summary>📖 השלב של "ליל הסער"</summary>
+   <label>השלב הנוכחי בתרשים<select id="c_prod">${PR.map((s, i) => `<option value="${i}" ${+cv(C, "prodAt", 4) === i ? "selected" : ""}>${i + 1}. ${esc(s)}</option>`).join("")}<option value="${PR.length}" ${+cv(C, "prodAt", 4) === PR.length ? "selected" : ""}>כל השלבים הושלמו – הספר יצא</option></select></label>
+   <p class="note">כל השלבים שלפני השלב שבחרת יסומנו "הושלם".</p></details>
+  <details class="card"><summary>🎉 חלונית קופצת בעמוד הבית</summary>
+   ${cchk("c_pop_on", "להציג חלונית", !!cv(C, "pop.on", false))}
+   ${cin("c_pop_eye", "שורה קטנה מעל הכותרת (לא חובה)", cv(C, "pop.eyebrow"), "text", 'maxlength="60"')}
+   ${cin("c_pop_title", "כותרת", cv(C, "pop.title"), "text", 'maxlength="60"')}
+   <label>טקסט<textarea id="c_pop_text" rows="3" maxlength="400">${esc(cv(C, "pop.text"))}</textarea></label>
+   <div class="prow">${cin("c_pop_btn", "טקסט הכפתור", cv(C, "pop.btn"), "text", 'maxlength="30" placeholder="לפרטים"')}${cin("c_pop_url", "קישור הכפתור (https או #עמוד באתר)", cv(C, "pop.url"), "text", 'placeholder="#fonts"')}</div>
+   ${cin("c_pop_img", "תמונה (קישור https או img/... – לא חובה)", cv(C, "pop.img"), "text")}
+   <div class="prow">${cin("c_pop_from", "מתאריך", cv(C, "pop.from"), "date")}${cin("c_pop_to", "עד תאריך (כולל)", cv(C, "pop.to"), "date")}</div>
+   ${cchk("c_pop_conf", "קונפטי 🎊", !!cv(C, "pop.confetti", false))}
+   <p class="note">החלונית מופיעה לכל מבקר פעם אחת ביום. כשהיא פעילה, היא מחליפה את חלונית בוטני.</p></details>
+  <details class="card"><summary>🔤 פונטים: חינם, חדש, מבצע</summary>
+   ${F.map(f => `<div class="prow cfont"><b style="font-family:${f.fam}">${esc(f.n)}</b><label>תגית<select id="c_badge_${f.id}">${[["", "בלי תגית"], ["new", "חדש"], ["sale", "מבצע"]].map(([k, n]) => `<option value="${k}" ${cv(C, "badge." + f.id, "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${cin("c_free_from_" + f.id, "חינם מתאריך", cv(C, "free." + f.id + ".from", f.free || ""), "date")}${cin("c_free_to_" + f.id, "עד תאריך (כולל)", cv(C, "free." + f.id + ".until", f.freeUntil || ""), "date")}</div>`).join("")}
+   <p class="note">התגית "חדש" או "מבצע" מופיעה ליד שם הפונט בעמוד הפונטים. פונט עם תאריכים מסומן "חינם", וכל מי שנרשם עם מייל וסיסמה יכול להוריד אותו בתאריכים האלה. ריק = פונט בתשלום. שימו לב: ההורדה בפועל מוגבלת גם בחוקי האבטחה של Firebase (כרגע רק לבוטני).</p></details>
+  <details class="card"><summary>🛒 קישורי רכישה</summary>
+   ${cin("c_buy_font", "פונטים – קישור כללי", cv(C, "buy.font", ""), "url", 'placeholder="https://pay.grow.link/..."')}
+   ${F.map(f => cin("c_buy_f_" + f.id, `פונט "${esc(f.n)}" – קישור משלו (לא חובה)`, cv(C, "buy.fonts." + f.id, ""), "url")).join("")}
+   ${B.map(bk => `<div class="prow">${cin("c_buy_g_" + bk.id, `"${esc(bk.title)}" – GROW`, cv(C, "buy.books." + bk.id + ".grow", ((window.CONFIG || {}).links[bk.id] || {}).grow || ""), "url")}${cin("c_buy_e_" + bk.id, "ע-ברית", cv(C, "buy.books." + bk.id + ".evrit", ((window.CONFIG || {}).links[bk.id] || {}).evrit || ""), "url")}</div>`).join("")}</details>
+  <details class="card"><summary>📢 הודעה בראש כל העמודים</summary>
+   ${cchk("c_note_on", "להציג הודעה", !!cv(C, "notice.on", false))}
+   ${cin("c_note_text", "ההודעה", cv(C, "notice.text"), "text", 'maxlength="160" placeholder="האתר מתעדכן – ייתכנו תקלות קטנות"')}</details>
+  <details class="card"><summary>🔗 רשתות חברתיות</summary>
+   <div class="prow">${cin("c_so_facebook", "פייסבוק", cv(C, "social.facebook", (window.AUTHOR || {}).facebook || ""), "url")}${cin("c_so_instagram", "אינסטגרם", cv(C, "social.instagram", (window.AUTHOR || {}).instagram || ""), "url")}</div>
+   <div class="prow">${cin("c_so_tiktok", "טיקטוק", cv(C, "social.tiktok", (window.AUTHOR || {}).tiktok || ""), "url")}${cin("c_so_whatsapp", "וואטסאפ", cv(C, "social.whatsapp", SOCIAL.whatsapp || ""), "url")}</div></details>
+  <div class="cfgbar"><button class="btn fire" id="c_save" type="button">💾 שמירת ההגדרות</button> <span class="note" id="c_ok" role="status"></span></div></form>`; };
+const cfgRead = () => { const v = id => (($("#" + id) || {}).value || "").trim(), on = id => !!($("#" + id) || {}).checked, F = window.FONTS || [], B = window.BOOKS || [];
+  const end = v("c_sale_end"), free = {}, fonts = {}, books = {};
+  const badge = {}; F.forEach(f => { const x = v("c_badge_" + f.id); if (x) badge[f.id] = x; });
+  F.forEach(f => { const a = v("c_free_from_" + f.id), z = v("c_free_to_" + f.id); free[f.id] = a && z ? { from: a, until: z } : { off: 1 }; const u = v("c_buy_f_" + f.id); if (u) fonts[f.id] = u; });
+  B.forEach(bk => { books[bk.id] = { grow: v("c_buy_g_" + bk.id), evrit: v("c_buy_e_" + bk.id) }; });
+  return { sale: { on: on("c_sale_on"), k: v("c_sale_k"), go: v("c_sale_go"), long: v("c_sale_long"), short: v("c_sale_short"), url: v("c_sale_url"), end: end ? end + ":00+02:00" : "" },
+    prodAt: +v("c_prod"), pop: { on: on("c_pop_on"), eyebrow: v("c_pop_eye"), title: v("c_pop_title"), text: ($("#c_pop_text") || {}).value || "", btn: v("c_pop_btn"), url: v("c_pop_url"), img: v("c_pop_img"), from: v("c_pop_from"), to: v("c_pop_to"), confetti: on("c_pop_conf") },
+    free, badge, buy: { font: v("c_buy_font"), fonts, books }, notice: { on: on("c_note_on"), text: v("c_note_text") },
+    social: { facebook: v("c_so_facebook"), instagram: v("c_so_instagram"), tiktok: v("c_so_tiktok"), whatsapp: v("c_so_whatsapp") } }; };
+document.addEventListener("click", async e => {
+  if (e.target.id !== "c_save" || !isOwner.v) return; const ok = $("#c_ok"), c = cfgRead();
+  const bad = [c.sale.url, c.buy.font, ...Object.values(c.buy.fonts), ...Object.values(c.buy.books).flatMap(x => [x.grow, x.evrit]), ...Object.values(c.social)].find(u => u && !/^https:\/\//.test(u));
+  if (bad) { ok.textContent = "כל הקישורים צריכים להתחיל ב־https:// – בדקו: " + bad; return; }
+  if (c.pop.on && !c.pop.title) { ok.textContent = "לחלונית צריך כותרת."; return; }
+  if (c.pop.url && !/^(https:\/\/|#)/.test(c.pop.url)) { ok.textContent = "קישור הכפתור בחלונית צריך להתחיל ב־https:// או ב־# (עמוד באתר)."; return; }
+  if (!window.Store || !Store.ready) { ok.textContent = "אין חיבור למאגר כרגע. נסו לרענן."; return; }
+  e.target.disabled = true; ok.textContent = "שומר...";
+  try { await Store.db.doc("updates/_config").set({ json: JSON.stringify(c), at: new Date().toISOString() }); window.cfgSet && cfgSet(c); ["facebook", "instagram", "whatsapp"].forEach(k => { if (c.social[k]) SOCIAL[k] = c.social[k]; }); ok.textContent = "נשמר ✓ השינויים מופיעים באתר."; }
+  catch (x) { console.error("cfg", x); ok.textContent = "השמירה נכשלה. נסו שוב."; }
+  e.target.disabled = false;
+});
 const aPanel = (id, title, desc, body) => `<div class="apanel" role="tabpanel" id="ap_${id}" aria-labelledby="at_${id}" ${aTab() === id ? "" : "hidden"}><div class="aph"><h3>${title}</h3>${desc ? `<p class="note">${desc}</p>` : ""}</div>${body}</div>`;
 const adminPanel = () => { setTimeout(loadAdmin, 0); const cur = aTab(); return `<div class="band"><div class="wrap"><section class="admin" id="adminp" aria-label="לוח הבקרה">
   <div class="ahead"><div><div class="eyebrow">✒️ רק לדניאל</div><h2>לוח הבקרה של הסופר</h2></div></div>
   <div class="atabs" role="tablist" aria-label="אזורי לוח הבקרה">${ATABS().map(([id, ic, nm]) => `<button type="button" role="tab" id="at_${id}" aria-controls="ap_${id}" aria-selected="${id === cur}" tabindex="${id === cur ? 0 : -1}" data-atab="${id}"><span aria-hidden="true">${ic}</span> ${nm}<i class="abadge" id="ab_${id}" hidden></i></button>`).join("")}</div>
   ${aPanel("over", "סקירה כללית", "מספרים עיקריים מהאתר. לחיצה על כרטיס פותחת את האזור המתאים.", `<div class="astats" id="a_stats"><span>טוען נתונים...</span></div>`)}
-  ${aPanel("users", "הנרשמים למשחקים", "כל מי שיצר דמות באתר. לחיצה על כינוי מציגה את הפרופיל.", `<div class="atools"><button class="btn ghost" id="a_copy" type="button">📋 העתקת המיילים של מי שביקש עדכון על "ליל הסער"</button> <span class="note" id="a_cok" role="status"></span></div><div class="atable" id="a_list"></div>`)}
+  ${aPanel("users", "הנרשמים למשחקים", "כל מי שיצר דמות באתר. לחיצה על כינוי מציגה את הפרופיל.", `<div class="atools"><button class="btn ghost" id="a_copy" type="button">📋 העתקת המיילים של מי שביקש עדכון על "ליל הסער"</button> <button class="btn ghost" id="a_csv" type="button">⬇ ייצוא הנרשמים לקובץ (Excel)</button> <span class="note" id="a_cok" role="status"></span></div><div class="atable" id="a_list"></div>`)}
   ${aPanel("msgs", "הודעות מהאתר", "הודעות שנשלחו מטופס יצירת הקשר. לחיצה על המייל פותחת תשובה.", `<div class="amsgs" id="a_msgs"><p class="note">טוען...</p></div>`)}
   ${window.FBA ? aPanel("fonts", "הורדת פונטים", "", fontAdmin()) : ""}
   ${aPanel("upd", "עדכונים באתר", "פרסום עדכון חדש לעמוד הבית, ועריכה או מחיקה של עדכונים קיימים.", `<div class="asplit"><div>${updForm()}</div><div><h4>העדכונים שפורסמו</h4><div class="uadmlist" data-updlist="0" data-admin>${updList(0, true)}</div></div></div>`)}
-  ${aPanel("set", "הגדרות", "", `<div class="card asettings"><h4>צפייה כמבקר</h4><p>לראות את האתר כמו מבקר שלא מחובר: בלי לוח הבקרה, בלי המשתמש שלך ובלי שמירה במאגר. התצוגה נשארת עד שסוגרים את הלשונית, או עד שלוחצים "חזרה לתצוגה שלי".</p><button class="btn ghost" type="button" onclick="setAnon(true)">👁 צפייה כמבקר אנונימי</button></div>`)}
+  ${aPanel("set", "הגדרות", "שינויים כאן נשמרים במאגר ומופיעים לכל המבקרים מיד אחרי השמירה.", cfgForm() + `<div class="card asettings"><h4>צפייה כמבקר</h4><p>לראות את האתר כמו מבקר שלא מחובר: בלי לוח הבקרה, בלי המשתמש שלך ובלי שמירה במאגר. התצוגה נשארת עד שסוגרים את הלשונית, או עד שלוחצים "חזרה לתצוגה שלי".</p><button class="btn ghost" type="button" onclick="setAnon(true)">👁 צפייה כמבקר אנונימי</button></div>`)}
   </section></div></div>`; };
 const aGo = id => { sessionStorage.setItem("atab", id);
   document.querySelectorAll("[data-atab]").forEach(b => { const on = b.dataset.atab === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
@@ -387,6 +449,13 @@ async function loadAdmin() {
     $("#a_list").innerHTML = rows.length ? `<table><thead><tr><th>כינוי</th><th>מייל</th>${MEM ? "<th>מייל וסיסמה</th>" : ""}<th>דמות</th><th>נק'</th><th>קרא</th><th>עדכון</th><th>הצטרף</th></tr></thead><tbody>${rows.map(r => `<tr><td><button class="plink" data-player="${esc(r.id)}" data-pname="${esc(r.nick || r.p.nick || "")}">${esc(r.nick || r.p.nick || "")}</button></td><td dir="ltr">${esc(r.email || "")}</td>${MEM ? `<td>${r.pw ? "✓" : ""}</td>` : ""}<td>${esc(r.p.side || "")}${r.p.sub ? " · " + esc(r.p.sub) : ""}</td><td>${+r.p.xp || 0}</td><td>${BOOKS4.filter(([k]) => (r.read || r.p.read || {})[k]).map(x => esc(x[1])).join(", ")}</td><td>${r.news ? "✓" : ""}</td><td>${fmt(r.at || r.p.at)}</td></tr>`).join("")}</tbody></table>` : `<p class="note">עוד אין נרשמים.</p>`;
   } catch (e) { st.innerHTML = "<span>טעינת הנתונים נכשלה.</span>"; }
 }
+document.addEventListener("click", e => {
+  if (e.target.id !== "a_csv" || !ADMIN.rows) return;
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`, R = ADMIN.rows;
+  const lines = [["כינוי", "מייל", "מייל וסיסמה", "דמות", "נקודות", "קרא", "רוצה עדכונים", "הצטרף"].map(q).join(",")].concat(R.map(r => [r.nick || r.p.nick || "", r.email || "", r.pw ? "כן" : "", r.p.side || "", +r.p.xp || 0, BOOKS4.filter(([k]) => (r.read || r.p.read || {})[k]).map(x => x[1]).join(" / "), r.news ? "כן" : "", String(r.at || r.p.at || "").slice(0, 10)].map(q).join(",")));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nirshamim-" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+  $("#a_cok").textContent = `ירד קובץ עם ${R.length} נרשמים ✓`;
+});
 document.addEventListener("click", async e => {
   if (e.target.id !== "a_copy") return;
   const list = ADMIN.rows.filter(r => r.news && r.email).map(r => r.email).join(", ");
@@ -444,6 +513,8 @@ document.addEventListener("click", e => { const r = e.target.closest("[data-play
 
 /* ---------- עדכונים ---------- */
 let UPD = [], updAssets = null, UPD_HID = [];
+/* הגדרות האתר (updates/_config): מגיעות מהמאגר ומוחלות על האתר */
+const cfgFromDb = c => { const raw = (c && c.json) ? (() => { try { return JSON.parse(c.json); } catch (x) { return null; } })() : null; if (!raw) return; if (JSON.stringify(raw) === JSON.stringify(window.CFG || {})) return; window.cfgSet && cfgSet(raw); ["facebook", "instagram", "whatsapp"].forEach(k => { if (/^https:\/\//.test(((raw.social || {})[k]) || "")) SOCIAL[k] = raw.social[k]; }); };
 /* מקטין תמונה לפני העלאה (עד 900 פיקסלים), כדי שעדכון עם כמה תמונות לא יחרוג מהמגבלה */
 const imgSmall = f => new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b ? new File([b], (f.name || "img").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f), "image/jpeg", 0.78); }; im.onerror = () => res(f); im.src = u; });
 const ytId = u => (String(u).match(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,15})/) || [])[1];
@@ -452,7 +523,7 @@ const safeImg = u => /^(https:\/\/[^\s"'<>]+|\/_blob\/[\w-]+|img\/[\w\/.-]+|data
 async function loadUpdates() {
   let list = (window.UPDATES || []).map(u => Object.assign({ static: 1 }, u));
   if (window.Store && Store.ready) { try { const q = await Store.db.collection("updates").get(); let hid = [];
-    q.docs.forEach(d => { if (d.id === "_hidden") hid = d.data().ids || []; else list.push(Object.assign({ id: d.id }, d.data())); });
+    q.docs.forEach(d => { if (d.id === "_hidden") hid = d.data().ids || []; else if (d.id === "_config") cfgFromDb(d.data()); else list.push(Object.assign({ id: d.id }, d.data())); });
     list = list.filter(u => !(u.static && hid.includes(u.sid))); UPD_HID = hid; } catch (e) {} }
   UPD = list.sort((a, b) => String(b.at || b.date).localeCompare(String(a.at || a.date)));
   document.querySelectorAll("[data-updlist]").forEach(el => el.innerHTML = updList(+el.dataset.updlist || 0, el.hasAttribute("data-admin"), el.hasAttribute("data-short"))); renderUpd();
