@@ -882,8 +882,8 @@ const FONTS = [
     t: "הפונט של סדרת עולם אחר: אותיות עבריות חדות עם קצוות שבורים, שנראות כאילו נחרטו בעץ. באותיות הלועזיות מסתתרים סמלים של כישוף: דרקון, מכשפה על מטאטא, חתול שחור, טירה, ינשוף, קלחת, ספר לחשים, ביצת דרקון ותיבת אוצר, וגם קווי עיטור לכותרות. משפחה של שלושה משקלים: דק, רגיל וחלול.", note: "במבצע דצמבר – \"כישוף\" במתנה לכל מי שקונה ספר מהסדרה." },
   { id: "halal", fam: "Halal", n: "חלל", en: "RFX Halal", ver: 3, styles: [["HalalLight", "דק"], ["Halal", "רגיל"], ["HalalBold", "עבה"]], sample: "ליל הסער", keys: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
     t: "פונט מדע בדיוני: אותיות עבריות בקווי מתאר כפולים, כמו שלט של תחנת חלל. באותיות הלועזיות מסתתרים סמלי חלל: חייזרים, חלליות, טילים, לוויינים ורובוטים. משפחה של שלושה משקלים: דק, רגיל ועבה.", note: "" },
-  { id: "botany", fam: "Botany", n: "בוטני", en: "RFX Botany", ver: 4, free: "2026-12-18", freeUntil: "2026-12-19", sample: "גן הפרחים הנסתר", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013\uE020\uE021\uE022\uE023\uE024\uE025\uE040\uE041\uE042\uE043\uE044\uE045\uE046\uE047\uE048\uE049\uE04A\uE04B\uE050\uE051\uE052\uE053\uE054\uE055\uE056\uE057\uE058\uE059\uE05A",
-    t: "פונט פרחוני: אותיות עבריות עבות שבתוכן מסתתרים עלים, ענפים ופרחים קטנים, כמו גן נסתר בתוך כל אות. לכל אות סופית ארבע צורות נוספות – צורה שנייה, סלסול ארוך, לולאה וסלסול קטן – ובסמלים עיטורי פרחים, פרחים בודדים וקווי עיטור לכותרות ולהזמנות.", note: "" },
+  { id: "botany", fam: "Botany", n: "בוטני", en: "RFX Botany", ver: 4, free: "2026-12-18", freeUntil: "2026-12-19", sample: "גן הפרחים הנסתר", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013\uE020\uE021\uE022\uE040\uE041\uE042\uE043\uE044\uE045\uE046\uE047\uE048\uE049\uE04A\uE04B\uE050\uE051\uE052\uE053\uE054\uE055\uE056\uE057\uE058\uE059\uE05A\uE060\uE061\uE062\uE063\uE064\uE065\uE066\uE067\uE068\uE069\uE070\uE071\uE072\uE073",
+    t: "פונט פרחוני: אותיות עבריות עבות שבתוכן מסתתרים עלים, ענפים ופרחים קטנים, כמו גן נסתר בתוך כל אות. לכל אות סופית ארבע צורות נוספות – צורה שנייה, סלסול ארוך, לולאה וסלסול קטן – ובסמלים עיטורי פרחים, פרחים, עלים וענפים בודדים, זר עגול וקווי עיטור לכותרות ולהזמנות.", note: "" },
   { id: "romantasy", fam: "Romantasy", n: "רומנטזי", en: "RFX Romantasy", ver: 1, sample: "ליל הסער", keys: "\uE000\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013",
     styles: [["Romantasy", "רגיל"], ["RomantasyColor", "זהב צבעוני"], ["RomantasyInit", "אותיות פתיחה"], ["RomantasyWood", "פתיחה בתחריט עץ"]],
     t: "פונט פנטזיה רומנטי: אותיות עבריות עם טקסטורה וחריטות עדינות, ולכל אות שלוש צורות שמתחלפות לאורך הטקסט. במשפחה גם גרסה צבעונית בזהב ואותיות פתיחה מעוטרות לפתיחת פרקים. בסמלים: לבבות, כתרים, ורדים, טירה, כנפיים וקווי עיטור.", note: "" }
@@ -1022,7 +1022,7 @@ function route() {
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]"); if (o) $("#bk-" + o.dataset.open).classList.toggle("open");
 });
-const fBadges = f => (freeOn(f) ? `<em class="ffree">חינם</em>` : "") + ({ new: `<em class="ffree fnew">חדש</em>`, sale: `<em class="ffree fsale">מבצע</em>` }[((window.CFG || {}).badge || {})[f.id]] || "");
+const fBadges = f => { const h = (freeOn(f) ? `<em class="ffree">חינם</em>` : "") + ({ new: `<em class="ffree fnew">חדש</em>`, sale: `<em class="ffree fsale">מבצע</em>` }[((window.CFG || {}).badge || {})[f.id]] || ""); return h ? `<span class="fbadges">${h}</span>` : ""; };
 const fontBuy = f => { const B = (window.CFG || {}).buy || {}; return (B.fonts && /^https:\/\//.test(B.fonts[f.id] || "") && B.fonts[f.id]) || FONT_BUY; };
 window.noticeRefresh = () => { const N = (window.CFG || {}).notice || {}; let el = $("#sitenote"); if (!el) { el = document.createElement("div"); el.id = "sitenote"; el.className = "sitenote"; el.setAttribute("role", "status"); const nav = $("#nav"); nav.parentNode.insertBefore(el, nav.nextSibling); }
   el.hidden = !(N.on && N.text); el.textContent = N.text || ""; };
@@ -1033,7 +1033,7 @@ window.cfgApply = () => { const c = window.CFG || {}, ok = u => /^https:\/\//.te
   if (c.social) ["facebook", "instagram", "tiktok", "whatsapp"].forEach(k => { if (ok(c.social[k])) AUTHOR[k] = c.social[k]; });
   if (c.free) FONTS.forEach(f => { const F = c.free[f.id]; if (!F) return; if (F.from && F.until) { f.free = F.from; f.freeUntil = F.until; } else if (F.off) { delete f.free; delete f.freeUntil; } });
   saleRefresh(); noticeRefresh(); };
-window.cfgSet = c => { window.CFG = c || {}; LS.set("cfg", window.CFG); cfgApply(); route(); };
+window.cfgSet = c => { window.CFG = c || {}; LS.set("cfg", window.CFG); cfgApply(); Object.keys(built).forEach(k => delete built[k]); route(); };
 cfgApply();
 addEventListener("hashchange", route);
 window.route = route;

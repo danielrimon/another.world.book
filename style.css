@@ -975,7 +975,7 @@ body.qnoscroll{overflow:hidden}
 .rvimg{display:flex;flex-direction:column;align-items:center;width:100%;margin:26px auto 0}.rvimg img{display:block;margin:0 auto;max-height:75vh}.rvimg figcaption{text-align:center;margin-top:8px}
 .pgal{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start}.pgal figure{flex:0 1 300px;text-align:center}.pgal figcaption{text-align:center}h4.pressgh{text-align:center}
 .rvcov img+img+img{transform:rotate(-8deg) translateY(12px)}
-@font-face{font-family:"Botany";src:url(fonts/botany.woff?v=4) format("woff");font-display:swap}
+@font-face{font-family:"Botany";src:url(fonts/botany.woff?v=42) format("woff");font-display:swap}
 .ffree{font-style:normal;display:inline-block;background:linear-gradient(180deg,#7fd17f,#3a9a4a);color:#08240c;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px;margin-inline-start:8px;vertical-align:middle;letter-spacing:0;font-family:Assistant,sans-serif}
 .fntabs .ffree{display:block;width:max-content;margin:4px auto 0;font-size:11px}
 .ffreebox{border:1px solid rgba(127,209,127,.45);background:rgba(127,209,127,.07);border-radius:14px;padding:14px 16px;margin:10px 0 16px}.ffreebox p{margin:0 0 8px}.ffreebox p:last-child{margin:0}
@@ -1016,3 +1016,15 @@ body.qnoscroll{overflow:hidden}
 .cfgf label{display:block;margin:0 0 10px;font-size:14px}.cfgf input:not([type=checkbox]),.cfgf select,.cfgf textarea{display:block;width:100%;margin-top:4px;min-height:40px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--ink);font:inherit}
 .cfgf .cchk{display:flex;gap:8px;align-items:center;font-weight:700}.cfgf .prow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.cfgf .cfont{align-items:end;border-top:1px solid var(--line);padding-top:10px}.cfgf .cfont b{font-size:26px;color:var(--gold);align-self:center}
 .cfgbar{position:sticky;bottom:10px;background:rgba(11,16,32,.92);padding:10px 14px;border-radius:14px;border:1px solid var(--line);z-index:5}
+.fbadges{display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle}.fntabs .fbadges{display:flex;justify-content:center;margin-top:4px}.fntabs .fbadges .ffree{display:inline-block;margin:0}
+@media(max-width:700px){
+ .fntabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .fntabs button{padding:8px 6px;min-width:0}.fntabs button span{font-size:26px;white-space:nowrap}.fntabs button small{font-size:11px;white-space:nowrap}
+ .fsec{padding:16px 12px;margin:20px 0}.fhead h2{font-size:42px}.fhead h2 .fver{font-size:12px}
+ .fglyphs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fglyphs button{padding:6px 2px;aspect-ratio:1;justify-content:center}.fglyphs button span{font-size:32px}.fglyphs button small{font-size:10px}
+ #ftxt{font-size:40px}.ffreebox{padding:12px}.ffreebox .btn{width:100%;justify-content:center;margin:4px 0}
+}
+.fglyphs button{overflow:hidden;position:relative}.fglyphs button span{max-width:100%;display:block;text-align:center}
+#fs-botany .fglyphs button span,#fs-romantasy .fglyphs button span{font-size:34px;line-height:1.35}
+@media(max-width:700px){#fs-botany .fglyphs,#fs-romantasy .fglyphs{grid-template-columns:repeat(3,minmax(0,1fr))}#fs-botany .fglyphs button span,#fs-romantasy .fglyphs button span{font-size:28px}}
+#fs-botany .fglyphs button,#fs-romantasy .fglyphs button{aspect-ratio:auto;justify-content:flex-start;padding:4px 2px 6px}#fs-botany .fglyphs button span,#fs-romantasy .fglyphs button span{line-height:1;padding:6px 0 18px;overflow:visible}
