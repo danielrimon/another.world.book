@@ -351,7 +351,8 @@ document.addEventListener("click", e => { const t = e.target.closest("[data-ss]"
 const SITE_URL = "https://danielrimon.github.io/another.world.book/";
 const MIMGS = [["", "בחירת תמונה מהאתר…"], ["img/book_fire.webp", "טקס האש – כריכה"], ["img/book_sand.webp", "החול זוכר – כריכה"], ["img/book_salt.webp", "העיר ביער עצי המלח – כריכה"], ["img/card_storm.webp", "ליל הסער"], ["img/daniel_new.jpg", "דניאל רימון"], ["img/quest_cover.jpg", "מסע אל ליל הסער – המשחק"], ["img/parade_mask.jpg", "מסכת מצעד האסיף"], ["img/tamap.jpg", "מפת תל־אביב"]];
 const absImg = u => /^https:\/\//.test(u) ? u : /^img\//.test(u) ? SITE_URL + u : "";
-let MD = LS.get("maildraft", null) || { to: "news", subj: "", body: "", imgs: ["", ""], links: [["", ""], ["", ""]], tags: "", sel: [], extra: "" };
+let MD = Object.assign({ to: "news", subj: "", title: "", sub: "", body: "", cover: "", gal: [], links: [["", ""], ["", ""]], tags: "", sel: [], extra: "" }, LS.get("maildraft", null) || {});
+if (!Array.isArray(MD.gal)) MD.gal = [];
 const mailForm = () => `<div class="mailf" data-sg="mail">
   <div class="card"><h4>1. למי לשלוח?</h4>
    <div class="mto">${[["news", "מי שביקש עדכונים"], ["all", "כל הנרשמים"], ["pick", "בחירה ידנית"]].map(([k, n]) => `<label class="cchk"><input type="radio" name="m_to" value="${k}" ${MD.to === k ? "checked" : ""}> ${n}</label>`).join("")}</div>
@@ -359,22 +360,32 @@ const mailForm = () => `<div class="mailf" data-sg="mail">
    <label>מיילים נוספים (לא חובה, מופרדים בפסיק)<input id="m_extra" type="text" dir="ltr" value="${esc(MD.extra || "")}"></label>
    <p class="note" id="m_cnt"></p></div>
   <div class="card"><h4>2. התוכן</h4>
-   <label>נושא המייל<input id="m_subj" maxlength="120" value="${esc(MD.subj)}"></label>
+   <label>נושא המייל (מה שרואים בתיבת הדואר)<input id="m_subj" maxlength="120" value="${esc(MD.subj)}"></label>
+   <label>כותרת<input id="m_title" maxlength="100" value="${esc(MD.title || "")}" placeholder="ריק = כמו נושא המייל"></label>
+   <label>כותרת משנה<input id="m_sub" maxlength="160" value="${esc(MD.sub || "")}"></label>
+   <div class="mimgbox"><b>תמונת נושא</b> <span class="note">(מופיעה בראש המייל)</span>
+    <div class="prow"><label>העלאה מהמחשב<input id="m_cf" type="file" accept="image/*"></label><label>או מהאתר<select data-mpick="cover">${MIMGS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label></div>
+    <div class="mthumbs" id="m_cov"></div></div>
    <label>טקסט (שורה ריקה = פסקה חדשה. קישורים שמתחילים ב־https הופכים ללחיצים)<textarea id="m_body" rows="7">${esc(MD.body)}</textarea></label>
-   ${[0, 1].map(i => `<div class="prow"><label>תמונה ${i + 1} (קישור https)<input id="m_img${i}" type="url" dir="ltr" value="${esc(MD.imgs[i] || "")}"></label><label>או מהאתר<select data-mimg="${i}">${MIMGS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label></div>`).join("")}
-   <p class="note">במייל אפשר להציג רק תמונות שיש להן כתובת באינטרנט – מהאתר, או קישור לתמונה שכבר פורסמה (למשל בעדכון באתר).</p>
+   <div class="mimgbox"><b>תמונות נוספות</b> <span class="note">(בסוף המייל, עד 4)</span>
+    <div class="prow"><label>העלאה מהמחשב<input id="m_gf" type="file" accept="image/*" multiple></label><label>או מהאתר<select data-mpick="gal">${MIMGS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select></label></div>
+    <div class="mthumbs" id="m_gal"></div></div>
    ${[0, 1].map(i => `<div class="prow"><label>כפתור ${i + 1} – טקסט<input id="m_lt${i}" maxlength="40" value="${esc((MD.links[i] || [])[0] || "")}" placeholder="${i ? "לעמוד הספרים" : "להזמנה מוקדמת"}"></label><label>קישור<input id="m_lu${i}" type="url" dir="ltr" value="${esc((MD.links[i] || [])[1] || "")}"></label></div>`).join("")}
    <label>תגיות (מופרדות בפסיק)<input id="m_tags" value="${esc(MD.tags)}" placeholder="עולם אחר, ליל הסער"></label>
-   <p class="note">בתחתית המייל מתווספים לבד קישורים לאתר, לפייסבוק, לאינסטגרם ולטיקטוק.</p></div>
+   <p class="note">בתחתית המייל מתווספים לבד קישורים לאתר, לפייסבוק, לאינסטגרם ולטיקטוק. תמונות שמעלים מהמחשב נכנסות למייל כשמדביקים אותו ב־Gmail.</p></div>
   <div class="card"><h4>3. תצוגה מקדימה</h4><div class="mprev" id="m_prev"></div></div>
   <div class="card"><h4>4. שליחה</h4>
    <ol class="msteps"><li>לוחצים <b>"העתקת המייל המעוצב"</b>.</li><li>לוחצים <b>"פתיחה ב־Gmail"</b> – נפתחת טיוטה עם הנמענים (בהעתק מוסתר, כך שאף נמען לא רואה את האחרים) ועם הנושא.</li><li>מדביקים בגוף המייל (Ctrl+V) ושולחים.</li></ol>
    <div class="mbtns"><button class="btn fire" type="button" id="m_copy">📋 העתקת המייל המעוצב</button><button class="btn fire" type="button" id="m_gmail">✉️ פתיחה ב־Gmail</button><button class="btn ghost" type="button" id="m_mailto">פתיחה בתוכנת המייל</button><button class="btn ghost" type="button" id="m_rc">📋 העתקת רשימת הנמענים</button></div>
    <p class="note" id="m_ok" role="status"></p></div></div>`;
 const mRead = () => { if (!$("#m_subj")) return MD; const v = id => ($("#" + id) || {}).value || "";
-  MD = Object.assign(MD, { to: (document.querySelector("input[name=m_to]:checked") || {}).value || "news", subj: v("m_subj").trim(), body: v("m_body"), imgs: [v("m_img0").trim(), v("m_img1").trim()], links: [[v("m_lt0").trim(), v("m_lu0").trim()], [v("m_lt1").trim(), v("m_lu1").trim()]], tags: v("m_tags"), extra: v("m_extra"),
+  MD = Object.assign(MD, { to: (document.querySelector("input[name=m_to]:checked") || {}).value || "news", subj: v("m_subj").trim(), title: v("m_title").trim(), sub: v("m_sub").trim(), body: v("m_body"), links: [[v("m_lt0").trim(), v("m_lu0").trim()], [v("m_lt1").trim(), v("m_lu1").trim()]], tags: v("m_tags"), extra: v("m_extra"),
     sel: MD.to === "pick" || (document.querySelector("input[name=m_to]:checked") || {}).value === "pick" ? [...document.querySelectorAll("[data-msel]:checked")].map(c => c.dataset.msel) : MD.sel });
-  LS.set("maildraft", MD); return MD; };
+  try { LS.set("maildraft", MD); } catch (x) { try { LS.set("maildraft", Object.assign({}, MD, { cover: /^data:/.test(MD.cover) ? "" : MD.cover, gal: MD.gal.filter(g => !/^data:/.test(g)) })); } catch (y) {} } return MD; };
+const mImgSrc = u => /^data:image\//.test(u) ? u : absImg(u);
+const mThumbs = () => { const c = $("#m_cov"), g = $("#m_gal"); if (!c) return; const T = (u, k) => `<span><img src="${esc(/^img\//.test(u) ? u : mImgSrc(u))}" alt=""><button type="button" data-mx="${k}" aria-label="הסרת התמונה">✕</button></span>`;
+  c.innerHTML = MD.cover ? T(MD.cover, "c") : ""; g.innerHTML = MD.gal.map((u, i) => T(u, i)).join(""); };
+const toData = f => new Promise(res => imgSmall(f).then(s => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(""); r.readAsDataURL(s); }));
 const mOk = e => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(e || "");
 const mAll = () => { const seen = {}; return (ADMIN.rows || []).filter(r => mOk(r.email)).filter(r => { const k = r.email.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }); };
 const mRecipients = () => { const d = MD, base = d.to === "all" ? mAll().map(r => r.email) : d.to === "news" ? mAll().filter(r => r.news).map(r => r.email) : (d.sel || []); const extra = String(d.extra || "").split(/[,;\s]+/).filter(mOk);
@@ -385,16 +396,21 @@ function mailRecips() { const L = $("#m_list"); if (!L) return; if (!ADMIN.rows)
 const mLink = s => esc(s).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" style="color:#b5501c">$1</a>');
 const mHtml = () => { const d = MD, A = window.AUTHOR || {}, S = [["פייסבוק", A.facebook], ["אינסטגרם", A.instagram], ["טיקטוק", A.tiktok]].filter(x => /^https:\/\//.test(x[1] || ""));
   const paras = String(d.body || "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p style="margin:0 0 14px;font-size:16px;line-height:1.7;color:#2b2118">${mLink(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const imgs = (d.imgs || []).map(absImg).filter(Boolean).map(u => `<p style="margin:0 0 14px;text-align:center"><img src="${esc(u)}" alt="" style="max-width:100%;width:520px;border-radius:10px"></p>`).join("");
+  const IM = u => `<p style="margin:0 0 14px;text-align:center"><img src="${esc(u)}" alt="" style="max-width:100%;width:520px;border-radius:10px"></p>`;
+  const cover = mImgSrc(d.cover || "") ? IM(mImgSrc(d.cover)) : "", imgs = (d.gal || []).map(mImgSrc).filter(Boolean).map(IM).join(""), title = d.title || d.subj;
   const btns = (d.links || []).filter(l => l[0] && /^https:\/\//.test(l[1] || "")).map(l => `<a href="${esc(l[1])}" style="display:inline-block;margin:4px;padding:11px 22px;background:#e0581c;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:bold;font-size:15px">${esc(l[0])}</a>`).join("");
   const tags = String(d.tags || "").split(",").map(t => t.trim().replace(/^#/, "")).filter(Boolean).map(t => `#${esc(t.replace(/\s+/g, "_"))}`).join(" ");
   return `<div dir="rtl" style="font-family:Arial,Helvetica,sans-serif;background:#f4efe6;padding:20px 10px"><div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e6dccb">
    <div style="background:#141c2e;color:#e8c27a;text-align:center;padding:18px 12px;font-size:26px;font-weight:bold;letter-spacing:.5px">עולם אחר</div>
-   <div style="padding:22px 24px;text-align:right">${d.subj ? `<h1 style="margin:0 0 14px;font-size:24px;color:#141c2e">${esc(d.subj)}</h1>` : ""}${paras}${imgs}${btns ? `<p style="text-align:center;margin:8px 0 14px">${btns}</p>` : ""}${tags ? `<p style="margin:8px 0 0;color:#b5501c;font-size:14px">${tags}</p>` : ""}</div>
+   <div style="padding:22px 24px;text-align:right">${title ? `<h1 style="margin:0 0 6px;font-size:24px;color:#141c2e">${esc(title)}</h1>` : ""}${d.sub ? `<p style="margin:0 0 16px;font-size:17px;color:#7a6a58">${esc(d.sub)}</p>` : ""}${cover}${paras}${imgs}${btns ? `<p style="text-align:center;margin:8px 0 14px">${btns}</p>` : ""}${tags ? `<p style="margin:8px 0 0;color:#b5501c;font-size:14px">${tags}</p>` : ""}</div>
    <div style="background:#f8f3ea;border-top:1px solid #e6dccb;padding:16px;text-align:center;font-size:14px;color:#5a4a3a"><a href="${SITE_URL}" style="color:#b5501c;font-weight:bold">לאתר עולם אחר</a>${S.map(x => ` · <a href="${esc(x[1])}" style="color:#b5501c">${x[0]}</a>`).join("")}<br><span style="font-size:12px;color:#8a7a6a">קיבלת את המייל כי נרשמת לאתר סדרת "עולם אחר" של דניאל רימון. לא רוצים לקבל עוד? השיבו למייל הזה.</span></div></div></div>`; };
-function mUpd() { if (!$("#m_prev")) return; mRead(); $("#m_pick").hidden = MD.to !== "pick"; $("#m_prev").innerHTML = mHtml(); const n = mRecipients().length; $("#m_cnt").textContent = n ? `${n} נמענים` : "עדיין לא נבחרו נמענים"; }
+function mUpd() { if (!$("#m_prev")) return; mRead(); mThumbs(); $("#m_pick").hidden = MD.to !== "pick"; $("#m_prev").innerHTML = mHtml(); const n = mRecipients().length; $("#m_cnt").textContent = n ? `${n} נמענים` : "עדיין לא נבחרו נמענים"; }
 document.addEventListener("input", e => { if (e.target.closest && e.target.closest(".mailf")) { if (e.target.id === "m_q") mailRecips(); else mUpd(); } });
-document.addEventListener("change", e => { if (!e.target.closest || !e.target.closest(".mailf")) return; const s = e.target.closest("[data-mimg]"); if (s && s.value) { $("#m_img" + s.dataset.mimg).value = s.value; s.value = ""; } if (e.target.name === "m_to") { mRead(); if (MD.to === "pick") mailRecips(); } mUpd(); });
+document.addEventListener("change", e => { if (!e.target.closest || !e.target.closest(".mailf")) return; const s = e.target.closest("[data-mpick]"); if (s && s.value) { if (s.dataset.mpick === "cover") MD.cover = s.value; else if (MD.gal.length < 4) MD.gal.push(s.value); s.value = ""; } if (e.target.name === "m_to") { mRead(); if (MD.to === "pick") mailRecips(); } mUpd(); });
+document.addEventListener("change", async e => { const t = e.target; if (t.id !== "m_cf" && t.id !== "m_gf") return; const F = [...(t.files || [])]; if (!F.length) return; const ok = $("#m_ok");
+  if (t.id === "m_cf") MD.cover = await toData(F[0]) || MD.cover; else for (const f of F) { if (MD.gal.length >= 4) { if (ok) ok.textContent = "אפשר עד 4 תמונות נוספות."; break; } const d = await toData(f); if (d) MD.gal.push(d); }
+  t.value = ""; mUpd(); });
+document.addEventListener("click", e => { const x = e.target.closest("[data-mx]"); if (!x || !x.closest(".mailf")) return; if (x.dataset.mx === "c") MD.cover = ""; else MD.gal.splice(+x.dataset.mx, 1); mUpd(); });
 document.addEventListener("click", async e => { const id = e.target.id; if (!["m_copy", "m_gmail", "m_mailto", "m_rc"].includes(id)) return; mRead(); const ok = $("#m_ok"), R = mRecipients();
   if (id === "m_copy") { if (!MD.subj && !MD.body) { ok.textContent = "כתבו נושא וטקסט קודם."; return; } const h = mHtml();
     try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([h], { type: "text/html" }), "text/plain": new Blob([$("#m_prev").innerText], { type: "text/plain" }) })]); ok.textContent = "המייל המעוצב הועתק ✓ עכשיו פתחו את Gmail והדביקו בגוף המייל."; }
