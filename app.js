@@ -896,13 +896,17 @@ R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", 
   <label class="fl" for="ftxt">כתבו כאן</label>
   <textarea id="ftxt" rows="2" dir="rtl" spellcheck="false" style="font-family:Kishuf">עולם אחר</textarea>
   <div class="fctl"><label>גודל <input type="range" id="fsize" min="24" max="160" value="72"> <output id="fsizeo">72</output></label>
-   <div class="fcol" role="group" aria-label="צבע">${["#e8c27a", "#ffffff", "#ff8a3c", "#9ad0ff", "#c9a8ff"].map((c, i) => `<button type="button" data-c="${c}" style="--c:${c}" class="${i ? "" : "on"}" aria-label="צבע ${i + 1}"></button>`).join("")}</div>
+   <div class="fcol" role="group" aria-label="צבע">${["#e8c27a", "#ffffff", "#ff8a3c", "#9ad0ff", "#c9a8ff", "#1f1a14"].map((c, i) => `<button type="button" data-c="${c}" style="--c:${c}" class="${i ? "" : "on"}" aria-label="צבע ${i + 1}"></button>`).join("")}</div>
+   <div class="fbg" role="group" aria-label="רקע"><button type="button" data-bg="dark" class="on" aria-pressed="true">רקע כהה</button><button type="button" data-bg="light" aria-pressed="false">רקע בהיר</button></div>
    <button type="button" class="btn ghost" id="fclear">ניקוי</button></div>
  </section>
  ${FONTS.map(f => `<section class="fsec${f.id === "kishuf" ? "" : " hide"}" id="fs-${f.id}"><div class="fhead"><div><div class="eyebrow">${f.en}</div><h2><span style="font-family:${f.fam}">${f.n}</span>${f.ver ? `<small class="fver">גרסה ${f.ver}</small>` : ""}${fBadges(f)}</h2></div><div class="fbig" style="font-family:${f.fam}">${f.sample}</div></div>
   <p class="lead">${f.t}</p>${f.styles ? `<div class="fstyles" role="group" aria-label="סגנון">${f.styles.map(([fam, nm], i) => `<button type="button" data-fst="${fam}" data-ff="${f.id}" class="${fam === f.fam ? "on" : ""}" style="font-family:&quot;${fam}&quot;, &quot;${f.fam}&quot;">${nm}</button>`).join("")}</div>` : ""}${f.note ? `<p class="fnote">🎁 ${f.note} <a href="#books">לספרים</a></p>` : ""}
   ${freeOn(f) ? freeBox(f) : `<p><a class="btn fire" href="${fontBuy(f)}" target="_blank" rel="noopener">לרכישת הפונט "${f.n}"</a></p>`}
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
+  <div class="fwater" aria-label="תצוגה בגדלים שונים">${[64, 40, 24, 16].map(px => `<div><small>${px}px</small><span style="font-family:${f.fam};font-size:${px}px">${f.id === "romantasy" ? "עולם של קסם ואהבה" : f.id === "halal" ? "המסע אל הכוכבים מתחיל" : f.id === "botany" ? "בגן הסודי פורחים פרחים" : "הלחש נלחש בלילה ההוא"}</span></div>`).join("")}</div>
+  <div class="finfo"><div><b>${f.styles ? f.styles.length : 1}</b><span>${f.styles && f.styles.length > 1 ? "סגנונות במשפחה" : "סגנון"}</span></div><div><b>${[...f.keys].length}</b><span>סמלים ועיטורים</span></div><div><b>27</b><span>אותיות עבריות כולל סופיות</span></div><div><b dir="ltr">0–9</b><span>ספרות</span></div><div><b>${f.ver || 1}</b><span>גרסה</span></div></div>
+  <p class="flic">שאלה על רישיון לשימוש מסחרי, על עיצוב לוגו או על פרויקט גדול? <a href="#contact">כתבו לדניאל</a> ונחזור אליכם.</p>
   <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${f.id === "romantasy" || f.id === "botany" ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>
   <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}"><span style="font-family:${f.fam}">${k}</span><small>${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}</small></button>`).join("")}</div></section>`).join("")}
  </div></div>`;
@@ -940,6 +944,8 @@ document.addEventListener("click", e => {
   const st = e.target.closest("[data-fst]"); if (st) { const sec = $("#fs-" + st.dataset.ff); sec.querySelectorAll("[data-fst]").forEach(b => b.classList.toggle("on", b === st)); const base = (FONTS.find(x => x.id === st.dataset.ff) || {}).fam, stack = `"${st.dataset.fst}", "${base}"`; sec.querySelectorAll(".fbig,.fabc").forEach(x => x.style.fontFamily = stack); if (curFont !== st.dataset.ff) setFont(st.dataset.ff); $("#ftxt").style.fontFamily = stack;
     if (document.fonts && document.fonts.load) document.fonts.load(`40px "${st.dataset.fst}"`, "אב").then(r => { if (!r.length) console.warn("font failed", st.dataset.fst); }).catch(() => {}); return; }
   const c = e.target.closest(".fcol button"); if (c) { document.querySelectorAll(".fcol button").forEach(b => b.classList.toggle("on", b === c)); $("#ftxt").style.color = c.dataset.c; return; }
+  const bg = e.target.closest("[data-bg]"); if (bg) { const L = bg.dataset.bg === "light", t = $("#ftxt"); document.querySelectorAll("[data-bg]").forEach(b => { b.classList.toggle("on", b === bg); b.setAttribute("aria-pressed", b === bg); }); t.classList.toggle("flight", L); document.querySelectorAll(".fwater").forEach(w => w.classList.toggle("flight", L));
+    const want = L ? "#1f1a14" : "#e8c27a", cur = document.querySelector(".fcol button.on"); if (!cur || (L && cur.dataset.c !== "#ff8a3c" && cur.dataset.c !== "#c9a8ff") || (!L && cur.dataset.c === "#1f1a14")) { document.querySelectorAll(".fcol button").forEach(b => b.classList.toggle("on", b.dataset.c === want)); t.style.color = want; } return; }
   if (e.target.id === "fclear") { $("#ftxt").value = ""; $("#ftxt").focus(); return; }
   const g = e.target.closest("[data-g]"); if (g) { const t = $("#ftxt"); if (curFont !== g.dataset.ff) setFont(g.dataset.ff); const p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + g.dataset.g + t.value.slice(t.selectionEnd ?? p); t.focus({ preventScroll: true }); t.selectionStart = t.selectionEnd = p + 1; g.classList.add("added"); setTimeout(() => g.classList.remove("added"), 500); }
 });
@@ -1020,6 +1026,9 @@ function route() {
 
 }
 document.addEventListener("click", e => {
+  const nb = e.target.closest("#navbtn"), nav = $("#nav");
+  if (nb) { const on = !nav.classList.contains("open"); nav.classList.toggle("open", on); nb.setAttribute("aria-expanded", on); nb.textContent = on ? "✕" : "☰"; return; }
+  if (nav && nav.classList.contains("open") && (e.target.closest("#navlinks a") || !e.target.closest("#nav"))) { nav.classList.remove("open"); const b = $("#navbtn"); if (b) { b.setAttribute("aria-expanded", "false"); b.textContent = "☰"; } }
   const o = e.target.closest("[data-open]"); if (o) $("#bk-" + o.dataset.open).classList.toggle("open");
 });
 const fBadges = f => { const h = (freeOn(f) ? `<em class="ffree">חינם</em>` : "") + ({ new: `<em class="ffree fnew">חדש</em>`, sale: `<em class="ffree fsale">מבצע</em>` }[((window.CFG || {}).badge || {})[f.id]] || ""); return h ? `<span class="fbadges">${h}</span>` : ""; };

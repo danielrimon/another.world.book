@@ -312,7 +312,9 @@ async function loadFontAdmin() {
       <label class="btn ghost faup">+ העלאת קבצים<input type="file" multiple class="favh" data-faup="${id}" aria-label="העלאת קבצים לפונט ${esc(fontName(id))}"></label></div>`).join("");
     const [mem, gr] = await Promise.all([FBA.members(), FBA.grants()]); aBadge("fonts", mem.length);
     mem.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    $("#fa_users").innerHTML = mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")} <button type="button" class="plink" data-fareset="${esc(m.email || "")}" title="שליחת מייל לאיפוס סיסמה">איפוס סיסמה</button></td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" aria-label="${esc(fontName(id))} עבור ${esc(m.email || "")}" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`;
+    const early = mem.filter(m => m.at && String(m.at) < "2026-12-19T22:00" && !(gr[m.id] || []).includes("botany"));
+    window._faEarly = early.map(m => [m.id, gr[m.id] || []]);
+    $("#fa_users").innerHTML = (early.length ? `<div class="fabulk"><p><b>🎁 בוטני לנרשמי יום ההולדת:</b> ${early.length} ${early.length === 1 ? "משתמש נרשם" : "משתמשים נרשמו"} עד 19.12 ועדיין אין להם את בוטני לצמיתות. בלחיצה אחת הפונט ייפתח להם להורדה גם אחרי שהמתנה הסתיימה.</p><button type="button" class="btn fire" id="fa_bulk">לפתוח את בוטני ל־${early.length} הנרשמים</button></div>` : "") + (mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")} <button type="button" class="plink" data-fareset="${esc(m.email || "")}" title="שליחת מייל לאיפוס סיסמה">איפוס סיסמה</button></td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" aria-label="${esc(fontName(id))} עבור ${esc(m.email || "")}" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`);
   } catch (e) { $("#fa_files").innerHTML = `<p class="note">טעינה נכשלה. צריך לעדכן את חוקי Firestore (הקובץ firestore.rules).</p>`; }
 }
 document.addEventListener("change", async e => {
@@ -324,6 +326,9 @@ document.addEventListener("change", async e => {
     g.disabled = true; try { await FBA.setGrant(id, fonts); } catch (x) { g.checked = !g.checked; } g.disabled = false; }
 });
 document.addEventListener("click", async e => {
+  if (e.target.id === "fa_bulk" && window.FBA && isOwner.v) { const b = e.target, L = window._faEarly || []; b.disabled = true; let ok = 0;
+    for (const [id, f] of L) { try { await FBA.setGrant(id, [...new Set([...f, "botany"])]); ok++; b.textContent = `פותח... ${ok}/${L.length}`; } catch (x) {} }
+    b.textContent = ok === L.length ? `נפתח ל־${ok} משתמשים ✓` : `נפתח ל־${ok} מתוך ${L.length}. נסו שוב בשביל השאר.`; setTimeout(loadFontAdmin, 1500); return; }
   const rs = e.target.closest("[data-fareset]"); if (rs && window.FBA && isOwner.v) { if (!rs.dataset.sure) { rs.dataset.sure = 1; rs.textContent = "לשלוח מייל איפוס?"; return; } try { await FBA.reset(rs.dataset.fareset); rs.textContent = "נשלח ✓"; } catch (x) { rs.textContent = "השליחה נכשלה"; } rs.disabled = true; return; }
   const b = e.target.closest("[data-mb],[data-mbdl],[data-fadel]"); if (!b || !window.FBA) return;
   if (b.dataset.fadel && isOwner.v) { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "למחוק?"; return; } await FBA.remove(b.dataset.faf, b.dataset.fadel).catch(() => {}); loadFontAdmin(); return; }
