@@ -47,10 +47,10 @@ function filmPage(f, t) {
   t = FT.some(x => x[0] === t) ? t : "about";
   const nav = `<nav class="pjtabs wkft" role="tablist" aria-label="${esc(f.n)}">${FT.map(([k, n]) => `<a role="tab" class="btn ${k === t ? "fire" : "ghost"}" href="#works/films/${f.id}/${k}" aria-selected="${k === t}">${n}</a>`).join("")}</nav>`;
   let body = "";
-  if (t === "about") body = `<div class="wkabout"><div>${f.sum.map(p => `<p>${esc(p)}</p>`).join("")}</div>
-    <aside class="wkcred"><h4>שחקנים</h4><dl>${f.cast.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl><h4>צוות</h4><dl>${f.crew.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
-    <h4>פרטים</h4><dl><dt>שנה</dt><dd>${f.year}</dd><dt>אורך</dt><dd>${esc(f.len)}</dd><dt>סוגה</dt><dd>${esc(f.genre)}</dd><dt>שם באנגלית</dt><dd dir="ltr">${esc(f.en)}</dd></dl></aside></div>
-    <a class="btn fire" href="#works/films/${f.id}/watch">▶ לצפייה בסרט</a>`;
+  if (t === "about") body = `<div class="wksum">${f.sum.map(p => `<p>${esc(p)}</p>`).join("")}</div>
+    <div class="projs wkcreds"><div class="card proj"><h4>🎭 שחקנים</h4><dl>${f.cast.map(([a, b]) => `<dt>${esc(b)}</dt><dd>${esc(a)}</dd>`).join("")}</dl></div>
+    <div class="card proj"><h4>🎬 צוות</h4><dl>${f.crew.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>
+    <div class="card proj"><h4>📋 פרטים</h4><dl><dt>שנה</dt><dd>${f.year}</dd><dt>אורך</dt><dd>${esc(f.len)}</dd><dt>סוגה</dt><dd>${esc(f.genre)}</dd><dt>שם באנגלית</dt><dd><bdi>${esc(f.en)}</bdi></dd></dl><a class="btn fire" href="#works/films/${f.id}/watch">▶ לצפייה בסרט</a></div></div>`;
   if (t === "watch") body = `<div class="pjvid wkvid"><iframe src="https://www.youtube-nocookie.com/embed/${f.yt}?rel=0" title="${esc(f.n)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
     <p class="note">${f.id === "food" ? "הסרט מיועד לבני 13 ומעלה ויש בו סצנות מפחידות." : "הסרט מוצג באדיבות היוצר, חגי אייד."} אפשר לצפות גם <a href="https://www.youtube.com/watch?v=${f.yt}" target="_blank" rel="noopener">ישירות ביוטיוב</a>.</p>`;
   if (t === "awards") body = `${f.wins.length ? `<h4 class="wksub">🏆 זכיות</h4><div class="projs wkaw win">${f.wins.map(([a, c, w]) => `<div class="card proj"><h4>🏆 ${esc(w)}</h4><small class="projsub">${esc(c)}</small><p class="wklat">${esc(a)}</p></div>`).join("")}</div>` : ""}
