@@ -1137,3 +1137,7 @@ body.qnoscroll{overflow:hidden}
 .wklinks,.wkpressl{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-width:900px){.wklinks,.wkpressl{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.wklinks,.wkpressl{grid-template-columns:1fr!important}}
 .flic{text-align:center;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+@font-face{font-family:"Kashkushon";src:url(fonts/kashkushon.woff?v=1) format("woff");font-display:swap}
+.ffree.fsoon{background:#3a4a6b;color:#dfe8ff}.fsoonbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fsoonbox span{color:var(--mute);font-size:15px}
+.fbcover h4,.fbtitle h4{font-family:"Kashkushon",Kishuf,Assistant!important;font-weight:400}.fbcover h4{font-size:64px}.fbtitle h4{font-size:54px}
+@font-face{font-family:"Kingdom";src:url(fonts/kingdom.woff?v=1) format("woff");font-display:swap}@font-face{font-family:"KingdomColor";src:url(fonts/kingdom_color.woff?v=1) format("woff");font-display:swap}

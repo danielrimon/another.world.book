@@ -282,7 +282,7 @@ const BOOKS4 = [["fire", "טקס האש"], ["sand", "החול זוכר"], ["salt
 const R_me = () => (isOwner.v ? adminPanel() : "") + (isOwner.v ? "" : memberCard()) + R_me0();
 /* ---------- חשבון במייל וסיסמה + הורדת פונטים שנרכשו ---------- */
 const fontName = id => { const f = (window.FONTS || []).find(x => x.id === id); return f ? f.n : id; };
-const fontIds = () => (window.FONTS || []).map(f => f.id);
+const fontIds = () => (window.FONTS || []).filter(f => !f.soon).map(f => f.id);
 const kb = n => n ? (n > 1e6 ? (n / 1e6).toFixed(1) + "MB" : Math.round(n / 1e3) + "KB") : "";
 const memberCard = () => { setTimeout(loadMember, 0); return `<div class="band"><div class="wrap"><section class="card mbr" id="mbox"><h3>החשבון שלי והפונטים שלי</h3><p class="note">טוען...</p></section></div></div>`; };
 async function loadMember() {
