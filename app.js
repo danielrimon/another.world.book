@@ -906,9 +906,9 @@ R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", 
   <div class="fabc" style="font-family:${f.fam}" dir="rtl">אבגדהוזחטיכלמנסעפצקרשת ךםןףץ 0123456789</div>
   <div class="fwater" aria-label="תצוגה בגדלים שונים">${[64, 40, 24, 16].map(px => `<div><small>${px}px</small><span style="font-family:${f.fam};font-size:${px}px">${f.id === "romantasy" ? "עולם של קסם ואהבה" : f.id === "halal" ? "המסע אל הכוכבים מתחיל" : f.id === "botany" ? "בגן הסודי פורחים פרחים" : "הלחש נלחש בלילה ההוא"}</span></div>`).join("")}</div>
   <div class="finfo"><div><b>${f.styles ? f.styles.length : 1}</b><span>${f.styles && f.styles.length > 1 ? "סגנונות במשפחה" : "סגנון"}</span></div><div><b>${[...f.keys].length}</b><span>סמלים ועיטורים</span></div><div><b>27</b><span>אותיות עבריות כולל סופיות</span></div><div><b dir="ltr">0–9</b><span>ספרות</span></div><div><b>${f.ver || 1}</b><span>גרסה</span></div></div>
-  <p class="flic">שאלה על רישיון לשימוש מסחרי, על עיצוב לוגו או על פרויקט גדול? <a href="#contact">כתבו לדניאל</a> ונחזור אליכם.</p>
   <h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${f.id === "romantasy" || f.id === "botany" ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>
   <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}"><span style="font-family:${f.fam}">${k}</span><small>${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}</small></button>`).join("")}</div></section>`).join("")}
+ <p class="flic">שאלה על רישיון לשימוש מסחרי, על עיצוב לוגו או על פרויקט גדול? <a href="#contact">כתבו לדניאל</a> ונחזור אליכם.</p>
  </div></div>`;
 /* תאריך היום לפי שעון ישראל (YYYY-MM-DD) */
 const ilDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());

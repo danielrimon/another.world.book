@@ -1136,3 +1136,4 @@ body.qnoscroll{overflow:hidden}
 .wkla{color:var(--ember2);font-size:18px}
 .wklinks,.wkpressl{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-width:900px){.wklinks,.wkpressl{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.wklinks,.wkpressl{grid-template-columns:1fr!important}}
+.flic{text-align:center;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
