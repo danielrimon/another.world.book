@@ -111,7 +111,7 @@ function paginate(P, imgs) {
 async function buildPages(s, mode) {
   if (mode === "comic") return [{ t: "comic", src: s.comic[0], cover: 1 }, ...s.comic.slice(1).map(src => ({ t: "comic", src })), { t: "end" }];
   const P = await storyText(s); try { await document.fonts.ready; } catch (e) {}
-  const body = paginate(P, { 1: "img/works/control_i2.jpg", 49: "img/works/control_i1.jpg" });
+  const body = paginate(P, { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" });
   return [{ t: "cover", src: s.bookCover || s.cover, n: s.n }, { t: "title", n: s.n }, ...body, { t: "end" }];
 }
 
