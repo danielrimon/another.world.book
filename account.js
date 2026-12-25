@@ -454,7 +454,7 @@ const cfgForm = () => { const C = window.CFG || {}, B = window.BOOKS || [], F = 
    ${cchk("c_pop_conf", "קונפטי 🎊", !!cv(C, "pop.confetti", false))}
    <p class="note">החלונית מופיעה לכל מבקר פעם אחת ביום. כשהיא פעילה, היא מחליפה את חלונית בוטני.</p></details>
   <details class="card" data-sg="books"><summary>🔤 פונטים: חינם, חדש, מבצע</summary>
-   ${F.map(f => `<div class="prow cfont"><b style="font-family:${f.fam}">${esc(f.n)}</b><label>תגית<select id="c_badge_${f.id}">${[["", "בלי תגית"], ["new", "חדש"], ["sale", "מבצע"]].map(([k, n]) => `<option value="${k}" ${cv(C, "badge." + f.id, "") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${cin("c_free_from_" + f.id, "חינם מתאריך", cv(C, "free." + f.id + ".from", f.free || ""), "date")}${cin("c_free_to_" + f.id, "עד תאריך (כולל)", cv(C, "free." + f.id + ".until", f.freeUntil || ""), "date")}</div>`).join("")}
+   ${F.map(f => `<div class="prow cfont"><b style="font-family:${f.fam}">${esc(f.n)}</b><label>תגית<select id="c_badge_${f.id}">${[["", "בלי תגית"], ["new", "חדש"], ["sale", "מבצע"], ["soon", "בקרוב (בלי מכירה)"]].map(([k, n]) => `<option value="${k}" ${(cv(C, "badge." + f.id, f.soon0 ? "soon" : "") === "none" ? "" : cv(C, "badge." + f.id, f.soon0 ? "soon" : "")) === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>${cin("c_free_from_" + f.id, "חינם מתאריך", cv(C, "free." + f.id + ".from", f.free || ""), "date")}${cin("c_free_to_" + f.id, "עד תאריך (כולל)", cv(C, "free." + f.id + ".until", f.freeUntil || ""), "date")}</div>`).join("")}
    <p class="note">התגית "חדש" או "מבצע" מופיעה ליד שם הפונט בעמוד הפונטים. פונט עם תאריכים מסומן "חינם", וכל מי שנרשם עם מייל וסיסמה יכול להוריד אותו בתאריכים האלה. ריק = פונט בתשלום. שימו לב: ההורדה בפועל מוגבלת גם בחוקי האבטחה של Firebase (כרגע רק לבוטני).</p></details>
   <details class="card" data-sg="books"><summary>🛒 קישורי רכישה</summary>
    ${cin("c_buy_font", "פונטים – קישור כללי", cv(C, "buy.font", ""), "url", 'placeholder="https://pay.grow.link/..."')}
@@ -469,7 +469,7 @@ const cfgForm = () => { const C = window.CFG || {}, B = window.BOOKS || [], F = 
   <div class="cfgbar"><button class="btn fire" id="c_save" type="button">💾 שמירת ההגדרות</button> <span class="note" id="c_ok" role="status"></span></div></form>`; };
 const cfgRead = () => { const v = id => (($("#" + id) || {}).value || "").trim(), on = id => !!($("#" + id) || {}).checked, F = window.FONTS || [], B = window.BOOKS || [];
   const end = v("c_sale_end"), free = {}, fonts = {}, books = {};
-  const badge = {}; F.forEach(f => { const x = v("c_badge_" + f.id); if (x) badge[f.id] = x; });
+  const badge = {}; F.forEach(f => { const x = v("c_badge_" + f.id); if (x) badge[f.id] = x; else if (f.soon0) badge[f.id] = "none"; });
   F.forEach(f => { const a = v("c_free_from_" + f.id), z = v("c_free_to_" + f.id); free[f.id] = a && z ? { from: a, until: z } : { off: 1 }; const u = v("c_buy_f_" + f.id); if (u) fonts[f.id] = u; });
   B.forEach(bk => { books[bk.id] = { grow: v("c_buy_g_" + bk.id), evrit: v("c_buy_e_" + bk.id) }; });
   return { sale: { on: on("c_sale_on"), k: v("c_sale_k"), go: v("c_sale_go"), long: v("c_sale_long"), short: v("c_sale_short"), url: v("c_sale_url"), end: end ? end + ":00+02:00" : "" },

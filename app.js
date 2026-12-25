@@ -1045,6 +1045,7 @@ window.cfgApply = () => { const c = window.CFG || {}, ok = u => /^https:\/\//.te
   if (c.sale) { if (c.sale.end) CONFIG.saleEnd = c.sale.end; if (ok(c.sale.url)) CONFIG.saleUrl = c.sale.url; }
   if (c.buy) { if (ok(c.buy.font)) FONT_BUY = c.buy.font; Object.entries(c.buy.books || {}).forEach(([k, v]) => { CONFIG.links[k] = CONFIG.links[k] || {}; ["grow", "evrit"].forEach(x => { if (ok(v[x])) CONFIG.links[k][x] = v[x]; }); }); }
   if (c.social) ["facebook", "instagram", "tiktok", "whatsapp"].forEach(k => { if (ok(c.social[k])) AUTHOR[k] = c.social[k]; });
+  FONTS.forEach(f => { if (f.soon0 === undefined) f.soon0 = !!f.soon; const b = (c.badge || {})[f.id]; f.soon = b ? b === "soon" : f.soon0; });
   if (c.free) FONTS.forEach(f => { const F = c.free[f.id]; if (!F) return; if (F.from && F.until) { f.free = F.from; f.freeUntil = F.until; } else if (F.off) { delete f.free; delete f.freeUntil; } });
   saleRefresh(); noticeRefresh(); };
 window.cfgSet = c => { window.CFG = c || {}; LS.set("cfg", window.CFG); cfgApply(); Object.keys(built).forEach(k => delete built[k]); route(); };
