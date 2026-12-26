@@ -1140,4 +1140,11 @@ body.qnoscroll{overflow:hidden}
 @font-face{font-family:"Kashkushon";src:url(fonts/kashkushon.woff?v=2) format("woff");font-display:swap}
 .ffree.fsoon{background:#3a4a6b;color:#dfe8ff}.fsoonbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fsoonbox span{color:var(--mute);font-size:15px}
 .fbcover h4,.fbtitle h4{font-family:"Kashkushon",Kishuf,Assistant!important;font-weight:400}.fbcover h4{font-size:64px}.fbtitle h4{font-size:54px}
-@font-face{font-family:"Kingdom";src:url(fonts/kingdom.woff?v=1) format("woff");font-display:swap}@font-face{font-family:"KingdomColor";src:url(fonts/kingdom_color.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"Kingdom";src:url(fonts/kingdom.woff?v=2) format("woff");font-display:swap}@font-face{font-family:"KingdomColor";src:url(fonts/kingdom_color.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"KingdomText";src:url(fonts/kingdom_text.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"OrotRegular";src:url(fonts/oroth_regular.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotBold";src:url(fonts/oroth_bold.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotOutline";src:url(fonts/oroth_outline.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotSolid";src:url(fonts/oroth_solid.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotStars";src:url(fonts/oroth_stars.woff?v=1) format("woff");font-display:swap}
+.fntabs .fbadges{flex-wrap:nowrap}.fasoon{color:#9fb3ff;font-weight:400}

@@ -307,8 +307,8 @@ const fontAdmin = () => window.FBA ? `<ol class="asteps"><li>מעלים את ק�
 async function loadFontAdmin() {
   if (!window.FBA || !$("#fa_files")) return;
   try {
-    const idx = await Promise.all(fontIds().map(async id => [id, await FBA.index(id)]));
-    $("#fa_files").innerHTML = idx.map(([id, files]) => `<div class="fafont"><b>${esc(fontName(id))}</b> ${files.map(f => `<span class="fachip">${esc(f.name)} <small>${kb(f.size)}</small> <button type="button" data-fadel="${esc(f.id)}" data-faf="${id}" title="מחיקה" aria-label="מחיקת ${esc(f.name)}">✕</button></span>`).join("") || `<span class="note">אין קבצים</span>`}
+    const idx = await Promise.all((window.FONTS || []).map(f => f.id).map(async id => [id, await FBA.index(id)]));
+    $("#fa_files").innerHTML = idx.map(([id, files]) => `<div class="fafont"><b>${esc(fontName(id))}</b>${((window.FONTS || []).find(f => f.id === id) || {}).soon ? ' <small class="fasoon">בקרוב · עוד לא פתוח למשתמשים</small>' : ""} ${files.map(f => `<span class="fachip">${esc(f.name)} <small>${kb(f.size)}</small> <button type="button" data-fadel="${esc(f.id)}" data-faf="${id}" title="מחיקה" aria-label="מחיקת ${esc(f.name)}">✕</button></span>`).join("") || `<span class="note">אין קבצים</span>`}
       <label class="btn ghost faup">+ העלאת קבצים<input type="file" multiple class="favh" data-faup="${id}" aria-label="העלאת קבצים לפונט ${esc(fontName(id))}"></label></div>`).join("");
     const [mem, gr] = await Promise.all([FBA.members(), FBA.grants()]); aBadge("fonts", mem.length);
     mem.sort((a, b) => String(b.at).localeCompare(String(a.at)));
