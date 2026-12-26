@@ -63,7 +63,7 @@ function filmPage(f, t) {
 }
 
 const storyCard = s => `<div class="card proj wkproj"><a class="wkpthumb" href="#works/stories/${s.id}/book" aria-label="${esc(s.n)} – לקריאה"><img src="${s.cover}" alt="איור מתוך ${esc(s.n)}" loading="lazy"></a><h4>${esc(s.n)}</h4><small class="projsub">סיפור קצר · ${esc(s.age)} · ספר מאויר וקומיקס</small><p>${esc(s.tag)}</p>
- <p class="projrole"><b>התפקיד שלי:</b> כתיבה</p><div class="wkbtns"><a class="btn fire" href="#works/stories/${s.id}/book">📖 קריאה בספר</a><a class="btn ghost" href="#works/stories/${s.id}/comic">💬 גרסת קומיקס</a></div></div>`;
+ <p class="projrole"><b>התפקיד שלי:</b> כתיבה · <b>הגהה:</b> מיקי מלץ</p><div class="wkbtns"><a class="btn fire" href="#works/stories/${s.id}/book">📖 קריאה בספר</a><a class="btn ghost" href="#works/stories/${s.id}/comic">💬 גרסת קומיקס</a></div></div>`;
 
 function storyPage(s, mode) {
   mode = mode === "comic" ? "comic" : "book";
@@ -86,7 +86,7 @@ function R_works() {
 /* ---------- ספר מדפדף ---------- */
 const PW = 450, PH = 600;
 let FB = null;
-const storyText = async s => { if (s.text) return s.text; const r = await fetch("works_control.json?v=1"); s.text = await r.json(); return s.text; };
+const storyText = async s => { if (s.text) return s.text; const r = await fetch("works_control.json?v=2"); s.text = await r.json(); return s.text; };
 
 /* עימוד הטקסט לעמודים בגודל קבוע */
 function paginate(P, imgs) {
@@ -111,7 +111,7 @@ function paginate(P, imgs) {
 async function buildPages(s, mode) {
   if (mode === "comic") return [{ t: "comic", src: s.comic[0], cover: 1 }, ...s.comic.slice(1).map(src => ({ t: "comic", src })), { t: "end" }];
   const P = await storyText(s); try { await document.fonts.ready; } catch (e) {}
-  const body = paginate(P, { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" });
+  const body = paginate(P, { 1: "img/works/control_i2.jpg", 25: "img/works/control_i3.jpg", 48: "img/works/control_i1.jpg" });
   return [{ t: "cover", src: s.bookCover || s.cover, n: s.n }, { t: "title", n: s.n }, ...body, { t: "end" }];
 }
 
@@ -119,7 +119,7 @@ const pageHtml = (p, i, total) => {
   if (!p) return `<div class="fbpage fbblank"></div>`;
   const num = i > 1 && p.t === "text" ? `<span class="fbnum">${i}</span>` : "";
   if (p.t === "cover") return `<div class="fbpage fbcover"><img src="${p.src}" alt="" draggable="false"><div class="fbct"><h4>${esc(p.n)}</h4><span>מאת דניאל רימון</span></div></div>`;
-  if (p.t === "title") return `<div class="fbpage fbtitle"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>לכל מי שפעם ניסה להיות מושלם,<br>וגילה שהקסם נמצא דווקא בבלגן.</p></div></div>`;
+  if (p.t === "title") return `<div class="fbpage fbtitle"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>לכל מי שפעם ניסה להיות מושלם,<br>וגילה שהקסם נמצא דווקא בבלגן.</p><div class="fbcred"><span>הגהה: מיקי מלץ</span><b class="fblogo" role="img" aria-label="הלוגו של קהילת אורות הצפון">\uE027</b></div></div></div>`;
   if (p.t === "text") return `<div class="fbpage fbtext"><div class="fbhead">הכול בשליטה!</div><div class="fbin">${p.h}</div>${num}</div>`;
   if (p.t === "img") return `<div class="fbpage fbimg"><img src="${p.src}" alt="איור מתוך הסיפור" loading="lazy" draggable="false"></div>`;
   if (p.t === "comic") return `<div class="fbpage fbcomic"><img src="${p.src}" alt="עמוד ${i + 1} בקומיקס" ${i > 2 ? 'loading="lazy"' : ""} draggable="false"></div>`;

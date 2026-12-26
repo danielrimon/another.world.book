@@ -1148,3 +1148,6 @@ body.qnoscroll{overflow:hidden}
 @font-face{font-family:"OrotSolid";src:url(fonts/oroth_solid.woff?v=1) format("woff");font-display:swap}
 @font-face{font-family:"OrotStars";src:url(fonts/oroth_stars.woff?v=1) format("woff");font-display:swap}
 .fntabs .fbadges{flex-wrap:nowrap}.fasoon{color:#9fb3ff;font-weight:400}
+.fbcred{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}.fbcred span{font-size:14px;color:#7a6a50;font-family:Assistant,sans-serif}
+.fblogo{font-family:"OrotRegular";font-weight:400;font-size:84px;line-height:1;color:#4a3a28}
+.fbtitle h4{margin-bottom:0}.fbtitle span{margin-bottom:14px}.fbtitle i{margin:10px 0}.fbtitle p{margin:0}
