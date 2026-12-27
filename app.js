@@ -237,7 +237,7 @@ R.portal = () => { const D = window.dailyInfo ? dailyInfo() : null, BC = window.
   <div class="eyebrow">ברוכים הבאים לעולם אחר</div>
   <h1>סדרת עולם אחר</h1>
   <p class="lead">סדרת מדע בדיוני ודיסטופיה ישראלית מאת דניאל רימון. בישראל של העתיד, מדינה שמקדשת את הכוח, נער אחד גדל בקיבוץ שמסתיר ממנו סוד. כשהוא מגלה אותו, הוא נאלץ לברוח: אל החומות של תל־אביב, אל יער עצי המלח, ואל הלילה שבו הרוח מראה את כוחה. ארבעה ספרים ועולם שלם שמחכה לכם.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn fire" href="#books">הכירו את הספרים</a><a class="btn ghost" href="#games">למשחקים</a></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn fire" href="#books">הכירו את הספרים</a><a class="btn ghost" href="#read">📖 לקריאת הפרק הראשון</a><a class="btn ghost" href="#games">למשחקים</a></div>
  </div><div class="books3"><img src="img/book_salt.webp" alt="העיר ביער עצי המלח"><img src="img/book_sand.webp" alt="החול זוכר"><img src="img/book_fire.webp" alt="טקס האש"></div></div>
  <section class="play">
   ${(() => { const d = new Date(), day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), QL = (() => { const r = window.ACC_READ ? ACC_READ() : null; if (!r) return QUOTES; const ok = BOOKS.filter(b => r[b.id]).map(b => b.title).concat(["ליל הסער"]); const f = QUOTES.filter(q => ok.includes(q.book)); return f.length ? f : QUOTES; })(), Q = QL[(day + d.getFullYear()) % QL.length], B = BOOKS.find(b => b.title === Q.book);
@@ -268,7 +268,7 @@ R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם �
   <div><div class="eyebrow">ספר ${b.n} · ${esc(b.year)}</div><h3 style="font-size:clamp(32px,4vw,46px);color:var(--gold)">${esc(b.title)}</h3>
    ${b.rating ? `<div class="stars">★ ${b.rating.v} · ${b.rating.n} דירוגים ב${b.rating.src}</div>` : ""}
    <div class="syn"><p>${esc(b.blurb)}</p></div>
-   <button class="btn ghost" data-open="${b.id}" style="margin-top:8px">התקציר</button>
+   <div class="acts" style="margin-top:8px">${b.id === "fire" ? `<a class="btn ghost" href="#read">📖 לקריאת הפרק הראשון</a>` : ""}<button class="btn ghost" data-open="${b.id}">התקציר</button></div>
    ${L.grow ? priceTag(b) : ""}
    <div class="acts">${b.soon ? (L.grow || L.evrit ? `<a class="btn fire" href="${esc(L.grow || L.evrit)}" target="_blank" rel="noopener">להזמנה מוקדמת</a><span class="note" style="display:block;width:100%;margin-top:6px">🎁 במזמינים מראש: סט מדבקות וסימנייה ממתכת · צפוי לצאת בתחילת 2027</span>` : `<span class="btn ghost off">הזמנה מוקדמת – בקרוב</span>`) : linkBtn(L.grow, "GROW") + linkBtn(L.evrit, "ע-ברית")}</div>
    ${PRAISE.filter(r => r.book.includes(b.title)).slice(0, 4).map(r => `<div class="quote">"${esc(r.q)}"<cite>– ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.by)}</a>` : esc(r.by)} · ${esc(r.src)}</cite></div>`).join("")}
@@ -759,15 +759,15 @@ document.addEventListener("touchend", e => { const s = window._bkX; if (!s) retu
 window.addEventListener("resize", () => { clearTimeout(window._bkT); window._bkT = setTimeout(bookInit, 150); });
 document.addEventListener("click", e => { const k = e.target.closest("[data-bk]"), t = e.target.closest("[data-art]");
   if (k) { const b = k.closest(".pbook"), per = innerWidth < 760 ? 1 : 2; b.dataset.i = (+b.dataset.i || 0) + (+k.dataset.bk) * per; bookShow(b); return; }
-  if (t) { window._art = t.dataset.art; if (TTS.on) ttsStop();
+  if (t) { window._art = t.dataset.art; history.replaceState(null, "", artLink(t.dataset.art)); artFromHash(); if (TTS.on) ttsStop();
     document.querySelectorAll("[data-art]").forEach(x => { const on = x === t; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
     document.querySelectorAll(".press").forEach(p => p.hidden = p.id !== "ar-" + t.dataset.art);
     const p = document.getElementById("ar-" + t.dataset.art); if (p) { bookInit(); const g = p.closest(".pgrid"); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ behavior: "smooth", block: "start" }); } } });
-document.addEventListener("click", e => { const b = e.target.closest("[data-rvb]"); if (!b) return; window._rvb = b.dataset.rvb; window._art = null; if (TTS.on) ttsStop(); const v = document.getElementById("v-press"); if (v) { v.innerHTML = window.R_press(); bookInit(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-rvb]"); if (!b) return; window._rvb = b.dataset.rvb; window._art = null; history.replaceState(null, "", "#press/reviews"); if (TTS.on) ttsStop(); const v = document.getElementById("v-press"); if (v) { v.innerHTML = window.R_press(); bookInit(); } });
 function pressSum(A, hid) { let n = 0;
   return `<article class="press" role="tabpanel" id="ar-${A.id}" aria-labelledby="art-${A.id}"${hid}>
   <div class="presshead${A.cat === "aurot" ? "" : " nocov"}">${A.cat === "aurot" ? `<img class="presslogo" src="img/aurot_t.webp" alt="הלוגו של אורות הצפון">` : ""}<div>
-   <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${latFix(A.title)}</h3>${A.cat === "reviews" ? rvMeta(A) : A.by ? `<p class="pressby">${A.byLabel || "כתבה"}: ${esc(A.by)}</p>` : ""}${A.link ? `<p style="margin:10px 0 0"><a class="btn ghost" href="${esc(A.link)}" target="_blank" rel="noopener">${esc(A.linkN || "לכתבה המקורית")} ↗</a></p>` : ""}
+   <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${latFix(A.title)}</h3>${artShare(A)}${A.cat === "reviews" ? rvMeta(A) : A.by ? `<p class="pressby">${A.byLabel || "כתבה"}: ${esc(A.by)}</p>` : ""}${A.link ? `<p style="margin:10px 0 0"><a class="btn ghost" href="${esc(A.link)}" target="_blank" rel="noopener">${esc(A.linkN || "לכתבה המקורית")} ↗</a></p>` : ""}
    <div class="tts" role="group" aria-label="הקראת תקציר הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
     <label class="ttsrate">מהירות <select data-tts-rate="${A.id}" aria-label="מהירות ההקראה"><option value="0.8">איטית</option><option value="1" selected>רגילה</option><option value="1.2">מהירה</option></select></label>
     <span class="note" role="status" aria-live="polite" data-tts-status="${A.id}"></span></div>
@@ -802,7 +802,7 @@ function pressHtml() { const cur = artCur(); setTimeout(bookInit, 30);
   if (!A.body) return pressSum(A, hid);
   return `<article class="press" role="tabpanel" id="ar-${A.id}" aria-labelledby="art-${A.id}"${hid}>
   <div class="presshead${(A.cover && !RV) || A.cat === "aurot" ? "" : " nocov"}">${A.cat === "aurot" ? `<img class="presslogo" src="img/aurot_t.webp" alt="הלוגו של אורות הצפון">` : A.cover && !RV ? `<img class="presscover" src="${A.cover}" alt="${esc(A.coverAlt || "שער " + A.pub)}" data-zoom="${A.cover}">` : ""}<div>
-   <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${latFix(A.title)}</h3>${RV ? rvMeta(A) : ""}<p class="lead">${esc(A.about)}</p>
+   <div class="eyebrow">${esc(A.pub)}</div><h3 id="art-${A.id}" class="presst">${latFix(A.title)}</h3>${artShare(A)}${RV ? rvMeta(A) : ""}<p class="lead">${esc(A.about)}</p>
    ${A.link ? `<p style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn ghost" href="${esc(A.link)}" target="_blank" rel="noopener">${esc(A.linkN || "לפוסט המקורי")} ↗</a>${A.body && A.links ? A.links.map(([t, u]) => `<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("") : ""}</p>` : ""}<div class="tts" role="group" aria-label="הקראת הכתבה"><button type="button" class="btn fire" data-tts-play="${A.id}" aria-pressed="false">🔊 הקראת הכתבה</button><button type="button" class="btn ghost" data-tts-stop="${A.id}" disabled>⏹ עצירה</button>
     <label class="ttsrate">מהירות <select data-tts-rate="${A.id}" aria-label="מהירות ההקראה"><option value="0.8">איטית</option><option value="1" selected>רגילה</option><option value="1.2">מהירה</option></select></label>
     <span class="note" role="status" aria-live="polite" data-tts-status="${A.id}"></span></div>
@@ -855,7 +855,13 @@ const pjPlayer = T => { if (!T.eps || !T.eps.length) return ""; window._pjT = T;
   setTimeout(() => document.querySelectorAll(".pjli").forEach(b => b.onclick = () => { const i = +b.dataset.i; $("#pjmain").innerHTML = pjSel(window._pjT, i); document.querySelectorAll(".pjli").forEach(x => x.classList.toggle("on", x === b)); if (innerWidth < 800) $("#pjmain").scrollIntoView({ behavior: "smooth", block: "start" }); }), 40);
   return `<div class="pjplayer"><div class="pjmain" id="pjmain">${pjSel(T, 0)}</div><div class="pjlist"><div class="pjlh">${T.listN || "רשימת הפרקים"}</div>${T.eps.map((e, i) => `<button type="button" class="pjli${i ? "" : " on"}" data-i="${i}"><img src="https://i.ytimg.com/vi/${ytId(e.yt)}/mqdefault.jpg" alt="" loading="lazy"><span>${esc(e.n)}</span></button>`).join("")}</div></div>`; };
 document.addEventListener("click", ev => { const el = ev.target.closest && ev.target.closest(".pjlazy"); if (!el) return; el.outerHTML = `<div class="pjvid"><iframe src="https://www.youtube-nocookie.com/embed/${el.dataset.yt}?autoplay=1&rel=0" title="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`; });
-window.R_press = () => `<div class="band"><div class="wrap">${head("בעיתונות ובאינטרנט", "כתבות, ראיונות, סקירות", "כתבות ומאמרים פרי עטי, ראיונות שבהם התראיינתי על הספרים שלי ועל עבודתי, וסקירות על סדרת \"עולם אחר\".")}
+/* קישור ישיר לכל כתבה: #press/סוג/מזהה */
+const SITE = "https://danielrimon.github.io/another.world.book/";
+const artLink = id => { const A = ARTICLES.find(x => x.id === id); return A ? `#press/${A.cat || "news"}/${id}` : "#press"; };
+function artFromHash() { const [p, , id] = location.hash.slice(1).split("/"), A = p === "press" && id && ARTICLES.find(x => x.id === id); if (!A) return; window._art = id; if (A.cat === "reviews") window._rvb = rvBook(A); document.title = A.title + " | עולם אחר – דניאל רימון"; }
+const artShare = A => `<div class="artshare" role="group" aria-label="שיתוף הכתבה"><button type="button" class="plink" data-artcopy="${A.id}">🔗 העתקת קישור לכתבה</button><a class="plink" href="https://wa.me/?text=${encodeURIComponent(A.title + "\n" + SITE + artLink(A.id))}" target="_blank" rel="noopener">שיתוף בוואטסאפ</a></div>`;
+document.addEventListener("click", async e => { const b = e.target.closest("[data-artcopy]"); if (!b) return; const u = SITE + artLink(b.dataset.artcopy); try { await navigator.clipboard.writeText(u); b.textContent = "הקישור הועתק ✓"; } catch (x) { prompt("הקישור לכתבה:", u); } });
+window.R_press = () => (artFromHash(), "") + `<div class="band"><div class="wrap">${head("בעיתונות ובאינטרנט", "כתבות, ראיונות, סקירות", "כתבות ומאמרים פרי עטי, ראיונות שבהם התראיינתי על הספרים שלי ועל עבודתי, וסקירות על סדרת \"עולם אחר\".")}
   ${pressNav()}<div class="pgrid${pressSide() ? "" : " solo"}"><div class="card pjbody pmain">${pressHtml()}</div>${pressSide()}</div></div></div>`;
 window.R_project = () => {
   const [, pid, tk] = location.hash.slice(1).split("/"); const P = PROJ.find(p => p.id === pid) || PROJ[0];
@@ -898,7 +904,7 @@ const FONTS = [
   { id: "oroth", fam: "OrotRegular", n: "אורות הצפון", en: "RFX OrotHaTzfon", ver: 1, soon: true, freeSoon: true, sample: "אורות הצפון", keys: "\uE001\uE002\uE003\uE004\uE005\uE006\uE007\uE008\uE009\uE00A\uE00B\uE00C\uE00D\uE00E\uE00F\uE010\uE011\uE012\uE013\uE014\uE015\uE016\uE017\uE018\uE019\uE01A\uE01B\uE01C\uE01D\uE01E\uE01F\uE020\uE021\uE022\uE023\uE024\uE025\uE026\uE027\uE028",
     styles: [["OrotRegular", "רגיל"], ["OrotBold", "מודגש"], ["OrotOutline", "קו מתאר"], ["OrotSolid", "מלא"], ["OrotStars", "כוכבים"]],
     t: "הפונט של קהילת סופרי הפנטזיה והמדע הבדיוני \"אורות הצפון\": אותיות עבריות צרות וגבוהות עם מרקם של משיכות עט, בחמישה סגנונות: רגיל, מודגש, קו מתאר, מלא וכוכבים. בסמלים: תגים עגולים עם מצפן, ספר פתוח ומיקרופון, ורד רוחות, זר דפנה, כוכבים, מסגרות ופינות עיטור, ולוגו הקהילה. הפונט יחולק בחינם.", note: "" },
-  { id: "ahoy", fam: "Ahoy", n: "אהוי", en: "RFX Ahoy", ver: 2, nik: true, soon: true, sample: "אוצר אבוד", keys: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX", kfile: "RFX Ahoy Symbols",
+  { id: "ahoy", fam: "Ahoy", n: "אהוי", en: "RFX Ahoy", ver: 1.1, nik: true, soon: true, sample: "אוצר אבוד", keys: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWX", kfile: "RFX Ahoy Symbols",
     styles: [["Ahoy", "רגיל"], ["AhoyCodex", "קודקס"], ["AhoySwordCut", "חתך חרב"], ["AhoyInk", "דיו"], ["AhoyPirate", "אותיות פיראטים"], ["AhoySea", "יצורי ים"], ["AhoyHollow", "חלול"], ["AhoyStripes", "פסים"]],
     t: "פונט פיראטים: אותיות עבריות כבדות ומחוספסות, כמו על כרזת \"מבוקש\" בנמל. במשפחה שמונה סגנונות: רגיל, קודקס, חתך חרב, דיו, אותיות פיראטים, יצורי ים, חלול ופסים. מגרסה 2 יש לכל סגנון ניקוד מלא בעיצוב משלו, שמתיישב במקום המדויק מתחת לכל אות. קובץ נוסף מכיל 50 סמלים: תיבת אוצר, גולגולת, ספינות, עוגן, מפה, תוכי, תותח, מצפן, קראקן ועוד.", note: "" },
   { id: "kashkushon", fam: "Kashkushon", n: "קשקושון", en: "RFX Kashkushon", ver: 2, nik: true, soon: true, sample: "הכול בשליטה!", keys: "",
@@ -1012,9 +1018,9 @@ R.policy = () => `<div class="band"><div class="wrap policy">${head("עודכן 
 </div></div>`;
 
 /* ---------- ניתוב ---------- */
-const views = ["portal", "books", "games", "fire", "quiz", "quest", "me", "map", "trees", "storm", "author", "updates", "fonts", "policy", "contact", "project", "press", "signup", "works"];
+const views = ["portal", "books", "games", "fire", "quiz", "quest", "me", "map", "trees", "storm", "author", "updates", "fonts", "policy", "contact", "project", "press", "signup", "works", "read"];
 const built = {};
-const TITLES = { books: "הספרים", games: "המשחקים", fire: "טקס האש", quiz: "החידון של ליידי אוב", quest: "מסע אל ליל הסער", me: "האזור האישי", map: "המפה", trees: "אילנות היוחסין", storm: "ליל הסער", author: "הסופר", updates: "עדכונים", fonts: "הפונטים", policy: "תקנון", contact: "יצירת קשר", project: "מיזמים", press: "כתבות וסקירות", signup: "הרשמה", works: "עבודות נוספות" };
+const TITLES = { books: "הספרים", games: "המשחקים", fire: "טקס האש", quiz: "החידון של ליידי אוב", quest: "מסע אל ליל הסער", me: "האזור האישי", map: "המפה", trees: "אילנות היוחסין", storm: "ליל הסער", author: "הסופר", updates: "עדכונים", fonts: "הפונטים", policy: "תקנון", contact: "יצירת קשר", project: "מיזמים", press: "כתבות וסקירות", signup: "הרשמה", works: "עבודות נוספות", read: "טקס האש – הפרק הראשון" };
 function route() {
   document.body.classList.remove("qnoscroll"); const mo = document.getElementById("qmapov"); if (mo) mo.classList.add("hide");
   let v = (location.hash.slice(1) || "portal").split("/")[0];
@@ -1025,7 +1031,7 @@ function route() {
   document.title = (TITLES[v] ? TITLES[v] + " | " : "") + "עולם אחר – דניאל רימון";
   if (["games", "fire", "quiz", "quest"].includes(v)) window._lastGame = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
-  const nv = v === "fire" || v === "quiz" || v === "quest" || v === "me" || v === "signup" ? "games" : v === "updates" ? "portal" : v === "project" ? "author" : v;
+  const nv = v === "fire" || v === "quiz" || v === "quest" || v === "me" || v === "signup" ? "games" : v === "updates" ? "portal" : v === "project" ? "author" : v === "read" ? "books" : v;
   document.querySelectorAll("#navlinks a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + nv));
   document.querySelectorAll("#tabbar a").forEach(a => a.classList.toggle("on", a.dataset.v.split(" ").includes(v)));
   { const other = { games: "signup", signup: "games" }[v]; if (other && $("#v-" + other)) $("#v-" + other).innerHTML = ""; }
@@ -1038,12 +1044,7 @@ function route() {
   if (v === "contact") { const cx = document.getElementById("contactx"); if (cx && window.contactBox) cx.innerHTML = contactBox(); }
   scrollTo(0, 0);
   if (v === "updates") { const id = location.hash.split("/")[1]; if (id) setTimeout(() => { const el = document.getElementById("upd-" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("uhl"); } }, 250); }
-  if (v === "portal" && !LS.get("welcomed", false)) {
-    LS.set("welcomed", true);
-    openModal(`<div style="text-align:center;padding:10px"><div class="eyebrow">השער נפתח</div><h1 style="color:var(--gold);font-size:clamp(40px,7vw,70px)">ברוכים הבאים לעולם אחר</h1>
-     <p class="lead" style="margin:14px auto">"היה אמיץ, בטוח ומאמין." מכאן אפשר לחקור את מדינת ישראל החדשה, לבחור דמות, לשחק בטקס האש ולהתחרות בחידון של ליידי אוב.</p>
-     <button class="btn fire" onclick="document.getElementById('modal').classList.add('hide')">להיכנס</button></div>`);
-  }  else if (v === "portal") botanyPop();
+  if (v === "portal") botanyPop();
 
 }
 document.addEventListener("click", e => {

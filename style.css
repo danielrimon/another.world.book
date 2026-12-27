@@ -714,7 +714,7 @@ body.qnoscroll{overflow:hidden}
 .pcard.pquote figcaption{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}.pcard.pquote figcaption img{width:38px;height:56px;object-fit:contain}.pcard.pquote b{display:block;color:var(--ink)}
 .uadm{display:flex;gap:8px;margin-top:10px}.uedit{background:var(--panel2);border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:5px 14px;cursor:pointer;font:inherit;font-size:14px}.uedited{display:block;color:var(--mute);font-size:12px;margin-top:6px}.btn.hide{display:none}
 
-@font-face{font-family:"Halal";src:url(fonts/halal.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"HalalLight";src:url(fonts/halal_light.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"HalalBold";src:url(fonts/halal_bold.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"KishufThin";src:url(fonts/kishuf_thin.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"KishufOutline";src:url(fonts/kishuf_outline.ttf?v=3) format("truetype");font-display:swap}
+@font-face{font-family:"Halal";src:url(fonts/halal.woff2?v=3) format("woff2"),url(fonts/halal.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"HalalLight";src:url(fonts/halal_light.woff2?v=3) format("woff2"),url(fonts/halal_light.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"HalalBold";src:url(fonts/halal_bold.woff2?v=3) format("woff2"),url(fonts/halal_bold.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"KishufThin";src:url(fonts/kishuf_thin.woff2?v=3) format("woff2"),url(fonts/kishuf_thin.ttf?v=3) format("truetype");font-display:swap}@font-face{font-family:"KishufOutline";src:url(fonts/kishuf_outline.woff2?v=3) format("woff2"),url(fonts/kishuf_outline.ttf?v=3) format("truetype");font-display:swap}
 /* עמוד הפונטים */
 .ftest{padding:20px;margin-bottom:26px;background:var(--panel)}
 .fntabs{display:flex;gap:10px;margin-bottom:12px}.fntabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font:inherit}
@@ -774,7 +774,7 @@ body.qnoscroll{overflow:hidden}
 
 .qlocbtns{position:relative;z-index:1;display:flex;gap:10px;align-self:flex-end;flex-wrap:wrap}.qnewgo span{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font-size:20px;background:radial-gradient(circle,#3a2a18,#120c08 75%);border:1px solid #b08a4a}
 
-@font-face{font-family:"Romantasy";src:url(fonts/romantasy.woff?v=2) format("woff"),url(fonts/romantasy.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyColor";src:url(fonts/romantasy_color.woff?v=2) format("woff"),url(fonts/romantasy_color.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyInit";src:url(fonts/romantasy_init.woff?v=2) format("woff"),url(fonts/romantasy_init.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyWood";src:url(fonts/romantasy_wood.woff?v=2) format("woff"),url(fonts/romantasy_wood.ttf?v=1) format("truetype");font-display:swap}
+@font-face{font-family:"Romantasy";src:url(fonts/romantasy.woff2?v=2) format("woff2"),url(fonts/romantasy.woff?v=2) format("woff"),url(fonts/romantasy.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyColor";src:url(fonts/romantasy_color.woff2?v=2) format("woff2"),url(fonts/romantasy_color.woff?v=2) format("woff"),url(fonts/romantasy_color.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyInit";src:url(fonts/romantasy_init.woff2?v=2) format("woff2"),url(fonts/romantasy_init.woff?v=2) format("woff"),url(fonts/romantasy_init.ttf?v=1) format("truetype");font-display:swap}@font-face{font-family:"RomantasyWood";src:url(fonts/romantasy_wood.woff2?v=2) format("woff2"),url(fonts/romantasy_wood.woff?v=2) format("woff"),url(fonts/romantasy_wood.ttf?v=1) format("truetype");font-display:swap}
 .fstyles{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.fstyles button{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}.fstyles button.on{border-color:var(--gold);color:var(--gold);background:rgba(232,194,122,.1)}
 
 /* עדכונים – כרטיסיות */
@@ -975,7 +975,7 @@ body.qnoscroll{overflow:hidden}
 .rvimg{display:flex;flex-direction:column;align-items:center;width:100%;margin:26px auto 0}.rvimg img{display:block;margin:0 auto;max-height:75vh}.rvimg figcaption{text-align:center;margin-top:8px}
 .pgal{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start}.pgal figure{flex:0 1 300px;text-align:center}.pgal figcaption{text-align:center}h4.pressgh{text-align:center}
 .rvcov img+img+img{transform:rotate(-8deg) translateY(12px)}
-@font-face{font-family:"Botany";src:url(fonts/botany.woff?v=42) format("woff");font-display:swap}
+@font-face{font-family:"Botany";src:url(fonts/botany.woff2?v=42) format("woff2"),url(fonts/botany.woff?v=42) format("woff");font-display:swap}
 .ffree{font-style:normal;display:inline-block;background:linear-gradient(180deg,#7fd17f,#3a9a4a);color:#08240c;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px;margin-inline-start:8px;vertical-align:middle;letter-spacing:0;font-family:Assistant,sans-serif}
 .fntabs .ffree{display:block;width:max-content;margin:4px auto 0;font-size:11px}
 .ffreebox{border:1px solid rgba(127,209,127,.45);background:rgba(127,209,127,.07);border-radius:14px;padding:14px 16px;margin:10px 0 16px}.ffreebox p{margin:0 0 8px}.ffreebox p:last-child{margin:0}
@@ -1137,16 +1137,16 @@ body.qnoscroll{overflow:hidden}
 .wklinks,.wkpressl{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-width:900px){.wklinks,.wkpressl{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.wklinks,.wkpressl{grid-template-columns:1fr!important}}
 .flic{text-align:center;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
-@font-face{font-family:"Kashkushon";src:url(fonts/kashkushon.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"Kashkushon";src:url(fonts/kashkushon.woff2?v=2) format("woff2"),url(fonts/kashkushon.woff?v=2) format("woff");font-display:swap}
 .ffree.fsoon{background:#3a4a6b;color:#dfe8ff}.fsoonbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fsoonbox span{color:var(--mute);font-size:15px}
 .fbcover h4,.fbtitle h4{font-family:"Kashkushon",Kishuf,Assistant!important;font-weight:400}.fbcover h4{font-size:64px}.fbtitle h4{font-size:54px}
-@font-face{font-family:"Kingdom";src:url(fonts/kingdom.woff?v=2) format("woff");font-display:swap}@font-face{font-family:"KingdomColor";src:url(fonts/kingdom_color.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"KingdomText";src:url(fonts/kingdom_text.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"OrotRegular";src:url(fonts/oroth_regular.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"OrotBold";src:url(fonts/oroth_bold.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"OrotOutline";src:url(fonts/oroth_outline.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"OrotSolid";src:url(fonts/oroth_solid.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"OrotStars";src:url(fonts/oroth_stars.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"Kingdom";src:url(fonts/kingdom.woff2?v=2) format("woff2"),url(fonts/kingdom.woff?v=2) format("woff");font-display:swap}@font-face{font-family:"KingdomColor";src:url(fonts/kingdom_color.woff2?v=2) format("woff2"),url(fonts/kingdom_color.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"KingdomText";src:url(fonts/kingdom_text.woff2?v=2) format("woff2"),url(fonts/kingdom_text.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"OrotRegular";src:url(fonts/oroth_regular.woff2?v=1) format("woff2"),url(fonts/oroth_regular.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotBold";src:url(fonts/oroth_bold.woff2?v=1) format("woff2"),url(fonts/oroth_bold.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotOutline";src:url(fonts/oroth_outline.woff2?v=1) format("woff2"),url(fonts/oroth_outline.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotSolid";src:url(fonts/oroth_solid.woff2?v=1) format("woff2"),url(fonts/oroth_solid.woff?v=1) format("woff");font-display:swap}
+@font-face{font-family:"OrotStars";src:url(fonts/oroth_stars.woff2?v=1) format("woff2"),url(fonts/oroth_stars.woff?v=1) format("woff");font-display:swap}
 .fntabs .fbadges{flex-wrap:nowrap}.fasoon{color:#9fb3ff;font-weight:400}
 .fbcred{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}.fbcred span{font-size:14px;color:#7a6a50;font-family:Assistant,sans-serif}
 .fblogo{font-family:"OrotRegular";font-weight:400;font-size:84px;line-height:1;color:#4a3a28}
@@ -1155,15 +1155,15 @@ body.qnoscroll{overflow:hidden}
 .amtabs{display:flex;flex-wrap:wrap;gap:8px}.amtabs button{background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--mute);font:inherit;font-size:15px;padding:6px 14px;cursor:pointer}.amtabs button.on{border-color:var(--gold);color:var(--gold)}
 .fquote{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 20px;padding:16px 20px;border:1px solid var(--gold);border-radius:14px;background:rgba(232,194,122,.1)}.fquote b{color:var(--gold);font-size:21px}.fquote p{margin:4px 0 0;color:var(--ink)}
 .fqb{display:flex;gap:10px;flex-wrap:wrap}@media(max-width:560px){.fqb{width:100%;gap:8px;flex-wrap:nowrap}.fqb .btn{flex:1;padding:10px 8px;font-size:15px;text-align:center;justify-content:center;white-space:normal;line-height:1.3}}
-@font-face{font-family:"Ahoy";src:url(fonts/ahoy.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoyCodex";src:url(fonts/ahoy_codex.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoySwordCut";src:url(fonts/ahoy_swordcut.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoyInk";src:url(fonts/ahoy_ink.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoyPirate";src:url(fonts/ahoy_pirate.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoySea";src:url(fonts/ahoy_sea.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoyHollow";src:url(fonts/ahoy_hollow.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"AhoyStripes";src:url(fonts/ahoy_stripes.woff?v=2) format("woff");font-display:swap}
-@font-face{font-family:"Ahoy";src:url(fonts/ahoy_symbols.woff?v=2) format("woff");unicode-range:U+41-5A,U+61-7A;font-display:swap}
+@font-face{font-family:"Ahoy";src:url(fonts/ahoy.woff2?v=2) format("woff2"),url(fonts/ahoy.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyCodex";src:url(fonts/ahoy_codex.woff2?v=2) format("woff2"),url(fonts/ahoy_codex.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoySwordCut";src:url(fonts/ahoy_swordcut.woff2?v=2) format("woff2"),url(fonts/ahoy_swordcut.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyInk";src:url(fonts/ahoy_ink.woff2?v=2) format("woff2"),url(fonts/ahoy_ink.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyPirate";src:url(fonts/ahoy_pirate.woff2?v=2) format("woff2"),url(fonts/ahoy_pirate.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoySea";src:url(fonts/ahoy_sea.woff2?v=2) format("woff2"),url(fonts/ahoy_sea.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyHollow";src:url(fonts/ahoy_hollow.woff2?v=2) format("woff2"),url(fonts/ahoy_hollow.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyStripes";src:url(fonts/ahoy_stripes.woff2?v=2) format("woff2"),url(fonts/ahoy_stripes.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"Ahoy";src:url(fonts/ahoy_symbols.woff2?v=2) format("woff2"),url(fonts/ahoy_symbols.woff?v=2) format("woff");unicode-range:U+41-5A,U+61-7A;font-display:swap}
 @media(min-width:761px){.fntabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fsec h3 small{font-family:Assistant,sans-serif;font-weight:400;font-size:15px;color:var(--mute);display:block;margin:2px 0 8px}
 @media(min-width:701px){.finfo{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}#fs-ahoy .fwater span{line-height:1.6}
@@ -1173,3 +1173,28 @@ body.qnoscroll{overflow:hidden}
 
 .price{margin-top:14px}.price b{font-size:26px;color:var(--gold)}.price small{opacity:.75;font-size:15px}.mbnew{margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
 .agetag{display:inline-flex;align-items:center;gap:10px;margin:6px 0 0;font-size:16px}.agetag b{border:2px solid var(--gold);color:var(--gold);border-radius:10px;padding:2px 10px;font-size:18px;direction:ltr}.cguest{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
+
+/* קריאת הפרק הראשון */
+.rdwrap{max-width:860px}
+.rdbar{position:sticky;top:112px;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:rgba(10,16,30,.94);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.rdbar b{font-family:Kishuf;font-weight:400;font-size:21px;color:var(--gold);white-space:nowrap}.rdbar span{display:flex;gap:6px}
+.rdbar button{min-width:44px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#0d1526;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.rdbar i{position:absolute;bottom:0;inset-inline-start:0;height:3px;width:0;background:var(--ember2)}
+.rdpage{background:#f8f1e0;color:#241c12;border-radius:14px;padding:clamp(28px,6vw,70px) clamp(20px,8vw,96px);font-family:"Frank Ruhl Libre","Assistant",serif;line-height:1.8;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.rdpage img{max-width:100%;height:auto;mix-blend-mode:multiply}
+.rdpage p{margin:0;text-indent:1.4em;max-width:none;color:inherit;font-size:1em}.rdpage .rdhead p,.rdpage .rdload{text-indent:0}
+.rdhead{text-align:center;padding-bottom:26px}.rdhead .rdemb{display:block;width:170px;margin:0 auto;border-radius:0}.rdhead h1{font-family:Kishuf;color:#7a2413;font-size:clamp(44px,9vw,72px);margin:14px 0 0;line-height:1.1}.rdhead small{display:block;font-size:15px;opacity:.75;margin-top:4px}
+.rdhead blockquote{margin:28px auto 0;padding:18px 0;border-block:1px solid #c9b58c;max-width:420px;line-height:1.9}
+.rdres{margin-top:18px;font-family:Assistant,sans-serif}
+.rdch{text-align:center;margin:18px 0 20px}.rdch img{width:130px}
+.rdhr{text-align:center;margin:30px 0}.rdhr img{width:210px}.rdhr+p,#rdtext>p:first-child{text-indent:0}
+.rdsong{margin:14px 1.4em;line-height:1.7}
+.rdcourses{margin:26px 0;display:grid;gap:22px}.rdpage figure{margin:0;text-align:center}.rdpage figcaption{font-size:.82em;font-weight:700;margin-top:6px;color:inherit}
+.rdfig{margin:26px 0!important}.rdfig.sm{float:left;margin:8px 22px 12px 0!important;width:210px}.rdfig.rd-spirit{width:130px}
+.rd-river img{mix-blend-mode:normal;border-radius:8px}
+.rdpage.dark{background:#121826;color:#e4dccb}.rdpage.dark img{filter:invert(1);mix-blend-mode:screen}.rdpage.dark .rd-river img{filter:none;mix-blend-mode:normal}.rdpage.dark .rd-spirit img{filter:none;mix-blend-mode:normal;background:#f8f1e0;border-radius:8px;padding:6px}.rdpage.dark .rdhead h1{color:var(--gold)}.rdpage.dark .rdhead blockquote{border-color:#3a4358}
+.rdend{display:grid;grid-template-columns:170px 1fr;gap:26px;align-items:center;margin-top:24px;padding:24px;clear:both}.rdend img{width:100%}.rdend h3{font-size:clamp(28px,4vw,38px);color:var(--gold);margin:4px 0}.rdbtns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.rdmore{font-size:15px}
+@media(max-width:640px){.rdbar{top:58px}.rdbar b{font-size:16px;white-space:normal;line-height:1.1}.rdbar button{font-size:14px;padding:0 8px}.rdfig.sm{width:42%;margin-right:14px!important}.rdfig.rd-spirit{width:30%}.rdend{grid-template-columns:1fr;text-align:center}.rdend img{width:140px;margin:auto}.rdbtns{justify-content:center}}
+.artshare{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 10px}.artshare .plink{min-height:32px;font-size:15px}
+/* אילנות בטלפון: אילן גדול יותר ואזורי לחיצה רחבים */
+@media(max-width:760px){.bp{min-width:1250px}.zstack{min-width:1900px}.zstack .bp{min-width:0}.bp .spot::before{content:"";position:absolute;inset:-7px -4px}}

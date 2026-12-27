@@ -685,9 +685,9 @@ window.initQuiz = () => {
   const menu = () => {
     OV && OV.set("idle", "בחר/י את עומק הנבואה.", 0);
     qc.innerHTML = `<div class="eyebrow" style="color:#c9a8ff">האבנים זוהרות על השולחן</div><h3 style="font-size:36px;color:#e8d8ff">${gx("בחר/י את עומק הנבואה")}</h3>
-     <p>10 שאלות מתוך ספרי הסדרה. ${PER} שניות לכל שאלה – ומי שעונה מהר מקבל בונוס.</p>
-     <div class="qbooks">${Object.entries(QBOOKS).map(([k, n]) => { const ok = k === "all" ? readKeys().length > 0 : canB(k); return `<button data-b="${k}" class="${k === book ? "on" : ""}${ok ? "" : " lockb"}" ${ok ? "" : `aria-disabled="true" title="נפתח אחרי שמסמנים באזור האישי שקראתם את הספר"`}>${ok ? "" : "🔒 "}${k === "all" && readKeys().length < 3 ? "כל מה שקראתי" : n}<small>${ok ? QBANK.filter(q => k === "all" ? readKeys().includes(q[0]) : q[0] === k).length + " שאלות" : "לקוראי הספר"}</small></button>`; }).join("")}</div>
-     ${readKeys().length < 3 ? `<div class="qgate">📖 ${readKeys().length ? "ליידי אוב שואלת רק על ספרים שקראתם, כדי לא לחשוף ספוילרים." : "ליידי אוב שואלת רק על ספרים שקראתם. עוד לא סימנתם אף ספר."} <a href="#me">${gx("סמן/סמני")} באזור האישי אילו ספרים ${gx("קראת")}</a>.</div>` : ""}
+     <p>10 שאלות על עולם הסדרה. ${PER} שניות לכל שאלה – ומי שעונה מהר מקבל בונוס.</p>
+     <div class="qbooks">${Object.entries(QBOOKS).map(([k, n]) => { const ok = k === "all" ? readKeys().length > 0 : canB(k); return `<button data-b="${k}" class="${k === book ? "on" : ""}${ok ? "" : " lockb"}" ${ok ? "" : `aria-disabled="true" title="נפתח אחרי שמסמנים באזור האישי שקראתם את הספר"`}>${ok ? "" : "🔒 "}${k === "all" && readKeys().length < 3 ? "כל מה שקראתי" : n}<small>${ok ? QBANK.filter(q => k === "all" ? readKeys().includes(q[0]) : q[0] === k).length + " שאלות" + (k === "start" ? " · בלי ספוילרים" : "") : "לקוראי הספר"}</small></button>`; }).join("")}</div>
+     ${readKeys().length < 3 ? `<div class="qgate">📖 ${readKeys().length ? "ליידי אוב שואלת רק על ספרים שקראתם, כדי לא לחשוף ספוילרים." : "אפשר להתחיל בחידון למתחילים, בלי ספוילרים. קראתם כבר ספר?"} <a href="#me">${gx("סמן/סמני")} באזור האישי אילו ספרים ${gx("קראת")}</a>.</div>` : ""}
      <ul class="qrules"><li>תשובה מהירה = בונוס זמן</li><li>רצף תשובות נכונות = בונוס רצף</li><li>פעם אחת במשחק: "רמז מהאבנים" מסיר שתי תשובות שגויות</li></ul>
      ${playerBlock()}
      <div class="diff" style="justify-content:flex-start">${Object.keys(LV).map(k => `<button data-l="${k}" class="${k === level ? "on" : ""}">${LV[k]}</button>`).join("")}</div>
@@ -697,8 +697,8 @@ window.initQuiz = () => {
     $("#qgo").onclick = () => { if (!ensurePlayer(qc)) return; if (!pool().length) { window.toast && toast("📖", "אין עדיין שאלות בשבילך", "סמנו באזור האישי אילו ספרים קראתם."); return; } SND.init(); SND.fx.magic(); begin(); };
   };
   const readKeys = () => ["fire", "sand", "salt"].filter(k => window.hasRead ? hasRead(k) : true);
-  const canB = k => readKeys().includes(k);
-  if (book !== "all" && !canB(book)) book = "all";
+  const canB = k => k === "start" || readKeys().includes(k);
+  if (!readKeys().length) book = "start"; else if (book !== "all" && !canB(book)) book = "all";
   const shuffle = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
   const pool = () => {
     const ord = { easy: ["easy", "medium", "hard"], medium: ["medium", "easy", "hard"], hard: ["hard", "medium", "easy"] }[level];
@@ -737,7 +737,7 @@ window.initQuiz = () => {
     window.addXP && addXP(st.right * 10 + (st.right === st.qs.length ? 50 : 0), "חידון ליידי אוב");
     award("quiz_first"); if (st.right === st.qs.length) { award("quiz_perfect"); if (!st.hintUsed) award("quiz_nohint"); }
     if (st.best >= 5) award("quiz_streak"); if (addSet("quiz_lv", level).length >= 3) award("quiz_levels");
-    if (book !== "all" && addSet("quiz_bk", book).length >= 3) award("quiz_books");
+    if (book !== "all" && book !== "start" && addSet("quiz_bk", book).length >= 3) award("quiz_books");
     const beat = rows.length ? Math.round(rows.filter(r => r.value < st.score).length / rows.length * 100) : 0;
     const proph = gx(prophecy(st.score, st.right, st.qs.length));
     OV.set("final", "קרב/י אליי... יש לי נבואה בשבילך.", 1);
