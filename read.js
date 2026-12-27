@@ -21,7 +21,7 @@ const R_read = () => { setTimeout(load, 0); return `<div class="band"><div class
    <blockquote>מדוע היא שלחה אלינו מנהיג חזק ורב־עוצמה?<br>כי היינו חלשים ואבודים בחושך העולם,<br>וגיששנו את דרכנו בעלטה ובעיוורון מוחלט.<br>הרוח נשאה את מנהיגנו אלינו,<br>להושיענו ולהובילנו בדרך האור.</blockquote></header>
   <h2 class="rdch">${im("ch1", "פרק 1", 330, 428)}</h2><div id="rdtext"><p class="rdload">טוען את הפרק…</p></div></article>
  <section class="card rdend"><img src="img/book_fire.webp" alt="כריכת טקס האש" loading="lazy"><div><div class="eyebrow">סוף הפרק הראשון</div><h3>מה יקרה לקונלי בטקס האש?</h3><p>הסיפור ממשיך בספר המלא.</p><div class="rdbtns">${buyBtns()}</div>
-  <p class="rdmore"><a href="#books">לכל ספרי הסדרה</a> · <a href="#map">למפת ישראל החדשה</a> · <a href="https://wa.me/?text=${encodeURIComponent('הפרק הראשון של "טקס האש" לקריאה חופשית: https://danielrimon.github.io/another.world.book/#read')}" target="_blank" rel="noopener">לשתף את הפרק בוואטסאפ</a></p><small>© דניאל רימון, 2022. עריכה: נורית שי. אין להעתיק או להפיץ ללא אישור.</small></div></section>
+  <p class="rdmore"><a href="#books">לכל ספרי הסדרה</a> · <a href="#map">למפת ישראל החדשה</a></p><div class="artshare"><a class="icbtn wa" href="https://wa.me/?text=${encodeURIComponent('הפרק הראשון של "טקס האש" לקריאה חופשית: https://danielrimon.github.io/another.world.book/#read')}" target="_blank" rel="noopener" title="שיתוף הפרק בוואטסאפ" aria-label="שיתוף הפרק בוואטסאפ">${(window.ICO || {}).chat || ""}</a></div><small>© דניאל רימון, 2022. עריכה: נורית שי. אין להעתיק או להפיץ ללא אישור.</small></div></section>
 </div></div>`; };
 async function load() {
   const el = $("#rdtext"); if (!el) return;

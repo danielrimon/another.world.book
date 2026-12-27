@@ -660,11 +660,12 @@ const uMatch = u => (!UTAG || uTags(u).includes(UTAG)) && (!UQ || (u.title + " "
 const tagChips = u => uTags(u).length ? `<div class="utags">${uTags(u).map(t => `<button type="button" class="utag${t === UTAG ? " on" : ""}" data-utag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : "";
 const uThumb = u => { const img = safeImg(u.img), y = ytId(u.video); return img || (y ? `https://img.youtube.com/vi/${y}/hqdefault.jpg` : ""); };
 const uLink = u => SITE + "#updates/" + encodeURIComponent(uKey(u));
-const shareBar = (u, small) => `<div class="ushare${small ? " sm" : ""}">${small ? "" : "<span>שיתוף:</span>"}
-  <a class="ush wa" href="https://wa.me/?text=${encodeURIComponent(u.title + " " + uLink(u))}" target="_blank" rel="noopener" title="שיתוף בוואטסאפ">וואטסאפ</a>
-  <a class="ush fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(uLink(u))}" target="_blank" rel="noopener" title="שיתוף בפייסבוק">פייסבוק</a>
-  <button type="button" class="ush ig" data-igshare="${esc(uKey(u))}" title="לסטורי באינסטגרם">אינסטגרם · סטורי</button></div>`;
-const socialRow = () => { const L = [["facebook", "פייסבוק"], ["instagram", "אינסטגרם"], ["whatsapp", "וואטסאפ"]].filter(([k]) => safeUrl(SOCIAL[k])); return L.length ? `<div class="usocial">עקבו אחרינו: ${L.map(([k, n]) => `<a href="${esc(SOCIAL[k])}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</div>` : ""; };
+const ic = (tag, cls, k, label, attr) => `<${tag} class="icbtn ${cls}" ${attr} title="${label}" aria-label="${label}">${(window.ICO || {})[k] || ""}</${tag}>`;
+const shareBar = (u, small) => `<div class="ushare${small ? " sm" : ""}" role="group" aria-label="שיתוף העדכון">${small ? "" : "<span>שיתוף:</span>"}
+  ${ic("a", "wa", "chat", "שיתוף בוואטסאפ", `href="https://wa.me/?text=${encodeURIComponent(u.title + " " + uLink(u))}" target="_blank" rel="noopener"`)}
+  ${ic("a", "fb", "fb", "שיתוף בפייסבוק", `href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(uLink(u))}" target="_blank" rel="noopener"`)}
+  ${ic("button", "ig", "cam", "לסטורי באינסטגרם", `type="button" data-igshare="${esc(uKey(u))}"`)}</div>`;
+const socialRow = () => { const L = [["facebook", "fb", "fb", "פייסבוק"], ["instagram", "ig", "cam", "אינסטגרם"], ["whatsapp", "wa", "chat", "וואטסאפ"]].filter(([k]) => safeUrl(SOCIAL[k])); return L.length ? `<div class="usocial"><span>עקבו אחרינו:</span>${L.map(([k, c, i, n]) => ic("a", c, i, n, `href="${esc(SOCIAL[k])}" target="_blank" rel="noopener"`)).join("")}</div>` : ""; };
 const updCard = (u, adm, short) => { const y = ytId(u.video), img = safeImg(u.img), link = safeUrl(u.link), k = uKey(u);
   if (short) { const pl = updPlain(u.text), ex = pl.length > 140 ? pl.slice(0, 140).replace(/\s\S*$/, "") + "…" : pl;
     return `<article class="upd"><div class="ub"><time>${fmtWhen(u)}</time><h3>${esc(u.title)}</h3><p>${esc(ex)}</p><a class="btn ghost umore" href="#updates/${esc(k)}">קראו בהרחבה ←</a></div></article>`; }
