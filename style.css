@@ -1155,14 +1155,15 @@ body.qnoscroll{overflow:hidden}
 .amtabs{display:flex;flex-wrap:wrap;gap:8px}.amtabs button{background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--mute);font:inherit;font-size:15px;padding:6px 14px;cursor:pointer}.amtabs button.on{border-color:var(--gold);color:var(--gold)}
 .fquote{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 20px;padding:16px 20px;border:1px solid var(--gold);border-radius:14px;background:rgba(232,194,122,.1)}.fquote b{color:var(--gold);font-size:21px}.fquote p{margin:4px 0 0;color:var(--ink)}
 .fqb{display:flex;gap:10px;flex-wrap:wrap}@media(max-width:560px){.fqb{width:100%;gap:8px;flex-wrap:nowrap}.fqb .btn{flex:1;padding:10px 8px;font-size:15px;text-align:center;justify-content:center;white-space:normal;line-height:1.3}}
-@font-face{font-family:"Ahoy";src:url(fonts/ahoy.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoyCodex";src:url(fonts/ahoy_codex.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoySwordCut";src:url(fonts/ahoy_swordcut.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoyInk";src:url(fonts/ahoy_ink.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoyPirate";src:url(fonts/ahoy_pirate.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoySea";src:url(fonts/ahoy_sea.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoyHollow";src:url(fonts/ahoy_hollow.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"AhoyStripes";src:url(fonts/ahoy_stripes.woff?v=1) format("woff");font-display:swap}
-@font-face{font-family:"Ahoy";src:url(fonts/ahoy_symbols.woff?v=1) format("woff");unicode-range:U+41-5A,U+61-7A;font-display:swap}
+@font-face{font-family:"Ahoy";src:url(fonts/ahoy.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyCodex";src:url(fonts/ahoy_codex.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoySwordCut";src:url(fonts/ahoy_swordcut.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyInk";src:url(fonts/ahoy_ink.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyPirate";src:url(fonts/ahoy_pirate.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoySea";src:url(fonts/ahoy_sea.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyHollow";src:url(fonts/ahoy_hollow.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"AhoyStripes";src:url(fonts/ahoy_stripes.woff?v=2) format("woff");font-display:swap}
+@font-face{font-family:"Ahoy";src:url(fonts/ahoy_symbols.woff?v=2) format("woff");unicode-range:U+41-5A,U+61-7A;font-display:swap}
 @media(min-width:761px){.fntabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fsec h3 small{font-family:Assistant,sans-serif;font-weight:400;font-size:15px;color:var(--mute);display:block;margin:2px 0 8px}
+@media(min-width:701px){.finfo{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}#fs-ahoy .fwater span{line-height:1.6}
