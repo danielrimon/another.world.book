@@ -133,8 +133,11 @@ setTimeout(fillContact, 0);
 const TOPICS = [["fonts", "רכישת פונטים", "🔤"], ["books", "רכישת ספרים", "📚"], ["tech", "עזרה טכנית", "🛠️"], ["other", "אחר", "💬"]];
 const topicOf = m => TOPICS.find(t => t[0] === m.topic) || TOPICS[3];
 window.contactBox = () => {
-  if (!ACC) return `<section class="contact card"><h3>יצירת קשר</h3><p>כדי לשלוח הודעה לדניאל צריך משתמש באתר, כי התשובה נשלחת למייל שלכם.</p><a class="btn fire" href="#signup">להרשמה</a></section>`;
-  return `<section class="contact card"><h3>יצירת קשר</h3><p class="note">ההודעה תישלח בשם ${esc(ACC.nick)}, והתשובה תגיע למייל ${esc(ACC.email || "")}.</p>
+  const guest = !ACC;
+  return `<section class="contact card"><h3>יצירת קשר</h3>${guest ? `<p class="note">אפשר לפנות גם בלי הרשמה. הפרטים ישמשו רק כדי לחזור אליכם.</p>
+   <div class="cguest"><label>שם<input id="c_name" maxlength="60" autocomplete="name"></label>
+   <label>טלפון<input id="c_phone" type="tel" dir="ltr" maxlength="20" autocomplete="tel"></label>
+   <label>מייל<input id="c_mail" type="email" dir="ltr" maxlength="80" autocomplete="email"></label></div>` : `<p class="note">ההודעה תישלח בשם ${esc(ACC.nick)}, והתשובה תגיע למייל ${esc(ACC.email || "")}.</p>`}
    <label>נושא הפנייה<select id="c_topic"><option value="">בחרו נושא</option>${TOPICS.map(([k, n]) => `<option value="${k}"${k === window._topic ? " selected" : ""}>${n}</option>`).join("")}</select></label>
    <label id="c_subw" hidden>על מה הפנייה?<input id="c_sub" maxlength="120" autocomplete="off"></label>
    <label>תוכן ההודעה<textarea id="c_body" rows="6" maxlength="3000"></textarea></label>
@@ -145,15 +148,21 @@ document.addEventListener("change", e => { if (e.target.id === "c_topic") $("#c_
 document.addEventListener("click", async e => {
   if (e.target.id !== "c_send") return;
   const topic = $("#c_topic").value, own = $("#c_sub").value.trim(), body = $("#c_body").value.trim(), ok = $("#c_ok");
+  let who = null;
+  if (!ACC) {
+    who = { nick: $("#c_name").value.trim(), phone: $("#c_phone").value.trim(), mail: $("#c_mail").value.trim() };
+    const bad = !who.nick ? ["c_name", "נא לכתוב שם."] : !/^[+\d][\d\s()-]*$/.test(who.phone) || who.phone.replace(/\D/g, "").length < 9 ? ["c_phone", "נא לכתוב מספר טלפון תקין."] : !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(who.mail) ? ["c_mail", "נא לכתוב מייל תקין."] : null;
+    if (bad) { ok.textContent = bad[1]; $("#" + bad[0]).focus(); return; }
+  }
   if (!topic) { ok.textContent = "נא לבחור נושא."; $("#c_topic").focus(); return; }
   if (topic === "other" && !own) { ok.textContent = "נא לכתוב על מה הפנייה."; $("#c_sub").focus(); return; }
   if (!body) { ok.textContent = "נא לכתוב את תוכן ההודעה."; $("#c_body").focus(); return; }
   const sub = topic === "other" ? own : topicOf({ topic })[1];
-  if (!window.Store || !Store.ready) { ok.textContent = "השליחה אפשרית כרגע רק למבקרים שמחוברים ל־Claude. נסו שוב אחר כך."; return; }
+  if (!window.Store || !Store.ready) { ok.innerHTML = window.FBA ? "אין חיבור כרגע. נסו לרענן את הדף." : `כאן השליחה אפשרית רק למחוברים ל־Claude. אפשר לכתוב <a href="https://danielrimon.github.io/another.world.book/#contact" target="_blank" rel="noopener">באתר הראשי</a>.`; return; }
   e.target.disabled = true; ok.textContent = "שולח...";
   try { const ref = Store.db.doc("messages/" + Store.uid); const cur = await ref.get().catch(() => null); const prev = (cur && cur.exists && cur.data().list) || [];
-    await ref.set({ nick: ACC.nick, mail: ACC.email || "", list: prev.concat({ at: new Date().toISOString(), topic, subject: sub, body }).slice(-30) });
-    $("#c_sub").value = ""; $("#c_body").value = ""; $("#c_topic").value = ""; $("#c_subw").hidden = true; ok.textContent = "ההודעה נשלחה ✓ דניאל יענה למייל שלך.";
+    await ref.set({ nick: who ? who.nick : ACC.nick, mail: who ? who.mail : ACC.email || "", list: prev.concat(Object.assign({ at: new Date().toISOString(), topic, subject: sub, body }, who || {})).slice(-30) });
+    $("#c_sub").value = ""; $("#c_body").value = ""; $("#c_topic").value = ""; $("#c_subw").hidden = true; ok.textContent = "ההודעה נשלחה ✓ דניאל יחזור אליך.";
   } catch (x) { ok.textContent = "השליחה נכשלה. נסו שוב."; }
   e.target.disabled = false;
 }); window.accNick = () => (ACC && ACC.nick) || "";
@@ -524,7 +533,7 @@ function drawMsgs() {
   if (!L.length) { box.innerHTML = `<p class="note">עוד אין הודעות.</p>`; return; }
   const cnt = k => L.filter(m => topicOf(m)[0] === k).length, F = msgT ? L.filter(m => topicOf(m)[0] === msgT) : L;
   box.innerHTML = `<div class="amtabs" role="group" aria-label="סינון לפי נושא">${[["", "הכול", ""], ...TOPICS].map(([k, n, ic]) => `<button type="button" data-mt="${k}" class="${k === msgT ? "on" : ""}" aria-pressed="${k === msgT}">${ic} ${n} (${k ? cnt(k) : L.length})</button>`).join("")}</div>`
-    + (F.map(m => { const t = topicOf(m), s = m.subject || "(בלי נושא)"; return `<article class="amsg"><div class="amh"><b>${t[2]} ${esc(t[0] === "other" ? "אחר: " + s : s)}</b><time>${fmtWhen({ at: m.at })}</time></div><div class="amf">${esc(m.nick || "")} · <a href="mailto:${esc(m.mail || "")}?subject=${encodeURIComponent("Re: " + (m.subject || ""))}">${esc(m.mail || "")}</a></div><p>${esc(m.body || "").replace(/\n/g, "<br>")}</p></article>`; }).join("") || `<p class="note">אין פניות בנושא הזה.</p>`);
+    + (F.map(m => { const t = topicOf(m), s = m.subject || "(בלי נושא)"; return `<article class="amsg"><div class="amh"><b>${t[2]} ${esc(t[0] === "other" ? "אחר: " + s : s)}</b><time>${fmtWhen({ at: m.at })}</time></div><div class="amf">${esc(m.nick || "")} · <a href="mailto:${esc(m.mail || "")}?subject=${encodeURIComponent("Re: " + (m.subject || ""))}">${esc(m.mail || "")}</a>${m.phone ? ` · <a href="tel:${esc(m.phone.replace(/[^+\d]/g, ""))}" dir="ltr">${esc(m.phone)}</a> · <small>בלי הרשמה</small>` : ""}</div><p>${esc(m.body || "").replace(/\n/g, "<br>")}</p></article>`; }).join("") || `<p class="note">אין פניות בנושא הזה.</p>`);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-mt]"); if (b) { msgT = b.dataset.mt; drawMsgs(); } });
 async function loadMsgs(rows) {

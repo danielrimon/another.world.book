@@ -1172,3 +1172,4 @@ body.qnoscroll{overflow:hidden}
 .gcard.wide{min-height:480px}.gcard.wide::before{background-size:auto 250px;background-position:center top;background-repeat:no-repeat}.gcard.wide::after{background:linear-gradient(0deg,#070b14 48%,rgba(7,11,20,0) 66%)}}
 
 .price{margin-top:14px}.price b{font-size:26px;color:var(--gold)}.price small{opacity:.75;font-size:15px}.mbnew{margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.agetag{display:inline-flex;align-items:center;gap:10px;margin:6px 0 0;font-size:16px}.agetag b{border:2px solid var(--gold);color:var(--gold);border-radius:10px;padding:2px 10px;font-size:18px;direction:ltr}.cguest{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}

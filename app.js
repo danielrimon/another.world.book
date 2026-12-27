@@ -262,7 +262,7 @@ const PRICES = { fire: "80", sand: "80", salt: "80", storm: "75" };
 const priceTag = b => PRICES[b.id] ? `<div class="price"><b>${esc(PRICES[b.id])} ₪</b> <small>${b.soon ? "בהזמנה מוקדמת" : "ברכישה ב־GROW"}</small></div>` : "";
 window.PRICES = PRICES;
 const linkBtn = (url, label) => url && url.startsWith("https://") ? `<a class="btn ${label === "ע-ברית" ? "ghost" : "fire"}" href="${esc(url)}" target="_blank" rel="noopener">לרכישה ${label === "GROW" ? "ב־GROW" : "ב" + label}</a>` : `<span class="btn ghost off">${label} – בקרוב</span>`;
-R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם אחר", "ארבעת הספרים", "לחצו על כריכה כדי לפתוח את התקציר.")}
+R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם אחר", "ארבעת הספרים", "לחצו על כריכה כדי לפתוח את התקציר.")}<p class="agetag"><b>15+</b> גיל מומלץ לסדרה</p>
  ${BOOKS.map(b => { const L = CONFIG.links[b.id] || {}; return `<article class="book${b.soon ? "" : ""}" id="bk-${b.id}">
   ${b.soon ? `<img class="cov" data-open="${b.id}" src="img/card_storm.webp" alt="ליל הסער – בהפקה">` : `<img class="cov" data-open="${b.id}" src="${b.img}" alt="כריכת ${esc(b.title)}">`}
   <div><div class="eyebrow">ספר ${b.n} · ${esc(b.year)}</div><h3 style="font-size:clamp(32px,4vw,46px);color:var(--gold)">${esc(b.title)}</h3>
@@ -999,6 +999,7 @@ R.policy = () => `<div class="band"><div class="wrap policy">${head("עודכן 
  <section class="card"><h3>7. פרטיות ואבטחת מידע</h3><ul>
   <li>הנהלת האתר מכבדת את פרטיות המשתמשים.</li>
   <li>בעת יצירת משתמש נאספים: כינוי, כתובת מייל, מגדר (לצורך פנייה), הדמות שנבחרה, הספרים שסומנו כנקראו, והתוצאות במשחקים.</li>
+  <li>בפנייה דרך טופס יצירת הקשר בלי הרשמה נאספים שם, טלפון ומייל, והם משמשים רק כדי לחזור אליך.</li>
   <li>הכינוי, הדמות והניקוד מוצגים בטבלאות השיאים. כתובת המייל אינה מוצגת לאף אחד, אלא אם בחרת בפרופיל לאפשר לשחקנים אחרים לפנות אליך.</li>
   <li>המייל משמש לתשובה לפניות ששלחת, ולשליחת עדכון על הספר "ליל הסער" רק אם ביקשת זאת. המידע לא יימסר לצדדים שלישיים.</li>
   <li>ניתן לבקש מחיקה של המשתמש והמידע דרך טופס יצירת הקשר.</li></ul></section>
