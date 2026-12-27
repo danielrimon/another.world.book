@@ -1170,3 +1170,5 @@ body.qnoscroll{overflow:hidden}
 .chgo{background:none;border:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer;padding:6px;width:100%}
 @media(max-width:760px){.toast{bottom:86px;transform:translate(-50%,300%)}.toast.on{transform:translate(-50%,0)}
 .gcard.wide{min-height:480px}.gcard.wide::before{background-size:auto 250px;background-position:center top;background-repeat:no-repeat}.gcard.wide::after{background:linear-gradient(0deg,#070b14 48%,rgba(7,11,20,0) 66%)}}
+
+.price{margin-top:14px}.price b{font-size:26px;color:var(--gold)}.price small{opacity:.75;font-size:15px}.mbnew{margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}

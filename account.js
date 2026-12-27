@@ -298,11 +298,11 @@ async function loadMember() {
   const box = $("#mbox"); if (!box) return;
   if (!window.FBA) { box.innerHTML = `<h3>הפונטים שלי</h3><p>הורדת פונטים שרכשת זמינה <a href="https://danielrimon.github.io/another.world.book/#me" target="_blank" rel="noopener">באתר הראשי</a>, אחרי הרשמה עם מייל וסיסמה.</p>`; return; }
   await FBA.ready; const mail = FBA.email();
-  if (!mail) { box.innerHTML = `<h3>הרשמה עם מייל וסיסמה</h3><p class="lead">רכשת פונט? ${gx("הירשם")} כאן עם המייל שאיתו ${gx("רכשת")}, ודניאל יפתח לך את ההורדה באזור האישי.</p>
+  if (!mail) { box.innerHTML = `<h3>כניסה לחשבון</h3>
     <form class="mef mbf" onsubmit="return false"><label>מייל<input id="mb_mail" type="email" autocomplete="username" maxlength="80"></label>
     <label>סיסמה<input id="mb_pass" type="password" autocomplete="current-password" minlength="6"></label>
-    <div class="mbb"><button class="btn fire" type="button" data-mb="up">הרשמה</button><button class="btn ghost" type="button" data-mb="in">כבר יש לי חשבון – כניסה</button><button class="btn ghost" type="button" data-mb="reset">שכחתי סיסמה</button></div>
-    <p class="note" id="mb_err"></p><p class="note">הסיסמה לפחות 6 תווים. ההתקדמות במשחקים נשמרת גם אחרי ההרשמה.</p></form>`; return; }
+    <div class="mbb"><button class="btn fire" type="button" data-mb="in">כניסה</button><button class="plink" type="button" data-mb="reset">שכחתי סיסמה</button></div>
+    <p class="note" id="mb_err"></p>${ACC ? `<p class="mbnew">עדיין אין לך סיסמה? אפשר לכתוב למעלה מייל וסיסמה חדשה (לפחות 6 תווים) <button class="plink" type="button" data-mb="up">ולפתוח חשבון</button>. ההתקדמות במשחקים נשמרת.</p>` : `<p class="mbnew">עדיין אין לך חשבון? <a href="#signup">להרשמה</a></p>`}</form>`; return; }
   box.innerHTML = `<div class="ph2"><h3>הפונטים שלי</h3><div class="note">${gx("מחובר")} כ־<b dir="ltr">${esc(mail)}</b> · <button class="plink" type="button" data-mb="out">יציאה</button></div></div><div id="mb_fonts"><p class="note">טוען...</p></div>`;
   const out = $("#mb_fonts");
   try { const my = [...new Set([...(window.freeFonts ? freeFonts() : []), ...(await FBA.myFonts().catch(() => []))])];
@@ -326,6 +326,7 @@ async function loadFontAdmin() {
     $("#fa_users").innerHTML = (early.length ? `<div class="fabulk"><p><b>🎁 בוטני לנרשמי יום ההולדת:</b> ${early.length} ${early.length === 1 ? "משתמש נרשם" : "משתמשים נרשמו"} עד 19.12 ועדיין אין להם את בוטני לצמיתות. בלחיצה אחת הפונט ייפתח להם להורדה גם אחרי שהמתנה הסתיימה.</p><button type="button" class="btn fire" id="fa_bulk">לפתוח את בוטני ל־${early.length} הנרשמים</button></div>` : "") + (mem.length ? `<table><thead><tr><th>מייל</th><th>נרשם</th>${fontIds().map(id => `<th>${esc(fontName(id))}</th>`).join("")}</tr></thead><tbody>${mem.map(m => `<tr><td dir="ltr">${esc(m.email || "")} <button type="button" class="plink" data-fareset="${esc(m.email || "")}" title="שליחת מייל לאיפוס סיסמה">איפוס סיסמה</button></td><td>${fmtWhen({ at: m.at })}</td>${fontIds().map(id => `<td><input type="checkbox" aria-label="${esc(fontName(id))} עבור ${esc(m.email || "")}" data-fag="${esc(m.id)}" value="${id}" ${(gr[m.id] || []).includes(id) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : `<p class="note" style="padding:10px">עדיין אין משתמשים רשומים במייל.</p>`);
   } catch (e) { $("#fa_files").innerHTML = `<p class="note">טעינה נכשלה. צריך לעדכן את חוקי Firestore (הקובץ firestore.rules).</p>`; }
 }
+document.addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.id === "mb_mail" || e.target.id === "mb_pass")) { e.preventDefault(); const b = document.querySelector('[data-mb="in"]'); if (b) b.click(); } });
 document.addEventListener("change", async e => {
   const up = e.target.closest("[data-faup]"), g = e.target.closest("[data-fag]");
   if (up && isOwner.v) { const fid = up.dataset.faup, lab = up.parentElement; lab.firstChild.textContent = "מעלה... ";
@@ -468,7 +469,7 @@ const cfgForm = () => { const C = window.CFG || {}, B = window.BOOKS || [], F = 
   <details class="card" data-sg="books"><summary>🛒 קישורי רכישה</summary>
    ${cin("c_buy_font", "פונטים – קישור כללי", cv(C, "buy.font", ""), "url", 'placeholder="https://pay.grow.link/..."')}
    ${F.map(f => cin("c_buy_f_" + f.id, `פונט "${esc(f.n)}" – קישור משלו (לא חובה)`, cv(C, "buy.fonts." + f.id, ""), "url")).join("")}
-   ${B.map(bk => `<div class="prow">${cin("c_buy_g_" + bk.id, `"${esc(bk.title)}" – GROW`, cv(C, "buy.books." + bk.id + ".grow", ((window.CONFIG || {}).links[bk.id] || {}).grow || ""), "url")}${cin("c_buy_e_" + bk.id, "ע-ברית", cv(C, "buy.books." + bk.id + ".evrit", ((window.CONFIG || {}).links[bk.id] || {}).evrit || ""), "url")}</div>`).join("")}</details>
+   ${B.map(bk => `<div class="prow">${cin("c_buy_g_" + bk.id, `"${esc(bk.title)}" – GROW`, cv(C, "buy.books." + bk.id + ".grow", ((window.CONFIG || {}).links[bk.id] || {}).grow || ""), "url")}${cin("c_buy_e_" + bk.id, "ע-ברית", cv(C, "buy.books." + bk.id + ".evrit", ((window.CONFIG || {}).links[bk.id] || {}).evrit || ""), "url")}${cin("c_buy_p_" + bk.id, "מחיר ב־GROW (₪, ריק = לא להציג)", cv(C, "buy.books." + bk.id + ".price", (window.PRICES || {})[bk.id] || ""), "text", 'inputmode="decimal" maxlength="8"')}</div>`).join("")}</details>
   <details class="card" data-sg="site"><summary>📢 הודעה בראש כל העמודים</summary>
    ${cchk("c_note_on", "להציג הודעה", !!cv(C, "notice.on", false))}
    ${cin("c_note_text", "ההודעה", cv(C, "notice.text"), "text", 'maxlength="160" placeholder="האתר מתעדכן – ייתכנו תקלות קטנות"')}</details>
@@ -480,7 +481,7 @@ const cfgRead = () => { const v = id => (($("#" + id) || {}).value || "").trim()
   const end = v("c_sale_end"), free = {}, fonts = {}, books = {};
   const badge = {}; F.forEach(f => { const x = v("c_badge_" + f.id); if (x) badge[f.id] = x; else if (f.soon0) badge[f.id] = "none"; });
   F.forEach(f => { const a = v("c_free_from_" + f.id), z = v("c_free_to_" + f.id); free[f.id] = a && z ? { from: a, until: z } : { off: 1 }; const u = v("c_buy_f_" + f.id); if (u) fonts[f.id] = u; });
-  B.forEach(bk => { books[bk.id] = { grow: v("c_buy_g_" + bk.id), evrit: v("c_buy_e_" + bk.id) }; });
+  B.forEach(bk => { books[bk.id] = { grow: v("c_buy_g_" + bk.id), evrit: v("c_buy_e_" + bk.id), price: v("c_buy_p_" + bk.id) }; });
   return { sale: { on: on("c_sale_on"), k: v("c_sale_k"), go: v("c_sale_go"), long: v("c_sale_long"), short: v("c_sale_short"), url: v("c_sale_url"), end: end ? end + ":00+02:00" : "" },
     prodAt: +v("c_prod"), pop: { on: on("c_pop_on"), eyebrow: v("c_pop_eye"), title: v("c_pop_title"), text: ($("#c_pop_text") || {}).value || "", btn: v("c_pop_btn"), url: v("c_pop_url"), img: v("c_pop_img"), from: v("c_pop_from"), to: v("c_pop_to"), confetti: on("c_pop_conf") },
     free, badge, buy: { font: v("c_buy_font"), fonts, books }, notice: { on: on("c_note_on"), text: v("c_note_text") },
@@ -566,6 +567,7 @@ document.addEventListener("click", async e => {
   try { await navigator.clipboard.writeText(list); $("#a_cok").textContent = list ? "הועתק ✓" : "אין עדיין מיילים"; } catch (x) { $("#a_cok").textContent = list; }
 });
 const R_me0 = () => {
+  if (!ACC && window.FBA && !isOwner.v) return FBA.email() ? `<div class="band"><div class="wrap"><p>עוד לא בחרת כינוי ודמות למשחקים. <a class="btn fire" href="#signup">לבחירת דמות</a></p></div></div>` : "";
   if (!ACC) return `<div class="band"><div class="wrap">${head("פרופיל", "עדיין אין לך משתמש", isOwner.v ? "כדי לשחק ולבחור את הדמות שלך, הירשם בעמוד המשחקים." : "")}<a class="btn fire" href="#signup">להרשמה</a></div></div>`;
   const v = xp(), next = RANKS.find(r => r[0] > v), b = window.badgeShelf ? badgeShelf("") : "";
   const pb = ["easy", "medium", "hard"].map(l => [l, LS.get("pb_fire_" + l, null)]).filter(x => x[1] != null);

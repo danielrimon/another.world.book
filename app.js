@@ -237,7 +237,7 @@ R.portal = () => { const D = window.dailyInfo ? dailyInfo() : null, BC = window.
   <div class="eyebrow">ברוכים הבאים לעולם אחר</div>
   <h1>סדרת עולם אחר</h1>
   <p class="lead">סדרת מדע בדיוני ודיסטופיה ישראלית מאת דניאל רימון. בישראל של העתיד, מדינה שמקדשת את הכוח, נער אחד גדל בקיבוץ שמסתיר ממנו סוד. כשהוא מגלה אותו, הוא נאלץ לברוח: אל החומות של תל־אביב, אל יער עצי המלח, ואל הלילה שבו הרוח מראה את כוחה. ארבעה ספרים ועולם שלם שמחכה לכם.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn fire" href="#games">למשחקים</a><a class="btn ghost" href="#books">הכירו את הספרים</a></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn fire" href="#books">הכירו את הספרים</a><a class="btn ghost" href="#games">למשחקים</a></div>
  </div><div class="books3"><img src="img/book_salt.webp" alt="העיר ביער עצי המלח"><img src="img/book_sand.webp" alt="החול זוכר"><img src="img/book_fire.webp" alt="טקס האש"></div></div>
  <section class="play">
   ${(() => { const d = new Date(), day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5), QL = (() => { const r = window.ACC_READ ? ACC_READ() : null; if (!r) return QUOTES; const ok = BOOKS.filter(b => r[b.id]).map(b => b.title).concat(["ליל הסער"]); const f = QUOTES.filter(q => ok.includes(q.book)); return f.length ? f : QUOTES; })(), Q = QL[(day + d.getFullYear()) % QL.length], B = BOOKS.find(b => b.title === Q.book);
@@ -257,6 +257,10 @@ R.portal = () => { const D = window.dailyInfo ? dailyInfo() : null, BC = window.
  </div></div></div>`; };
 document.addEventListener("click", e => { if (e.target.closest("[data-daily]")) LS.set("fire_mode_next", "daily"); });
 
+/* מחירי הספרים ב-GROW; המנהל יכול לשנות בהגדרות. שדה ריק = לא מציגים מחיר */
+const PRICES = { fire: "80", sand: "80", salt: "80", storm: "75" };
+const priceTag = b => PRICES[b.id] ? `<div class="price"><b>${esc(PRICES[b.id])} ₪</b> <small>${b.soon ? "בהזמנה מוקדמת" : "ברכישה ב־GROW"}</small></div>` : "";
+window.PRICES = PRICES;
 const linkBtn = (url, label) => url && url.startsWith("https://") ? `<a class="btn ${label === "ע-ברית" ? "ghost" : "fire"}" href="${esc(url)}" target="_blank" rel="noopener">לרכישה ${label === "GROW" ? "ב־GROW" : "ב" + label}</a>` : `<span class="btn ghost off">${label} – בקרוב</span>`;
 R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם אחר", "ארבעת הספרים", "לחצו על כריכה כדי לפתוח את התקציר.")}
  ${BOOKS.map(b => { const L = CONFIG.links[b.id] || {}; return `<article class="book${b.soon ? "" : ""}" id="bk-${b.id}">
@@ -265,6 +269,7 @@ R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם �
    ${b.rating ? `<div class="stars">★ ${b.rating.v} · ${b.rating.n} דירוגים ב${b.rating.src}</div>` : ""}
    <div class="syn"><p>${esc(b.blurb)}</p></div>
    <button class="btn ghost" data-open="${b.id}" style="margin-top:8px">התקציר</button>
+   ${L.grow ? priceTag(b) : ""}
    <div class="acts">${b.soon ? (L.grow || L.evrit ? `<a class="btn fire" href="${esc(L.grow || L.evrit)}" target="_blank" rel="noopener">להזמנה מוקדמת</a><span class="note" style="display:block;width:100%;margin-top:6px">🎁 במזמינים מראש: סט מדבקות וסימנייה ממתכת · צפוי לצאת בתחילת 2027</span>` : `<span class="btn ghost off">הזמנה מוקדמת – בקרוב</span>`) : linkBtn(L.grow, "GROW") + linkBtn(L.evrit, "ע-ברית")}</div>
    ${PRAISE.filter(r => r.book.includes(b.title)).slice(0, 4).map(r => `<div class="quote">"${esc(r.q)}"<cite>– ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.by)}</a>` : esc(r.by)} · ${esc(r.src)}</cite></div>`).join("")}
    ${b.card && !b.soon ? `<img class="emb" src="${b.card}" alt="קלף הסמל של ${esc(b.title)}" data-zoom="${b.card}" loading="lazy">` : ""}
@@ -927,7 +932,7 @@ window.ilDay = ilDay;
 const freeOn = f => !!f.free && ilDay() <= (f.freeUntil || f.free);
 const freeOpen = f => freeOn(f) && ilDay() >= f.free;
 const freeDate = (f, k) => (k ? f[k] : f.free).split("-").reverse().slice(0, 2).map(Number).join(".");
-function freeBox(f) { return `<div class="ffreebox"><p><b>🎁 מתנה לקהילה:</b> הפונט "${f.n}" ${freeOpen(f) ? "פתוח" : `ייפתח ב־${freeDate(f)}`} להורדה בחינם לכל מי שנרשם לאתר עם מייל וסיסמה – עד ${freeDate(f, "freeUntil")} בלבד. אחר כך הוא יימכר בתשלום.</p><p>${freeOpen(f) ? `<a class="btn fire" href="#me">להורדה באזור האישי</a>` : `<button class="btn fire" type="button" disabled>ייפתח להורדה ב־${freeDate(f)}</button>`} <a class="btn ghost" href="#me">להרשמה לאתר</a></p><p class="note">הפונט מיועד לשימוש אישי ומסחרי לפי תנאי הרישיון שמצורף לקובץ. אין להעביר את הקובץ הלאה.</p></div>`; }
+function freeBox(f) { return `<div class="ffreebox"><p><b>🎁 מתנה לקהילה:</b> הפונט "${f.n}" ${freeOpen(f) ? "פתוח" : `ייפתח ב־${freeDate(f)}`} להורדה בחינם לכל מי שנרשם לאתר עם מייל וסיסמה – עד ${freeDate(f, "freeUntil")} בלבד. אחר כך הוא יימכר בתשלום.</p><p>${freeOpen(f) ? `<a class="btn fire" href="#me">להורדה באזור האישי</a>` : `<button class="btn fire" type="button" disabled>ייפתח להורדה ב־${freeDate(f)}</button>`} <a class="btn ghost" href="#signup">להרשמה לאתר</a></p><p class="note">הפונט מיועד לשימוש אישי ומסחרי לפי תנאי הרישיון שמצורף לקובץ. אין להעביר את הקובץ הלאה.</p></div>`; }
 /* חלונית בעמוד הבית: בוטני בחינם (עד 19.12), ויום ההולדת של דניאל ב־18.12 עם קונפטי */
 const BDAY = "2026-12-18";
 function confetti(box) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C = ["#ffcf5a", "#ff8a3c", "#7fd17f", "#9ad0ff", "#c9a8ff", "#ff6b8b"]; const w = document.createElement("div"); w.className = "confw"; w.setAttribute("aria-hidden", "true");
@@ -945,7 +950,7 @@ function botanyPop() { if (customPop()) return; const f = FONTS.find(x => x.id =
   setTimeout(() => { openModal(`<div class="botpop${bd ? " bday" : ""}">${bd ? `<div class="eyebrow">🎂 18.12 · היום יום ההולדת של הסופר דניאל רימון</div><h1>תצטרפו לחגיגה!</h1><p class="lead">לכבוד יום ההולדת, דניאל מעניק מתנה לכל הקוראים: הפונט <b>"בוטני"</b> בחינם לכל מי שנרשם לאתר.</p>` : `<div class="eyebrow">🎁 מתנה לקהילה</div><h1>הפונט "בוטני" בחינם</h1><p class="lead">${open ? "הפונט פתוח עכשיו להורדה בחינם" : `ב־${freeDate(f)} ייפתח להורדה בחינם`} לכל מי שנרשם לאתר עם מייל וסיסמה.</p>`}
     <div class="botsample" style="font-family:Botany">${f.sample}</div>
     <p><b>רק עד ${freeDate(f, "freeUntil")}.</b> מ־20.12 הפונט יימכר בתשלום.</p>
-    <p class="botbtns"><a class="btn fire" href="#me" onclick="document.getElementById('modal').classList.add('hide')">${open ? "להרשמה ולהורדה" : "להרשמה לאתר"}</a><a class="btn ghost" href="#fonts" onclick="document.getElementById('modal').classList.add('hide')">לעמוד הפונט</a></p></div>`);
+    <p class="botbtns"><a class="btn fire" href="#signup" onclick="document.getElementById('modal').classList.add('hide')">${open ? "להרשמה ולהורדה" : "להרשמה לאתר"}</a><a class="btn ghost" href="#fonts" onclick="document.getElementById('modal').classList.add('hide')">לעמוד הפונט</a></p></div>`);
     if (bd) confetti($("#mbody .botpop")); }, 600); }
 window.freeFonts = () => FONTS.filter(freeOpen).map(f => f.id);
 let curFont = "kishuf";
@@ -1053,7 +1058,7 @@ window.noticeRefresh = () => { const N = (window.CFG || {}).notice || {}; let el
 /* מחיל את ההגדרות של המנהל על הנתונים הקבועים */
 window.cfgApply = () => { const c = window.CFG || {}, ok = u => /^https:\/\//.test(u || "");
   if (c.sale) { if (c.sale.end) CONFIG.saleEnd = c.sale.end; if (ok(c.sale.url)) CONFIG.saleUrl = c.sale.url; }
-  if (c.buy) { if (ok(c.buy.font)) FONT_BUY = c.buy.font; Object.entries(c.buy.books || {}).forEach(([k, v]) => { CONFIG.links[k] = CONFIG.links[k] || {}; ["grow", "evrit"].forEach(x => { if (ok(v[x])) CONFIG.links[k][x] = v[x]; }); }); }
+  if (c.buy) { if (ok(c.buy.font)) FONT_BUY = c.buy.font; Object.entries(c.buy.books || {}).forEach(([k, v]) => { CONFIG.links[k] = CONFIG.links[k] || {}; ["grow", "evrit"].forEach(x => { if (ok(v[x])) CONFIG.links[k][x] = v[x]; }); if (typeof v.price === "string") PRICES[k] = v.price; }); }
   if (c.social) ["facebook", "instagram", "tiktok", "whatsapp"].forEach(k => { if (ok(c.social[k])) AUTHOR[k] = c.social[k]; });
   FONTS.forEach(f => { if (f.soon0 === undefined) f.soon0 = !!f.soon; const b = (c.badge || {})[f.id]; f.soon = b ? b === "soon" : f.soon0; });
   if (c.free) FONTS.forEach(f => { const F = c.free[f.id]; if (!F) return; if (F.from && F.until) { f.free = F.from; f.freeUntil = F.until; } else if (F.off) { delete f.free; delete f.freeUntil; } });
