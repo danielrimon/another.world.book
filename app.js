@@ -257,7 +257,7 @@ R.portal = () => { const D = window.dailyInfo ? dailyInfo() : null, BC = window.
  </div></div></div>`; };
 document.addEventListener("click", e => { if (e.target.closest("[data-daily]")) LS.set("fire_mode_next", "daily"); });
 
-const linkBtn = (url, label) => url && url.startsWith("https://") ? `<a class="btn ${label === "ע-ברית" ? "ghost" : "fire"}" href="${esc(url)}" target="_blank" rel="noopener">לרכישה ב${label}</a>` : `<span class="btn ghost off">${label} – בקרוב</span>`;
+const linkBtn = (url, label) => url && url.startsWith("https://") ? `<a class="btn ${label === "ע-ברית" ? "ghost" : "fire"}" href="${esc(url)}" target="_blank" rel="noopener">לרכישה ${label === "GROW" ? "ב־GROW" : "ב" + label}</a>` : `<span class="btn ghost off">${label} – בקרוב</span>`;
 R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם אחר", "ארבעת הספרים", "לחצו על כריכה כדי לפתוח את התקציר.")}
  ${BOOKS.map(b => { const L = CONFIG.links[b.id] || {}; return `<article class="book${b.soon ? "" : ""}" id="bk-${b.id}">
   ${b.soon ? `<img class="cov" data-open="${b.id}" src="img/card_storm.webp" alt="ליל הסער – בהפקה">` : `<img class="cov" data-open="${b.id}" src="${b.img}" alt="כריכת ${esc(b.title)}">`}
@@ -265,11 +265,11 @@ R.books = () => `<div class="band"><div class="wrap">${head("סדרת עולם �
    ${b.rating ? `<div class="stars">★ ${b.rating.v} · ${b.rating.n} דירוגים ב${b.rating.src}</div>` : ""}
    <div class="syn"><p>${esc(b.blurb)}</p></div>
    <button class="btn ghost" data-open="${b.id}" style="margin-top:8px">התקציר</button>
+   <div class="acts">${b.soon ? (L.grow || L.evrit ? `<a class="btn fire" href="${esc(L.grow || L.evrit)}" target="_blank" rel="noopener">להזמנה מוקדמת</a><span class="note" style="display:block;width:100%;margin-top:6px">🎁 במזמינים מראש: סט מדבקות וסימנייה ממתכת · צפוי לצאת בתחילת 2027</span>` : `<span class="btn ghost off">הזמנה מוקדמת – בקרוב</span>`) : linkBtn(L.grow, "GROW") + linkBtn(L.evrit, "ע-ברית")}</div>
    ${PRAISE.filter(r => r.book.includes(b.title)).slice(0, 4).map(r => `<div class="quote">"${esc(r.q)}"<cite>– ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.by)}</a>` : esc(r.by)} · ${esc(r.src)}</cite></div>`).join("")}
    ${b.card && !b.soon ? `<img class="emb" src="${b.card}" alt="קלף הסמל של ${esc(b.title)}" data-zoom="${b.card}" loading="lazy">` : ""}
-   <div class="acts">${b.soon ? (L.grow || L.evrit ? `<a class="btn fire" href="${esc(L.grow || L.evrit)}" target="_blank" rel="noopener">להזמנה מוקדמת</a><span class="note" style="display:block;width:100%;margin-top:6px">🎁 במזמינים מראש: סט מדבקות וסימנייה ממתכת · צפוי לצאת בתחילת 2027</span>` : `<span class="btn ghost off">הזמנה מוקדמת – בקרוב</span>`) : linkBtn(L.grow, "GROW") + linkBtn(L.evrit, "ע-ברית")}</div>
   </div></article>`; }).join("")}
- <p class="lead" style="margin-top:20px">בכל רכישה בחודש דצמבר – הפונט "כישוף" במתנה.</p></div></div>`;
+ ${saleOn() ? `<p class="lead" style="margin-top:20px">${esc((window.CFG || {}).sale && CFG.sale.long || 'בכל רכישה בחודש דצמבר – הפונט "כישוף" במתנה.')}</p>` : ""}</div></div>`;
 
 /* ----- מפה ----- */
 R.map = () => `<div class="band"><div class="wrap">${head("מפת ישראל החדשה", "בחרו עיר", "ארבעה מחוזות, ארבע ערים – ועיר אחת שלעולם אינה נמצאת במקום אחד.")}
@@ -1008,12 +1008,16 @@ R.policy = () => `<div class="band"><div class="wrap policy">${head("עודכן 
 /* ---------- ניתוב ---------- */
 const views = ["portal", "books", "games", "fire", "quiz", "quest", "me", "map", "trees", "storm", "author", "updates", "fonts", "policy", "contact", "project", "press", "signup", "works"];
 const built = {};
+const TITLES = { books: "הספרים", games: "המשחקים", fire: "טקס האש", quiz: "החידון של ליידי אוב", quest: "מסע אל ליל הסער", me: "האזור האישי", map: "המפה", trees: "אילנות היוחסין", storm: "ליל הסער", author: "הסופר", updates: "עדכונים", fonts: "הפונטים", policy: "תקנון", contact: "יצירת קשר", project: "מיזמים", press: "כתבות וסקירות", signup: "הרשמה", works: "עבודות נוספות" };
 function route() {
   document.body.classList.remove("qnoscroll"); const mo = document.getElementById("qmapov"); if (mo) mo.classList.add("hide");
   let v = (location.hash.slice(1) || "portal").split("/")[0];
   if (v === "project" && location.hash.split("/")[1] === "press") { history.replaceState(null, "", "#press"); v = "press"; }
   if (v === "kibbutz") { history.replaceState(null, "", "#map"); v = "map"; setTimeout(() => { const k = $("#citykib"); if (k) k.scrollIntoView({ behavior: "smooth" }); }, 300); }
   if (!views.includes(v)) v = "portal";
+  modal.classList.add("hide");
+  document.title = (TITLES[v] ? TITLES[v] + " | " : "") + "עולם אחר – דניאל רימון";
+  if (["games", "fire", "quiz", "quest"].includes(v)) window._lastGame = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   const nv = v === "fire" || v === "quiz" || v === "quest" || v === "me" || v === "signup" ? "games" : v === "updates" ? "portal" : v === "project" ? "author" : v;
   document.querySelectorAll("#navlinks a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + nv));

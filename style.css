@@ -1167,3 +1167,6 @@ body.qnoscroll{overflow:hidden}
 @media(min-width:761px){.fntabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fsec h3 small{font-family:Assistant,sans-serif;font-weight:400;font-size:15px;color:var(--mute);display:block;margin:2px 0 8px}
 @media(min-width:701px){.finfo{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}#fs-ahoy .fwater span{line-height:1.6}
+.chgo{background:none;border:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer;padding:6px;width:100%}
+@media(max-width:760px){.toast{bottom:86px;transform:translate(-50%,300%)}.toast.on{transform:translate(-50%,0)}
+.gcard.wide{min-height:480px}.gcard.wide::before{background-size:auto 250px;background-position:center top;background-repeat:no-repeat}.gcard.wide::after{background:linear-gradient(0deg,#070b14 48%,rgba(7,11,20,0) 66%)}}

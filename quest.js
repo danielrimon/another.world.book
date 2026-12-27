@@ -906,7 +906,7 @@ window.initQuest = () => {
    <div class="qscene" id="qscene"></div>
    <div class="qmapov hide" id="qmapov" role="dialog" aria-modal="true" aria-label="מפת המדינה"><div class="qmapbox"><div class="qmaphead"><img src="img/it/ui_map.webp" alt=""><b>מפת המדינה</b><small>לחצו על מקום כדי לנסוע אליו</small><button class="qx" id="qmapx" aria-label="סגירת המפה">×</button></div><div id="qmap"></div></div></div>
   </div></div>`;
-  if (!window.ACC_READ || !ACC_READ()) { $("#qscene").innerHTML = `<div class="qintro"><h3>כדי לצאת למסע צריך משתמש</h3><p>נרשמים בעמוד המשחקים: בוחרים דמות, כינוי וספרים שקראתם.</p><a class="btn fire" href="#games">להרשמה</a></div>`; drawMap(); hud(); return; }
+  if (!window.ACC_READ || !ACC_READ()) { $("#qscene").innerHTML = `<div class="qintro"><h3>כדי לצאת למסע צריך משתמש</h3><p>נרשמים בעמוד המשחקים: בוחרים דמות, כינוי וספרים שקראתם.</p><a class="btn fire" href="#signup">להרשמה</a></div>`; drawMap(); hud(); return; }
   drawMap(); hud();
   if (!st.started) intro(); else if (st.spot) openSpot(st.spot); else openLoc(st.loc);
   $("#qmapx").onclick = closeMap;

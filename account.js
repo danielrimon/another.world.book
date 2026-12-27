@@ -133,7 +133,7 @@ setTimeout(fillContact, 0);
 const TOPICS = [["fonts", "רכישת פונטים", "🔤"], ["books", "רכישת ספרים", "📚"], ["tech", "עזרה טכנית", "🛠️"], ["other", "אחר", "💬"]];
 const topicOf = m => TOPICS.find(t => t[0] === m.topic) || TOPICS[3];
 window.contactBox = () => {
-  if (!ACC) return `<section class="contact card"><h3>יצירת קשר</h3><p>כדי לשלוח הודעה לדניאל צריך משתמש באתר, כי התשובה נשלחת למייל שלכם.</p><a class="btn fire" href="#games">להרשמה</a></section>`;
+  if (!ACC) return `<section class="contact card"><h3>יצירת קשר</h3><p>כדי לשלוח הודעה לדניאל צריך משתמש באתר, כי התשובה נשלחת למייל שלכם.</p><a class="btn fire" href="#signup">להרשמה</a></section>`;
   return `<section class="contact card"><h3>יצירת קשר</h3><p class="note">ההודעה תישלח בשם ${esc(ACC.nick)}, והתשובה תגיע למייל ${esc(ACC.email || "")}.</p>
    <label>נושא הפנייה<select id="c_topic"><option value="">בחרו נושא</option>${TOPICS.map(([k, n]) => `<option value="${k}"${k === window._topic ? " selected" : ""}>${n}</option>`).join("")}</select></label>
    <label id="c_subw" hidden>על מה הפנייה?<input id="c_sub" maxlength="120" autocomplete="off"></label>
@@ -249,7 +249,7 @@ const regForm = () => `<section class="reg" id="reg"><div class="eyebrow">הרש
    ${window.FBA ? `<label>סיסמה<input id="r_pass" type="password" minlength="6" autocomplete="new-password"></label><p class="note" style="margin:-4px 0 6px">לפחות 6 תווים. עם המייל והסיסמה נכנסים לאתר מכל מכשיר, וכך מקבלים גם פונטים להורדה.</p>` : ""}
    <div class="pg">${[["m", "זכר"], ["f", "נקבה"], ["x", "אחר"]].map(([v, l]) => `<label><input type="radio" name="r_g" value="${v}" ${(draft?.gender || "x") === v ? "checked" : ""}> ${l}</label>`).join("")}</div>
    <fieldset class="rbooks"><legend>אילו ספרים ${gx("קראת")}?</legend><p class="note">הדמויות והחידונים נפתחים לפי הספרים שקראתם – בלי ספוילרים.</p>${bookPick("rr", draft?.read)}</fieldset>
-   <div class="chosen" id="r_av">${draft?.avatar ? chosenHtml(draft) : `<span class="note">בחרו דמות ממאגר הדמויות ←</span>`}</div>
+   <div class="chosen" id="r_av">${draft?.avatar ? chosenHtml(draft) : `<button type="button" class="chgo" id="r_toav">בחרו דמות ממאגר הדמויות</button>`}</div>
    <label class="consent"><input type="checkbox" id="r_ok"> ${gx("אני מסכים/מסכימה")} ליצור משתמש באתר. הכינוי, הדמות והניקוד יוצגו בטבלאות השיאים. המייל לא יוצג לאף אחד, אלא אם ${gx("אבחר/אבחר")} לאפשר הודעות בפרופיל.</label>
    <div class="perr" id="r_err" role="alert"></div>
    <button class="btn fire" id="r_go" type="button">יצירת המשתמש</button></form></section>`;
@@ -270,6 +270,7 @@ document.addEventListener("click", async e => {
     if (!AV(id).side) { $("#modal").classList.add("hide"); }
     return;
   }
+  if (e.target.id === "r_toav") { const s = document.querySelector(".avsec"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (e.target.id === "r_go") {
     readDraft(); const d = draft || {};
     const err = !d.nick ? "נא לבחור כינוי" : !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(d.email || "") ? "נא לכתוב מייל תקין" : !d.avatar ? "נא לבחור דמות" : !unlocked(AV(d.avatar)) ? "הדמות שבחרת שייכת לספר שלא סימנת שקראת" : !$("#r_ok").checked ? "צריך לאשר את יצירת המשתמש" : "";
@@ -280,7 +281,7 @@ document.addEventListener("click", async e => {
       catch (x) { go.disabled = false; const c = x && x.code; $("#r_err").innerHTML = c === "auth/email-already-in-use" || c === "auth/credential-already-in-use" ? `המייל הזה כבר רשום. <a href="#me">לכניסה עם מייל וסיסמה</a>` : c === "auth/invalid-email" ? "כתובת המייל לא תקינה." : c === "auth/weak-password" ? "הסיסמה חלשה מדי (לפחות 6 תווים)." : "ההרשמה נכשלה. נסו שוב."; return; } }
     saveAcc(Object.assign({ at: new Date().toISOString(), newsletter: false, allowContact: false }, d)); draft = null;
     toast("✨", "המשתמש נוצר!", "אפשר לשחק. בפרופיל אפשר להוסיף עוד פרטים.");
-    if (location.hash.slice(1).split("/")[0] === "signup") location.hash = "#me"; else route2(); scrollTo({ top: 0, behavior: "smooth" });
+    if (location.hash.slice(1).split("/")[0] === "signup") location.hash = window._lastGame ? "#" + window._lastGame : "#me"; else route2(); scrollTo({ top: 0, behavior: "smooth" });
   }
 });
 const route2 = () => { const v = (location.hash.slice(1) || "portal").split("/")[0]; const el = $("#v-" + v); const other = { games: "signup", signup: "games" }[v]; if (other && $("#v-" + other)) $("#v-" + other).innerHTML = ""; if (el && R2[v]) el.innerHTML = R2[v](); refreshWho(); };
@@ -565,7 +566,7 @@ document.addEventListener("click", async e => {
   try { await navigator.clipboard.writeText(list); $("#a_cok").textContent = list ? "הועתק ✓" : "אין עדיין מיילים"; } catch (x) { $("#a_cok").textContent = list; }
 });
 const R_me0 = () => {
-  if (!ACC) return `<div class="band"><div class="wrap">${head("פרופיל", "עדיין אין לך משתמש", isOwner.v ? "כדי לשחק ולבחור את הדמות שלך, הירשם בעמוד המשחקים." : "")}<a class="btn fire" href="#games">להרשמה</a></div></div>`;
+  if (!ACC) return `<div class="band"><div class="wrap">${head("פרופיל", "עדיין אין לך משתמש", isOwner.v ? "כדי לשחק ולבחור את הדמות שלך, הירשם בעמוד המשחקים." : "")}<a class="btn fire" href="#signup">להרשמה</a></div></div>`;
   const v = xp(), next = RANKS.find(r => r[0] > v), b = window.badgeShelf ? badgeShelf("") : "";
   const pb = ["easy", "medium", "hard"].map(l => [l, LS.get("pb_fire_" + l, null)]).filter(x => x[1] != null);
   return `<div class="band"><div class="wrap"><div class="meh"><img src="${avImg()}" alt="" data-zoom="${avImg()}"><div><div class="eyebrow">${rankOf(v)}</div><h2>${esc(ACC.nick)}</h2>
@@ -678,7 +679,7 @@ function renderUpd(keepFocus) { const el = $("#updpage"); if (!el) return; const
   if (UMON && !months.includes(UMON)) UMON = "";
   const L = UMON ? F.filter(u => uMon(u) === UMON) : filt ? F : F.slice(0, UPP);
   const mi = months.indexOf(UMON), prev = UMON ? (mi > 0 ? months[mi - 1] : "") : null, next = UMON ? months[mi + 1] : (!filt && F.length > UPP ? months.find(m => F.slice(UPP).some(u => uMon(u) === m)) : null);
-  el.innerHTML = `<div class="utools2"><input id="usearch" type="search" placeholder="🔍 חיפוש בעדכונים…" value="${esc(UQ)}">${tags.length ? `<div class="utags"><span class="utagh">תגיות פופולריות:</span>${UTAG ? `<button type="button" class="utag clr" data-utag="">✕ הכול</button>` : ""}${tags.map(t => `<button type="button" class="utag${t === UTAG ? " on" : ""}" data-utag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}</div>
+  el.innerHTML = `<div class="utools2"><input id="usearch" aria-label="חיפוש בעדכונים" type="search" placeholder="🔍 חיפוש בעדכונים…" value="${esc(UQ)}">${tags.length ? `<div class="utags"><span class="utagh">תגיות פופולריות:</span>${UTAG ? `<button type="button" class="utag clr" data-utag="">✕ הכול</button>` : ""}${tags.map(t => `<button type="button" class="utag${t === UTAG ? " on" : ""}" data-utag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}</div>
    <h3 class="umonh">${UMON ? monName(UMON) : filt ? `נמצאו ${F.length} עדכונים` : "העדכונים האחרונים"}</h3>
    ${L.length ? `<div class="ugrid10">${L.map(updTile).join("")}</div>` : `<p class="note">לא נמצאו עדכונים.</p>`}
    ${!filt && months.length && (UMON || F.length > UPP) ? `<nav class="upager2" aria-label="ארכיון העדכונים לפי חודש">${prev !== null ? `<button type="button" class="btn ghost" data-umon="${prev}">→ ${prev ? monName(prev) : "העדכונים האחרונים"}</button>` : "<span></span>"}
