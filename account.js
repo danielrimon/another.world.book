@@ -130,22 +130,30 @@ const avImg = () => { if (!ACC) return ""; const a = AV(ACC.avatar); return a.si
 window.avImg = avImg; window.accAvatar = () => isOwner.v && (!ACC || ACC.avatar === "author") ? "author" : ACC ? ACC.avatar : "";
 const fillContact = () => { const cx = document.getElementById("contactx"); if (cx) cx.innerHTML = contactBox(); };
 setTimeout(fillContact, 0);
+const TOPICS = [["fonts", "רכישת פונטים", "🔤"], ["books", "רכישת ספרים", "📚"], ["tech", "עזרה טכנית", "🛠️"], ["other", "אחר", "💬"]];
+const topicOf = m => TOPICS.find(t => t[0] === m.topic) || TOPICS[3];
 window.contactBox = () => {
   if (!ACC) return `<section class="contact card"><h3>יצירת קשר</h3><p>כדי לשלוח הודעה לדניאל צריך משתמש באתר, כי התשובה נשלחת למייל שלכם.</p><a class="btn fire" href="#games">להרשמה</a></section>`;
   return `<section class="contact card"><h3>יצירת קשר</h3><p class="note">ההודעה תישלח בשם ${esc(ACC.nick)}, והתשובה תגיע למייל ${esc(ACC.email || "")}.</p>
-   <label>נושא<input id="c_sub" maxlength="120" autocomplete="off"></label>
+   <label>נושא הפנייה<select id="c_topic"><option value="">בחרו נושא</option>${TOPICS.map(([k, n]) => `<option value="${k}"${k === window._topic ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+   <label id="c_subw" hidden>על מה הפנייה?<input id="c_sub" maxlength="120" autocomplete="off"></label>
    <label>תוכן ההודעה<textarea id="c_body" rows="6" maxlength="3000"></textarea></label>
    <button class="btn fire" id="c_send" type="button">שליחה</button> <span class="note" id="c_ok" role="status"></span></section>`;
 };
+document.addEventListener("click", e => { const l = e.target.closest('a[href="#contact"]'); if (l) window._topic = l.dataset.topic || ""; }, true);
+document.addEventListener("change", e => { if (e.target.id === "c_topic") $("#c_subw").hidden = e.target.value !== "other"; });
 document.addEventListener("click", async e => {
   if (e.target.id !== "c_send") return;
-  const sub = $("#c_sub").value.trim(), body = $("#c_body").value.trim(), ok = $("#c_ok");
-  if (!sub || !body) { ok.textContent = "נא למלא נושא ותוכן."; return; }
+  const topic = $("#c_topic").value, own = $("#c_sub").value.trim(), body = $("#c_body").value.trim(), ok = $("#c_ok");
+  if (!topic) { ok.textContent = "נא לבחור נושא."; $("#c_topic").focus(); return; }
+  if (topic === "other" && !own) { ok.textContent = "נא לכתוב על מה הפנייה."; $("#c_sub").focus(); return; }
+  if (!body) { ok.textContent = "נא לכתוב את תוכן ההודעה."; $("#c_body").focus(); return; }
+  const sub = topic === "other" ? own : topicOf({ topic })[1];
   if (!window.Store || !Store.ready) { ok.textContent = "השליחה אפשרית כרגע רק למבקרים שמחוברים ל־Claude. נסו שוב אחר כך."; return; }
   e.target.disabled = true; ok.textContent = "שולח...";
   try { const ref = Store.db.doc("messages/" + Store.uid); const cur = await ref.get().catch(() => null); const prev = (cur && cur.exists && cur.data().list) || [];
-    await ref.set({ nick: ACC.nick, mail: ACC.email || "", list: prev.concat({ at: new Date().toISOString(), subject: sub, body }).slice(-30) });
-    $("#c_sub").value = ""; $("#c_body").value = ""; ok.textContent = "ההודעה נשלחה ✓ דניאל יענה למייל שלך.";
+    await ref.set({ nick: ACC.nick, mail: ACC.email || "", list: prev.concat({ at: new Date().toISOString(), topic, subject: sub, body }).slice(-30) });
+    $("#c_sub").value = ""; $("#c_body").value = ""; $("#c_topic").value = ""; $("#c_subw").hidden = true; ok.textContent = "ההודעה נשלחה ✓ דניאל יענה למייל שלך.";
   } catch (x) { ok.textContent = "השליחה נכשלה. נסו שוב."; }
   e.target.disabled = false;
 }); window.accNick = () => (ACC && ACC.nick) || "";
@@ -508,13 +516,22 @@ document.addEventListener("keydown", e => { const t = e.target.closest && e.targ
   const L = [...document.querySelectorAll("[data-atab]")], i = L.indexOf(t), n = e.key === "Home" ? 0 : e.key === "End" ? L.length - 1 : (i + (e.key === "ArrowLeft" ? 1 : -1) + L.length) % L.length;
   L[n].focus(); aGo(L[n].dataset.atab); });
 let ADMIN = { rows: [] };
+let msgT = "";
+function drawMsgs() {
+  const box = $("#a_msgs"), L = ADMIN.msgs || []; if (!box) return;
+  if (!L.length) { box.innerHTML = `<p class="note">עוד אין הודעות.</p>`; return; }
+  const cnt = k => L.filter(m => topicOf(m)[0] === k).length, F = msgT ? L.filter(m => topicOf(m)[0] === msgT) : L;
+  box.innerHTML = `<div class="amtabs" role="group" aria-label="סינון לפי נושא">${[["", "הכול", ""], ...TOPICS].map(([k, n, ic]) => `<button type="button" data-mt="${k}" class="${k === msgT ? "on" : ""}" aria-pressed="${k === msgT}">${ic} ${n} (${k ? cnt(k) : L.length})</button>`).join("")}</div>`
+    + (F.map(m => { const t = topicOf(m), s = m.subject || "(בלי נושא)"; return `<article class="amsg"><div class="amh"><b>${t[2]} ${esc(t[0] === "other" ? "אחר: " + s : s)}</b><time>${fmtWhen({ at: m.at })}</time></div><div class="amf">${esc(m.nick || "")} · <a href="mailto:${esc(m.mail || "")}?subject=${encodeURIComponent("Re: " + (m.subject || ""))}">${esc(m.mail || "")}</a></div><p>${esc(m.body || "").replace(/\n/g, "<br>")}</p></article>`; }).join("") || `<p class="note">אין פניות בנושא הזה.</p>`);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-mt]"); if (b) { msgT = b.dataset.mt; drawMsgs(); } });
 async function loadMsgs(rows) {
   const box = $("#a_msgs"); if (!box) return;
   try { const ms = await Store.db.collection("messages").get(); const L = [];
     ms.docs.forEach(d => { const v = d.data() || {}; (v.list || []).forEach(m => L.push(Object.assign({ uid: d.id, nick: v.nick, mail: v.mail }, m))); });
     L.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     ADMIN.msgN = L.length; aBadge("msgs", L.length);
-    box.innerHTML = L.length ? L.map(m => `<article class="amsg"><div class="amh"><b>${esc(m.subject || "(בלי נושא)")}</b><time>${fmtWhen({ at: m.at })}</time></div><div class="amf">${esc(m.nick || "")} · <a href="mailto:${esc(m.mail || "")}?subject=${encodeURIComponent("Re: " + (m.subject || ""))}">${esc(m.mail || "")}</a></div><p>${esc(m.body || "").replace(/\n/g, "<br>")}</p></article>`).join("") : `<p class="note">עוד אין הודעות.</p>`;
+    ADMIN.msgs = L; drawMsgs();
   } catch (e) { box.innerHTML = `<p class="note">טעינת ההודעות נכשלה.</p>`; }
 }
 async function loadAdmin() {

@@ -1151,3 +1151,7 @@ body.qnoscroll{overflow:hidden}
 .fbcred{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}.fbcred span{font-size:14px;color:#7a6a50;font-family:Assistant,sans-serif}
 .fblogo{font-family:"OrotRegular";font-weight:400;font-size:84px;line-height:1;color:#4a3a28}
 .fbtitle h4{margin-bottom:0}.fbtitle span{margin-bottom:14px}.fbtitle i{margin:10px 0}.fbtitle p{margin:0}
+.contact select{display:block;width:100%;box-sizing:border-box;margin-top:4px;background:#070b14;border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}.contact label[hidden]{display:none}
+.amtabs{display:flex;flex-wrap:wrap;gap:8px}.amtabs button{background:var(--panel2);border:1px solid var(--line);border-radius:99px;color:var(--mute);font:inherit;font-size:15px;padding:6px 14px;cursor:pointer}.amtabs button.on{border-color:var(--gold);color:var(--gold)}
+.fquote{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 20px;padding:16px 20px;border:1px solid var(--gold);border-radius:14px;background:rgba(232,194,122,.1)}.fquote b{color:var(--gold);font-size:21px}.fquote p{margin:4px 0 0;color:var(--ink)}
+.fqb{display:flex;gap:10px;flex-wrap:wrap}@media(max-width:560px){.fqb{width:100%;gap:8px;flex-wrap:nowrap}.fqb .btn{flex:1;padding:10px 8px;font-size:15px;text-align:center;justify-content:center;white-space:normal;line-height:1.3}}

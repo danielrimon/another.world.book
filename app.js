@@ -898,7 +898,7 @@ const FONTS = [
 ];
 window.FONTS = FONTS;
 R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", "הפונטים", "פונטים מקוריים בעיצובו של דניאל רימון, גופנים שעוצבו לאוהבי היצירה הספקולטיבית. תמצאו סוגים שונים המתאימים ליצירות פנטזיה, אימה, מדע בדיוני וכל מה שביניהם. נסו אותם עכשיו.")}
- <p style="margin:-6px 0 18px"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת חבילת פונטים</a></p>
+ <aside class="fquote"><div><b>מחפשים פונט בודד או רישיון לשימוש מסחרי?</b><p>אפשר לפנות למנהל האתר ולקבל הצעת מחיר.</p></div><div class="fqb"><a class="btn fire" href="${FONT_BUY}" target="_blank" rel="noopener">לרכישת חבילת פונטים</a><a class="btn ghost" href="#contact" data-topic="fonts">פנייה למנהל להצעת מחיר</a></div></aside>
  <section class="ftest card">
   <div class="fntabs" role="tablist">${FONTS.map((f, i) => `<button type="button" role="tab" data-f="${f.id}" class="${i ? "" : "on"}" aria-selected="${!i}"><span style="font-family:${f.fam}" aria-label="${f.n}">${f.disp || f.n}</span><small><bdi>${f.en}</bdi>${f.ver ? ` · גרסה ${f.ver}` : ""}</small>${fBadges(f)}</button>`).join("")}</div>
   <label class="fl" for="ftxt">כתבו כאן</label>
@@ -916,7 +916,6 @@ R.fonts = () => `<div class="band"><div class="wrap">${head("מבית RimonFX", 
   <div class="finfo"><div><b>${f.styles ? f.styles.length : 1}</b><span>${f.styles && f.styles.length > 1 ? "סגנונות במשפחה" : "סגנון"}</span></div>${[...f.keys].length ? `<div><b>${[...f.keys].length}</b><span>סמלים ועיטורים</span></div>` : (f.nik ? `<div><b style="font-family:${f.fam};font-weight:400">אָבִּ</b><span>ניקוד מלא</span></div>` : `<div><b>✓</b><span>סימני פיסוק</span></div>`)}<div><b>27</b><span>אותיות עבריות כולל סופיות</span></div><div><b dir="ltr">0–9</b><span>ספרות</span></div><div><b>${f.ver || 1}</b><span>גרסה</span></div></div>
   ${[...f.keys].length ? `<h3>הסמלים <small>לוחצים על סמל כדי להוסיף אותו לשדה הכתיבה.${/[\uE000-\uF8FF]/.test(f.keys) ? " ב־Word: מקלידים את הקוד ולוחצים Alt+X." : " במקלדת – אותיות באנגלית."}</small></h3>
   <div class="fglyphs">${[...f.keys].map(k => `<button type="button" data-g="${k}" data-ff="${f.id}" title="${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}"><span style="font-family:${f.fam}">${k}</span><small>${k.charCodeAt(0) > 0xdfff ? k.charCodeAt(0).toString(16).toUpperCase() : k}</small></button>`).join("")}</div>` : ""}</section>`).join("")}
- <p class="flic">שאלה על רישיון לשימוש מסחרי, על עיצוב לוגו או על פרויקט גדול? <a href="#contact">כתבו לדניאל</a> ונחזור אליכם.</p>
  </div></div>`;
 /* תאריך היום לפי שעון ישראל (YYYY-MM-DD) */
 const ilDay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
