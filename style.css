@@ -1202,4 +1202,4 @@ body.qnoscroll{overflow:hidden}
 .icbtn.fb{color:#7fb0ff}.icbtn.ig{color:#ff8fb4}@media(max-width:640px){.rdend .artshare{justify-content:center}}
 /* אייקוני שיתוף בפינת הכתבה */
 .press{position:relative}.press .artshare{position:absolute;top:0;inset-inline-end:0;margin:0;z-index:2}.presshead .eyebrow{padding-inline-end:112px;min-height:46px}
-@media(max-width:700px){.presshead:not(.nocov) .artshare{flex-direction:column}.presshead:not(.nocov) .eyebrow{padding-inline-end:0;min-height:0}.presslogo{max-width:190px}}
+@media(max-width:700px){.presshead:not(.nocov) .artshare{flex-direction:column}.presshead:not(.nocov) .eyebrow{padding-inline-end:0;min-height:0}.presslogo{max-width:min(190px,calc(100% - 128px))}.presscover{max-width:min(220px,calc(100% - 64px))}}
