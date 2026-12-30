@@ -86,9 +86,10 @@ function R_works() {
 /* ---------- ספר מדפדף ---------- */
 const PW = 450, PH = 600;
 let FB = null;
-const storyText = async s => { if (s.text) return s.text; const r = await fetch("works_control.json?v=2"); s.text = await r.json(); return s.text; };
+const storyText = async s => { if (s.text) return s.text; const r = await fetch("works_control.json?v=3"); s.text = await r.json(); return s.text; };
 
 /* עימוד הטקסט לעמודים בגודל קבוע */
+const em = t => esc(t).replace(/\*([^*\s]+)\*/g, "<em>$1</em>");   /* מילים בנטוי: *מילה* */
 function paginate(P, imgs) {
   const m = document.createElement("div"); m.className = "fbpage fbtext fbmeasure"; m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${PW}px;height:${PH}px`;
   m.innerHTML = `<div class="fbin"></div>`; document.body.appendChild(m); const box = m.firstChild;
@@ -97,11 +98,11 @@ function paginate(P, imgs) {
   const flush = () => { if (cur.length) pages.push({ t: "text", h: cur.join("") }); cur = []; box.innerHTML = ""; while (pend.length) pages.push({ t: "img", src: pend.shift() }); };
   P.forEach((p, i) => {
     const cls = p.length < 40 && !/^"/.test(p) ? ' class="fbshort"' : "";
-    const html = `<p${cls}>${esc(p)}</p>`; box.insertAdjacentHTML("beforeend", html);
+    const html = `<p${cls}>${em(p)}</p>`; box.insertAdjacentHTML("beforeend", html);
     if (fits()) cur.push(html);
     else { box.lastChild.remove(); const w = p.split(" "); let lo = 0;
-      for (let k = w.length - 1; k > 0; k--) { box.insertAdjacentHTML("beforeend", `<p class="fbcont">${esc(w.slice(0, k).join(" "))}</p>`); if (fits()) { lo = k; box.lastChild.remove(); break; } box.lastChild.remove(); }
-      if (lo) { cur.push(`<p class="fbcont">${esc(w.slice(0, lo).join(" "))}</p>`); flush(); const rest = `<p class="fbrest">${esc(w.slice(lo).join(" "))}</p>`; box.insertAdjacentHTML("beforeend", rest); cur.push(rest); }
+      for (let k = w.length - 1; k > 0; k--) { box.insertAdjacentHTML("beforeend", `<p class="fbcont">${em(w.slice(0, k).join(" "))}</p>`); if (fits()) { lo = k; box.lastChild.remove(); break; } box.lastChild.remove(); }
+      if (lo) { cur.push(`<p class="fbcont">${em(w.slice(0, lo).join(" "))}</p>`); flush(); const rest = `<p class="fbrest">${em(w.slice(lo).join(" "))}</p>`; box.insertAdjacentHTML("beforeend", rest); cur.push(rest); }
       else { flush(); box.insertAdjacentHTML("beforeend", html); cur.push(html); } }
     if (imgs[i]) pend.push(imgs[i]);
   });
@@ -111,7 +112,7 @@ function paginate(P, imgs) {
 async function buildPages(s, mode) {
   if (mode === "comic") return [{ t: "comic", src: s.comic[0], cover: 1 }, ...s.comic.slice(1).map(src => ({ t: "comic", src })), { t: "end" }];
   const P = await storyText(s); try { await document.fonts.ready; } catch (e) {}
-  const body = paginate(P, { 1: "img/works/control_i2.jpg", 25: "img/works/control_i3.jpg", 48: "img/works/control_i1.jpg" });
+  const body = paginate(P, { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" });
   return [{ t: "cover", src: s.bookCover || s.cover, n: s.n }, { t: "title", n: s.n }, ...body, { t: "end" }];
 }
 
@@ -123,7 +124,7 @@ const pageHtml = (p, i, total) => {
   if (p.t === "text") return `<div class="fbpage fbtext"><div class="fbhead">הכול בשליטה!</div><div class="fbin">${p.h}</div>${num}</div>`;
   if (p.t === "img") return `<div class="fbpage fbimg"><img src="${p.src}" alt="איור מתוך הסיפור" loading="lazy" draggable="false"></div>`;
   if (p.t === "comic") return `<div class="fbpage fbcomic"><img src="${p.src}" alt="עמוד ${i + 1} בקומיקס" ${i > 2 ? 'loading="lazy"' : ""} draggable="false"></div>`;
-  return `<div class="fbpage fbend"><div><h4>סוף</h4><p>אהבתם את הסיפור?<br>ספרו לנו מה חשבתם.</p><a class="btn fire" href="#contact">לכתוב לדניאל</a><a class="btn ghost" href="#works/stories/control/${FB && FB.mode === "comic" ? "book" : "comic"}">${FB && FB.mode === "comic" ? "📖 לקריאה בגרסת הספר" : "💬 לגרסת הקומיקס"}</a></div></div>`;
+  return `<div class="fbpage fbend"><div><h4>סוף</h4><p>אהבתם את הסיפור?<br>ספרו לנו מה חשבתם.</p><a class="btn fire" href="#contact">לכתוב לדניאל</a><a class="btn ghost" href="#works/stories/control/${FB && FB.mode === "comic" ? "book" : "comic"}">${FB && FB.mode === "comic" ? "📖 לקריאה בגרסת הספר" : "💬 לגרסת הקומיקס"}</a>${FB && FB.mode === "comic" ? "" : `<p class="fbsrc">מתוך אנתולוגיה של אורות הצפון<br>לחגיגות שנתיים להיווסדה<br><span>הגהה: מיקי מלץ</span></p>`}</div></div>`;
 };
 
 const single = () => innerWidth < 820;
