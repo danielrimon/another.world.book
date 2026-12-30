@@ -29,7 +29,7 @@ const FILMS = [
 const STORIES = [
  { id: "control", n: "הכול בשליטה!", cover: "img/works/control_i2.jpg", bookCover: "img/works/control_i3.jpg", age: "לילדים ולכל המשפחה",
    tag: "ביום ההולדת השתים־עשרה שלה נוגה אמורה לקבל את הכוחות הקסומים שלה. היא בטוחה שהכול יעבוד כמו שעון. מה כבר עלול לקרות?",
-   comic: [1, 2, 3, 4, 5, 6, 7].map(i => `img/works/control_c${i}.jpg${i === 3 ? "?v=2" : ""}`),
+   comic: [1, 2, 3, 4, 5, 6, 7].map(i => `img/works/control_c${i}.jpg${i === 3 ? "?v=3" : ""}`),
    text: null }
 ];
 
