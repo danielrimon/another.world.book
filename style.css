@@ -1211,3 +1211,9 @@ body.qnoscroll{overflow:hidden}
 .s2cd{display:flex;justify-content:center;gap:10px;margin-top:14px;direction:rtl}.s2cd span{min-width:74px;padding:10px 6px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,180,90,.4)}.s2cd b{display:block;font-size:32px;line-height:1.1;color:var(--gold);font-variant-numeric:tabular-nums}.s2cd small{font-size:14px;font-weight:400;opacity:.85}@media(max-width:480px){.s2cd{gap:7px}.s2cd span{min-width:0;flex:1}.s2cd b{font-size:26px}}
 
 .fbtext em{font-style:italic}.fbend .fbsrc{margin:26px auto 0;padding-top:18px;border-top:1px solid #d9c59c;max-width:300px;font-size:16px;color:#5a4630;line-height:1.6}.fbend .fbsrc span{font-size:14px;color:#7a6a50}
+/* סיפור המשך: איור בראש עמוד הטקסט */
+.fbpic{position:absolute;top:0;left:0;width:450px;height:300px;object-fit:cover;display:block;pointer-events:none}
+.fbtext.haspic .fbin{top:318px;bottom:46px}
+.fbcover.long h4{font-size:50px;line-height:1.05}.fbtitle.long h4{font-size:46px;line-height:1.1}
+.fbcover.long .fbct{bottom:auto;top:0;padding:30px 20px 110px;background:linear-gradient(180deg,rgba(25,14,40,.9),rgba(25,14,40,.62) 55%,rgba(25,14,40,0))}
+.wkproj .wkseq{margin:6px 0;font-weight:700;color:var(--gold,#ffd78a);font-size:15px}

@@ -30,7 +30,15 @@ const STORIES = [
  { id: "control", n: "הכול בשליטה!", cover: "img/works/control_i2.jpg", bookCover: "img/works/control_i3.jpg", age: "לילדים ולכל המשפחה",
    tag: "ביום ההולדת השתים־עשרה שלה נוגה אמורה לקבל את הכוחות הקסומים שלה. היא בטוחה שהכול יעבוד כמו שעון. מה כבר עלול לקרות?",
    comic: [1, 2, 3, 4, 5, 6, 7].map(i => `img/works/control_c${i}.jpg${i === 3 ? "?v=3" : ""}`),
-   text: null }
+   credit: "הגהה: מיקי מלץ", logo: 1, dedic: "לכל מי שפעם ניסה להיות מושלם,<br>וגילה שהקסם נמצא דווקא בבלגן.",
+   src: "מתוך אנתולוגיה של אורות הצפון<br>לחגיגות שנתיים להיווסדה<br><span>הגהה: מיקי מלץ</span>", other: ["pillow", "✨ לסיפור ההמשך"],
+   file: "works_control.json?v=3", imgs: { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" }, text: null },
+ { id: "pillow", n: "הקסם שמתחת לכרית", cover: "img/works/pillow_1.jpg", bookCover: "img/works/pillow_cover.jpg", age: "לילדים ולכל המשפחה", long: 1,
+   sub: "סיפור המשך ל\"הכול בשליטה!\"",
+   tag: "הלחש הכי פשוט בספר של אמא אמור לסדר את החדר בתוך דקה. אז למה הגרביים מסרבות להתקפל, החולצות רוקדות ולס, ונוגה נשארת עם בלגן גדול עוד יותר?",
+   brk: 71, other: ["control", "📖 לסיפור הראשון: הכול בשליטה!"],
+   file: "works_pillow.json?v=1", text: null,
+   pics: { "-1": ["pillow_1", "נוגה כועסת על גרב מפוספסת שיושבת על כיסא ומצביעה"], 5: ["pillow_2", "פיקסל החתול מציץ מתחת למגבת"], 6: ["pillow_3", "בגדים מרחפים בחדר של נוגה"], 12: ["pillow_4", "דוד זיגזג והמאוורר שפולט ספגטי וקוביות קרח"], 18: ["pillow_5", "סבתא אגוזיה מחזיקה תות מעל סיר מבעבע, ופיקסל מושיט כפה"], 35: ["pillow_6", "סבתא מספרת על שוק הלילה, ודרקון קטן עף מעל הדוכנים"], 62: ["pillow_7", "נוגה בעיניים עצומות, וגלי קסם סביבה"], 70: ["pillow_8", "נוגה ופיקסל ישנים על הכרית"] } }
 ];
 
 /* ---------- ניתוב פנימי ---------- */
@@ -62,13 +70,13 @@ function filmPage(f, t) {
   return `<article class="card wkpage"><a class="wkback" href="#works/films">→ לכל הסרטים</a><div class="wkph"><img src="${thumb(f.yt)}" alt="" loading="lazy"><div><h3>${esc(f.n)}</h3><p class="wkmeta"><span>${f.year}</span><span>${esc(f.genre)}</span><span>${esc(f.len)}</span><span>התפקיד שלי: ${esc(f.role)}</span></p><p>${esc(f.tag)}</p></div></div>${nav}<div class="wkbody" role="tabpanel">${body}</div></article>`;
 }
 
-const storyCard = s => `<div class="card proj wkproj"><a class="wkpthumb" href="#works/stories/${s.id}/book" aria-label="${esc(s.n)} – לקריאה"><img src="${s.cover}" alt="איור מתוך ${esc(s.n)}" loading="lazy"></a><h4>${esc(s.n)}</h4><small class="projsub">סיפור קצר · ${esc(s.age)} · ספר מאויר וקומיקס</small><p>${esc(s.tag)}</p>
- <p class="projrole"><b>התפקיד שלי:</b> כתיבה · <b>הגהה:</b> מיקי מלץ</p><div class="wkbtns"><a class="btn fire" href="#works/stories/${s.id}/book">📖 קריאה בספר</a><a class="btn ghost" href="#works/stories/${s.id}/comic">💬 גרסת קומיקס</a></div></div>`;
+const storyCard = s => `<div class="card proj wkproj"><a class="wkpthumb" href="#works/stories/${s.id}/book" aria-label="${esc(s.n)} – לקריאה"><img src="${s.cover}" alt="איור מתוך ${esc(s.n)}" loading="lazy"></a><h4>${esc(s.n)}</h4><small class="projsub">סיפור קצר · ${esc(s.age)} · ${s.comic ? "ספר מאויר וקומיקס" : "ספר מאויר"}</small>${s.sub ? `<p class="wkseq">${esc(s.sub)}</p>` : ""}<p>${esc(s.tag)}</p>
+ <p class="projrole"><b>התפקיד שלי:</b> כתיבה${s.credit ? " · <b>הגהה:</b> מיקי מלץ" : ""}</p><div class="wkbtns"><a class="btn fire" href="#works/stories/${s.id}/book">📖 קריאה בספר</a>${s.comic ? `<a class="btn ghost" href="#works/stories/${s.id}/comic">💬 גרסת קומיקס</a>` : ""}</div></div>`;
 
 function storyPage(s, mode) {
-  mode = mode === "comic" ? "comic" : "book";
-  return `<article class="card wkpage wkread"><a class="wkback" href="#works/stories">→ לכל הסיפורים</a><h3 class="wkst">${esc(s.n)}</h3><p class="wkmeta" style="justify-content:center"><span>מאת דניאל רימון</span></p>
-  <nav class="pjtabs wkft" aria-label="גרסה"><a class="btn ${mode === "book" ? "fire" : "ghost"}" href="#works/stories/${s.id}/book">📖 הספר</a><a class="btn ${mode === "comic" ? "fire" : "ghost"}" href="#works/stories/${s.id}/comic">💬 הקומיקס</a></nav>
+  mode = mode === "comic" && s.comic ? "comic" : "book";
+  return `<article class="card wkpage wkread"><a class="wkback" href="#works/stories">→ לכל הסיפורים</a><h3 class="wkst">${esc(s.n)}</h3><p class="wkmeta" style="justify-content:center"><span>מאת דניאל רימון</span>${s.sub ? `<span>${esc(s.sub)}</span>` : ""}</p>
+  ${s.comic ? `<nav class="pjtabs wkft" aria-label="גרסה"><a class="btn ${mode === "book" ? "fire" : "ghost"}" href="#works/stories/${s.id}/book">📖 הספר</a><a class="btn ${mode === "comic" ? "fire" : "ghost"}" href="#works/stories/${s.id}/comic">💬 הקומיקס</a></nav>` : ""}
   <div class="fbk" id="fbk" data-story="${s.id}" data-mode="${mode}"><div class="fbstage"><div class="fbbook" id="fbbook"></div></div>
    <div class="fbctl"><button type="button" class="btn ghost" data-fb="prev" aria-label="העמוד הקודם">→ הקודם</button><span id="fbpos" aria-live="polite"></span><button type="button" class="btn fire" data-fb="next" aria-label="העמוד הבא">הבא ←</button></div>
    <p class="note fbhint">אפשר לדפדף בלחיצה על העמוד, בחיצים במקלדת או בהחלקה באצבע.</p></div></article>`;
@@ -86,17 +94,21 @@ function R_works() {
 /* ---------- ספר מדפדף ---------- */
 const PW = 450, PH = 600;
 let FB = null;
-const storyText = async s => { if (s.text) return s.text; const r = await fetch("works_control.json?v=3"); s.text = await r.json(); return s.text; };
+const storyText = async s => { if (s.text) return s.text; const r = await fetch(s.file); s.text = await r.json(); return s.text; };
 
 /* עימוד הטקסט לעמודים בגודל קבוע */
 const em = t => esc(t).replace(/\*([^*\s]+)\*/g, "<em>$1</em>");   /* מילים בנטוי: *מילה* */
-function paginate(P, imgs) {
+function paginate(P, imgs, pics, brk) {
   const m = document.createElement("div"); m.className = "fbpage fbtext fbmeasure"; m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${PW}px;height:${PH}px`;
   m.innerHTML = `<div class="fbin"></div>`; document.body.appendChild(m); const box = m.firstChild;
   const pages = []; let cur = []; let pend = [];
+  /* pics: איור ברוחב העמוד בראש העמוד הבא, והטקסט ממשיך מתחתיו */
+  const q = []; let pic = null; const top = () => { pic = q.shift() || null; m.classList.toggle("haspic", !!pic); };
+  if (pics && pics[-1]) { q.push(pics[-1]); top(); }
   const fits = () => box.scrollHeight <= box.clientHeight;
-  const flush = () => { if (cur.length) pages.push({ t: "text", h: cur.join("") }); cur = []; box.innerHTML = ""; while (pend.length) pages.push({ t: "img", src: pend.shift() }); };
+  const flush = () => { if (cur.length) pages.push({ t: "text", h: cur.join(""), pic }); cur = []; top(); box.innerHTML = ""; while (pend.length) pages.push({ t: "img", src: pend.shift() }); };
   P.forEach((p, i) => {
+    if (brk && i === brk) flush();
     const cls = p.length < 40 && !/^"/.test(p) ? ' class="fbshort"' : "";
     const html = `<p${cls}>${em(p)}</p>`; box.insertAdjacentHTML("beforeend", html);
     if (fits()) cur.push(html);
@@ -104,27 +116,28 @@ function paginate(P, imgs) {
       for (let k = w.length - 1; k > 0; k--) { box.insertAdjacentHTML("beforeend", `<p class="fbcont">${em(w.slice(0, k).join(" "))}</p>`); if (fits()) { lo = k; box.lastChild.remove(); break; } box.lastChild.remove(); }
       if (lo) { cur.push(`<p class="fbcont">${em(w.slice(0, lo).join(" "))}</p>`); flush(); const rest = `<p class="fbrest">${em(w.slice(lo).join(" "))}</p>`; box.insertAdjacentHTML("beforeend", rest); cur.push(rest); }
       else { flush(); box.insertAdjacentHTML("beforeend", html); cur.push(html); } }
-    if (imgs[i]) pend.push(imgs[i]);
+    if (imgs && imgs[i]) pend.push(imgs[i]); if (pics && pics[i]) q.push(pics[i]);
   });
-  flush(); m.remove(); return pages;
+  flush(); while (pic) { pages.push({ t: "text", h: "", pic }); top(); } m.remove(); return pages;
 }
 
 async function buildPages(s, mode) {
   if (mode === "comic") return [{ t: "comic", src: s.comic[0], cover: 1 }, ...s.comic.slice(1).map(src => ({ t: "comic", src })), { t: "end" }];
   const P = await storyText(s); try { await document.fonts.ready; } catch (e) {}
-  const body = paginate(P, { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" });
-  return [{ t: "cover", src: s.bookCover || s.cover, n: s.n }, { t: "title", n: s.n }, ...body, { t: "end" }];
+  const body = paginate(P, s.imgs, s.pics, s.brk);
+  return [{ t: "cover", src: s.bookCover || s.cover, n: s.n, s }, { t: "title", n: s.n, s }, ...body, { t: "end" }];
 }
 
 const pageHtml = (p, i, total) => {
   if (!p) return `<div class="fbpage fbblank"></div>`;
   const num = i > 1 && p.t === "text" ? `<span class="fbnum">${i}</span>` : "";
-  if (p.t === "cover") return `<div class="fbpage fbcover"><img src="${p.src}" alt="" draggable="false"><div class="fbct"><h4>${esc(p.n)}</h4><span>מאת דניאל רימון</span></div></div>`;
-  if (p.t === "title") return `<div class="fbpage fbtitle"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>לכל מי שפעם ניסה להיות מושלם,<br>וגילה שהקסם נמצא דווקא בבלגן.</p><div class="fbcred"><span>הגהה: מיקי מלץ</span><b class="fblogo" role="img" aria-label="הלוגו של קהילת אורות הצפון">\uE027</b></div></div></div>`;
-  if (p.t === "text") return `<div class="fbpage fbtext"><div class="fbhead">הכול בשליטה!</div><div class="fbin">${p.h}</div>${num}</div>`;
+  if (p.t === "cover") return `<div class="fbpage fbcover${p.s.long ? " long" : ""}"><img src="${p.src}" alt="" draggable="false"><div class="fbct"><h4>${esc(p.n)}</h4><span>מאת דניאל רימון</span></div></div>`;
+  if (p.t === "title") return `<div class="fbpage fbtitle${p.s.long ? " long" : ""}"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>${p.s.dedic || esc(p.s.sub || "")}</p>${p.s.credit ? `<div class="fbcred"><span>${esc(p.s.credit)}</span><b class="fblogo" role="img" aria-label="הלוגו של קהילת אורות הצפון">\uE027</b></div>` : ""}</div></div>`;
+  if (p.t === "text") return `<div class="fbpage fbtext${p.pic ? " haspic" : ""}">${p.pic ? `<img class="fbpic" src="img/works/${p.pic[0]}.jpg" alt="${esc(p.pic[1])}" draggable="false">` : `<div class="fbhead">${esc(FB.s.n)}</div>`}<div class="fbin">${p.h}</div>${num}</div>`;
   if (p.t === "img") return `<div class="fbpage fbimg"><img src="${p.src}" alt="איור מתוך הסיפור" loading="lazy" draggable="false"></div>`;
   if (p.t === "comic") return `<div class="fbpage fbcomic"><img src="${p.src}" alt="עמוד ${i + 1} בקומיקס" ${i > 2 ? 'loading="lazy"' : ""} draggable="false"></div>`;
-  return `<div class="fbpage fbend"><div><h4>סוף</h4><p>אהבתם את הסיפור?<br>ספרו לנו מה חשבתם.</p><a class="btn fire" href="#contact">לכתוב לדניאל</a><a class="btn ghost" href="#works/stories/control/${FB && FB.mode === "comic" ? "book" : "comic"}">${FB && FB.mode === "comic" ? "📖 לקריאה בגרסת הספר" : "💬 לגרסת הקומיקס"}</a>${FB && FB.mode === "comic" ? "" : `<p class="fbsrc">מתוך אנתולוגיה של אורות הצפון<br>לחגיגות שנתיים להיווסדה<br><span>הגהה: מיקי מלץ</span></p>`}</div></div>`;
+  const st = FB.s, cm = FB.mode === "comic";
+  return `<div class="fbpage fbend"><div><h4>סוף</h4><p>אהבתם את הסיפור?<br>ספרו לנו מה חשבתם.</p><a class="btn fire" href="#contact">לכתוב לדניאל</a>${st.comic ? `<a class="btn ghost" href="#works/stories/${st.id}/${cm ? "book" : "comic"}">${cm ? "📖 לקריאה בגרסת הספר" : "💬 לגרסת הקומיקס"}</a>` : ""}<a class="btn ghost" href="#works/stories/${st.other[0]}/book">${esc(st.other[1])}</a>${!cm && st.src ? `<p class="fbsrc">${st.src}</p>` : ""}</div></div>`;
 };
 
 const single = () => innerWidth < 820;
@@ -138,13 +151,13 @@ function fbRender() {
   fbScale(); fbPos();
 }
 function fbPos() { const P = FB.pages, sg = single(), pos = $("#fbpos"); if (!pos) return;
-  const last = sg ? P.length - 1 : Math.ceil(P.length / 2);
+  const last = sg ? P.length - 1 : Math.floor(P.length / 2);
   const at = sg ? FB.i : FB.leaf;
-  pos.textContent = sg ? `עמוד ${FB.i + 1} מתוך ${P.length}` : FB.leaf === 0 ? "כריכה" : `עמודים ${2 * FB.leaf - 1}–${Math.min(2 * FB.leaf, P.length)} מתוך ${P.length}`;
+  pos.textContent = sg ? `עמוד ${FB.i + 1} מתוך ${P.length}` : FB.leaf === 0 ? "כריכה" : 2 * FB.leaf - 1 >= P.length - 1 ? `עמוד ${P.length - 1} מתוך ${P.length - 1}` : `עמודים ${2 * FB.leaf - 1}–${2 * FB.leaf} מתוך ${P.length - 1}`;
   document.querySelectorAll("[data-fb=prev]").forEach(b => b.disabled = at <= 0);
   document.querySelectorAll("[data-fb=next]").forEach(b => b.disabled = at >= last);
   $("#fbbook").classList.toggle("closed", !sg && FB.leaf === 0);
-  $("#fbbook").classList.toggle("ended", !sg && FB.leaf >= last); fbScale();
+  $("#fbbook").classList.toggle("ended", !sg && FB.leaf >= Math.ceil(P.length / 2)); fbScale();
 }
 function fbScale() { const st = document.querySelector(".fbstage"), el = $("#fbbook"); if (!st || !el) return;
   const w = single() ? PW : PW * 2, avail = Math.min(st.clientWidth, innerWidth - 24), hAvail = Math.max(320, innerHeight - (single() ? 200 : 250));
@@ -152,7 +165,7 @@ function fbScale() { const st = document.querySelector(".fbstage"), el = $("#fbb
 function fbGo(d) { if (!FB || FB.busy) return; const P = FB.pages;
   if (single()) { const ni = FB.i + d; if (ni < 0 || ni >= P.length) return; const lf = document.querySelector(".fbleaf1"); FB.busy = 1;
     lf.classList.add(d > 0 ? "outn" : "outp"); setTimeout(() => { FB.i = ni; fbRender(); const l2 = document.querySelector(".fbleaf1"); l2.classList.add(d > 0 ? "inn" : "inp"); requestAnimationFrame(() => requestAnimationFrame(() => l2.classList.remove("inn", "inp"))); FB.busy = 0; }, 260); return; }
-  const n = Math.ceil(P.length / 2), nl = FB.leaf + d; if (nl < 0 || nl > n) return;
+  const n = Math.ceil(P.length / 2), nl = FB.leaf + d; if (nl < 0 || nl > Math.floor(P.length / 2)) return;
   const k = d > 0 ? FB.leaf : FB.leaf - 1, leaf = document.querySelector(`.fbleaf[data-k="${k}"]`); FB.busy = 1;
   leaf.style.zIndex = 100; leaf.classList.toggle("flip", d > 0); FB.leaf = nl; FB.i = Math.max(0, 2 * nl - 1);
   setTimeout(() => { leaf.style.zIndex = d > 0 ? k + 1 : n - k; FB.busy = 0; }, 720); fbPos(); }
@@ -160,7 +173,7 @@ function fbGo(d) { if (!FB || FB.busy) return; const P = FB.pages;
 async function fbInit() {
   const box = $("#fbk"); if (!box) return; const s = STORIES.find(x => x.id === box.dataset.story), mode = box.dataset.mode;
   const key = s.id + mode;
-  if (!FB || FB.key !== key) { $("#fbbook").innerHTML = `<p class="fbload">טוען את הספר…</p>`; FB = { key, mode, pages: await buildPages(s, mode), i: 0, leaf: 0 }; }
+  if (!FB || FB.key !== key) { $("#fbbook").innerHTML = `<p class="fbload">טוען את הספר…</p>`; FB = { key, mode, s, pages: await buildPages(s, mode), i: 0, leaf: 0 }; }
   if (!$("#fbbook")) return; fbRender();
   setTimeout(() => { const t = $(".wkread .wkft"); if (t) scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" }); }, 80);
 }
