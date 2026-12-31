@@ -38,7 +38,7 @@ const STORIES = [
    tag: "הלחש הכי פשוט בספר של אמא אמור לסדר את החדר בתוך דקה. אז למה הגרביים מסרבות להתקפל, החולצות רוקדות ולס, ונוגה נשארת עם בלגן גדול עוד יותר?",
    brk: 71, other: ["control", "📖 לסיפור הראשון: הכול בשליטה!"],
    file: "works_pillow.json?v=1", text: null,
-   pics: { "-1": ["pillow_1", "נוגה כועסת על גרב מפוספסת שיושבת על כיסא ומצביעה"], 5: ["pillow_2", "פיקסל החתול מציץ מתחת למגבת"], 6: ["pillow_3", "בגדים מרחפים בחדר של נוגה"], 12: ["pillow_4", "דוד זיגזג והמאוורר שפולט ספגטי וקוביות קרח"], 18: ["pillow_5", "סבתא אגוזיה מחזיקה תות מעל סיר מבעבע, ופיקסל מושיט כפה"], 35: ["pillow_6", "סבתא מספרת על שוק הלילה, ודרקון קטן עף מעל הדוכנים"], 62: ["pillow_7", "נוגה בעיניים עצומות, וגלי קסם סביבה"], 70: ["pillow_8", "נוגה ופיקסל ישנים על הכרית"] } }
+   pics: { 2: ["pillow_1", "נוגה כועסת על גרב מפוספסת שיושבת על כיסא ומצביעה"], 5: ["pillow_2", "פיקסל החתול מציץ מתחת למגבת"], 16: ["pillow_3", "הבגדים עפים בקסם אל הארון בחדר של נוגה"], 6: ["pillow_4", "דוד זיגזג והמאוורר שפולט ספגטי וקוביות קרח"], 8: ["pillow_5", "סבתא אגוזיה מחזיקה תות מעל סיר מבעבע, ופיקסל מושיט כפה"], 11: ["pillow_6", "סבתא מספרת על שוק הלילה, ודרקון קטן עף מעל הדוכנים"], 3: ["pillow_7", "נוגה בעיניים עצומות מעל ספר הלחשים הפתוח, וגלי קסם סביבה"], brk: ["pillow_8", "נוגה ופיקסל ישנים על הכרית"] } }
 ];
 
 /* ---------- ניתוב פנימי ---------- */
@@ -102,23 +102,27 @@ function paginate(P, imgs, pics, brk) {
   const m = document.createElement("div"); m.className = "fbpage fbtext fbmeasure"; m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${PW}px;height:${PH}px`;
   m.innerHTML = `<div class="fbin"></div>`; document.body.appendChild(m); const box = m.firstChild;
   const pages = []; let cur = []; let pend = [];
-  /* pics: איור ברוחב העמוד בראש העמוד הבא, והטקסט ממשיך מתחתיו */
-  const q = []; let pic = null; const top = () => { pic = q.shift() || null; m.classList.toggle("haspic", !!pic); };
-  if (pics && pics[-1]) { q.push(pics[-1]); top(); }
+  /* pics: איור ברוחב העמוד בראש העמוד, לפי מספר העמוד המודפס; brk: פסקה שפותחת עמוד חדש עם האיור pics.brk */
+  let pic = null; const top = p => { pic = p || (pics && pics[pages.length + 2]) || null; m.classList.toggle("haspic", !!pic); }; top();
   const fits = () => box.scrollHeight <= box.clientHeight;
   const flush = () => { if (cur.length) pages.push({ t: "text", h: cur.join(""), pic }); cur = []; top(); box.innerHTML = ""; while (pend.length) pages.push({ t: "img", src: pend.shift() }); };
   P.forEach((p, i) => {
-    if (brk && i === brk) flush();
+    if (brk && i === brk) { flush(); top(pics.brk); }
     const cls = p.length < 40 && !/^"/.test(p) ? ' class="fbshort"' : "";
     const html = `<p${cls}>${em(p)}</p>`; box.insertAdjacentHTML("beforeend", html);
     if (fits()) cur.push(html);
-    else { box.lastChild.remove(); const w = p.split(" "); let lo = 0;
-      for (let k = w.length - 1; k > 0; k--) { box.insertAdjacentHTML("beforeend", `<p class="fbcont">${em(w.slice(0, k).join(" "))}</p>`); if (fits()) { lo = k; box.lastChild.remove(); break; } box.lastChild.remove(); }
-      if (lo) { cur.push(`<p class="fbcont">${em(w.slice(0, lo).join(" "))}</p>`); flush(); const rest = `<p class="fbrest">${em(w.slice(lo).join(" "))}</p>`; box.insertAdjacentHTML("beforeend", rest); cur.push(rest); }
-      else { flush(); box.insertAdjacentHTML("beforeend", html); cur.push(html); } }
-    if (imgs && imgs[i]) pend.push(imgs[i]); if (pics && pics[i]) q.push(pics[i]);
+    else { box.lastChild.remove(); let w = p.split(" "), first = true, guard = 0;
+      /* פסקה ארוכה מתחלקת לכמה עמודים שצריך */
+      while (w.length && guard++ < 50) {
+        const c = first ? "" : " fbrest", put = n => `<p class="fbcont${c}">${em(w.slice(0, n).join(" "))}</p>`;
+        let k = w.length;
+        for (; k > 0; k--) { box.insertAdjacentHTML("beforeend", put(k)); const ok = fits(); box.lastChild.remove(); if (ok) break; }
+        if (k === w.length) { const h = first ? html : `<p class="fbrest">${em(w.join(" "))}</p>`; box.insertAdjacentHTML("beforeend", h); cur.push(h); break; }
+        if (k) { cur.push(put(k)); w = w.slice(k); first = false; }
+        flush(); } }
+    if (imgs && imgs[i]) pend.push(imgs[i]);
   });
-  flush(); while (pic) { pages.push({ t: "text", h: "", pic }); top(); } m.remove(); return pages;
+  flush(); m.remove(); return pages;
 }
 
 async function buildPages(s, mode) {
