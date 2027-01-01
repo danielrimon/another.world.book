@@ -33,12 +33,13 @@ const STORIES = [
    credit: "הגהה: מיקי מלץ", logo: 1, dedic: "לכל מי שפעם ניסה להיות מושלם,<br>וגילה שהקסם נמצא דווקא בבלגן.",
    src: "מתוך אנתולוגיה של אורות הצפון<br>לחגיגות שנתיים להיווסדה<br><span>הגהה: מיקי מלץ</span>", other: ["pillow", "✨ לסיפור ההמשך"],
    file: "works_control.json?v=3", imgs: { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" }, text: null },
- { id: "pillow", n: "הקסם שמתחת לכרית", cover: "img/works/pillow_1.jpg?v=2", bookCover: "img/works/pillow_cover.jpg", age: "לילדים ולכל המשפחה", long: 1,
+ { id: "pillow", n: "הקסם שמתחת לכרית", cover: "img/works/pillow_1.jpg?v=4", bookCover: "img/works/pillow_cover.jpg", age: "לילדים ולכל המשפחה", long: 1,
    sub: "סיפור המשך ל\"הכול בשליטה!\"",
    tag: "הלחש הכי פשוט בספר של אמא אמור לסדר את החדר בתוך דקה. אז למה הגרביים מסרבות להתקפל, החולצות רוקדות ולס, ונוגה נשארת עם בלגן גדול עוד יותר?",
    other: ["control", "📖 לסיפור הראשון: הכול בשליטה!"],
    file: "works_pillow.json?v=1", text: null,
-   pics: { 2: ["pillow_1", "נוגה כועסת על גרב מפוספסת שיושבת על כיסא ומצביעה"], 6: ["pillow_2", "סבתא אגוזיה מניפה תות נוצץ מעל סיר מבעבע, ונוגה ופיקסל מביטים בפליאה"], 7: ["pillow_3", "פיקסל יורק את התות, ונוגה, סבתא ודוד זיגזג נדהמים"], 10: ["pillow_4", "סבתא מספרת על שוק הלילה, וכולם מקשיבים מרותקים"] } }
+   pics: { 2: ["pillow_1", "נוגה כועסת על גרב מפוספסת שיושבת על כיסא ומצביעה"], 6: ["pillow_2", "סבתא אגוזיה מניפה תות נוצץ מעל סיר מבעבע, ונוגה ופיקסל מביטים בפליאה"], 7: ["pillow_3", "פיקסל יורק את התות, ונוגה, סבתא ודוד זיגזג נדהמים"], 10: ["pillow_4", "סבתא מספרת על שוק הלילה, וכולם מקשיבים מרותקים"],
+    11: ["pillow_5", "סבא וסבתא הצעירים בשוק הלילה, ודרקון כיס מעיף צנצנות וארגזים"], 12: ["pillow_6", "סבא וסבתא הצעירים על אבני הרחוב, והמכחול שבור לשניים"], 13: ["pillow_7", "סבתא מנסה לאחות את המכחול השבור בקסם"] } }
 ];
 
 /* ---------- ניתוב פנימי ---------- */
@@ -114,10 +115,10 @@ function paginate(P, imgs, pics, brk) {
     else { box.lastChild.remove(); let w = p.split(" "), first = true, guard = 0;
       /* פסקה ארוכה מתחלקת לכמה עמודים שצריך */
       while (w.length && guard++ < 50) {
-        const c = first ? "" : " fbrest", put = n => `<p class="fbcont${c}">${em(w.slice(0, n).join(" "))}</p>`;
-        let k = w.length;
+        const full = first ? html : `<p class="fbrest">${em(w.join(" "))}</p>`, put = n => `<p class="fbcont${first ? "" : " fbrest"}">${em(w.slice(0, n).join(" "))}</p>`;
+        box.insertAdjacentHTML("beforeend", full); if (fits()) { cur.push(full); break; } box.lastChild.remove();
+        let k = first && cls ? 0 : w.length - 1;   /* שורה קצרה במרכז לא נחתכת באמצע */
         for (; k > 0; k--) { box.insertAdjacentHTML("beforeend", put(k)); const ok = fits(); box.lastChild.remove(); if (ok) break; }
-        if (k === w.length) { const h = first ? html : `<p class="fbrest">${em(w.join(" "))}</p>`; box.insertAdjacentHTML("beforeend", h); cur.push(h); break; }
         if (k) { cur.push(put(k)); w = w.slice(k); first = false; }
         flush(); } }
     if (imgs && imgs[i]) pend.push(imgs[i]);
@@ -138,7 +139,7 @@ const pageHtml = (p, i, total) => {
   const num = i > 1 && p.t === "text" ? `<span class="fbnum">${i}</span>` : "";
   if (p.t === "cover") return `<div class="fbpage fbcover${p.s.long ? " long" : ""}"><img src="${p.src}" alt="" draggable="false"><div class="fbct"><h4>${esc(p.n)}</h4><span>מאת דניאל רימון</span></div></div>`;
   if (p.t === "title") return `<div class="fbpage fbtitle${p.s.long ? " long" : ""}"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>${p.s.dedic || esc(p.s.sub || "")}</p>${p.s.credit ? `<div class="fbcred"><span>${esc(p.s.credit)}</span><b class="fblogo" role="img" aria-label="הלוגו של קהילת אורות הצפון">\uE027</b></div>` : ""}</div></div>`;
-  if (p.t === "text") return `<div class="fbpage fbtext${p.pic ? " haspic" : ""}">${p.pic ? `<img class="fbpic" src="img/works/${p.pic[0]}.jpg?v=2" alt="${esc(p.pic[1])}" draggable="false">` : `<div class="fbhead">${esc(FB.s.n)}</div>`}<div class="fbin">${p.h}</div>${num}</div>`;
+  if (p.t === "text") return `<div class="fbpage fbtext${p.pic ? " haspic" : ""}">${p.pic ? `<img class="fbpic" src="img/works/${p.pic[0]}.jpg?v=4" alt="${esc(p.pic[1])}" draggable="false">` : `<div class="fbhead">${esc(FB.s.n)}</div>`}<div class="fbin">${p.h}</div>${num}</div>`;
   if (p.t === "img") return `<div class="fbpage fbimg"><img src="${p.src}" alt="איור מתוך הסיפור" loading="lazy" draggable="false"></div>`;
   if (p.t === "comic") return `<div class="fbpage fbcomic"><img src="${p.src}" alt="עמוד ${i + 1} בקומיקס" ${i > 2 ? 'loading="lazy"' : ""} draggable="false"></div>`;
   const st = FB.s, cm = FB.mode === "comic";
