@@ -1217,3 +1217,12 @@ body.qnoscroll{overflow:hidden}
 .fbcover.long h4{font-size:50px;line-height:1.05}.fbtitle.long h4{font-size:46px;line-height:1.1}
 .fbcover.long .fbct{bottom:auto;top:0;padding:30px 20px 110px;background:linear-gradient(180deg,rgba(25,14,40,.9),rgba(25,14,40,.62) 55%,rgba(25,14,40,0))}
 .wkproj .wkseq{margin:6px 0;font-weight:700;color:var(--gold,#ffd78a);font-size:15px}
+/* תגיות גיל וז'אנר, ועיצוב לסיפורים האפלים */
+.wkproj .wkchips{flex:none;align-items:center;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.wkchips span,.wkmeta .wkage,.wkmeta .wkgen{border:1px solid;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600;line-height:1.6}
+.wkchips .wkage,.wkmeta .wkage{color:#ffd78a;border-color:#8d7038;background:rgba(232,194,122,.1)}.wkchips .wkgen,.wkmeta .wkgen{color:#d9c2f5;border-color:#6d5590;background:rgba(150,110,210,.14)}
+@media(min-width:1000px){.wkst3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wkst3 .wkbtns{margin-top:auto}
+.fbpage.tall .fbpic{height:337px}.fbtext.haspic.tall .fbin{top:354px;bottom:44px}
+.fbin p.fbsep{text-indent:0;text-align:center;color:#9a7b4f;margin:4px 0}
+.fbcover.full{background:#050506}.fbcover.full img{object-fit:contain}
+.fbdark .fbtitle h4,.fbdark .fbend h4{font-family:"Frank Ruhl Libre",serif;font-weight:700;color:#5c1414}.fbdark .fbtitle i{color:#7d2222}.fbdark .fbend .btn.ghost{color:#5c1414;border-color:#b98a8a}

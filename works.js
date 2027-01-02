@@ -27,20 +27,26 @@ const FILMS = [
 ];
 
 const STORIES = [
- { id: "control", n: "הכול בשליטה!", cover: "img/works/control_i2.jpg", bookCover: "img/works/control_i3.jpg", age: "לילדים ולכל המשפחה",
+ { id: "control", n: "הכול בשליטה!", cover: "img/works/control_i2.jpg", bookCover: "img/works/control_i3.jpg", age: "לילדים ולנוער צעיר", genre: "פנטזיה",
    tag: "ביום ההולדת השתים־עשרה שלה נוגה אמורה לקבל את הכוחות הקסומים שלה. היא בטוחה שהכול יעבוד כמו שעון. מה כבר עלול לקרות?",
    comic: [1, 2, 3, 4, 5, 6, 7].map(i => `img/works/control_c${i}.jpg${i === 3 ? "?v=3" : ""}`),
    credit: "הגהה: מיקי מלץ", logo: 1, dedic: "לכל מי שפעם ניסה להיות מושלם,<br>וגילה שהקסם נמצא דווקא בבלגן.",
    src: "מתוך אנתולוגיה של אורות הצפון<br>לחגיגות שנתיים להיווסדה<br><span>הגהה: מיקי מלץ</span>", other: ["pillow", "✨ לסיפור ההמשך"],
    file: "works_control.json?v=3", imgs: { 1: "img/works/control_i2.jpg", 26: "img/works/control_i3.jpg", 49: "img/works/control_i1.jpg" }, text: null },
- { id: "pillow", n: "הקסם שמתחת לכרית", cover: "img/works/pillow_1.jpg?v=4", bookCover: "img/works/pillow_cover.jpg", age: "לילדים ולכל המשפחה", long: 1,
+ { id: "pillow", n: "הקסם שמתחת לכרית", cover: "img/works/pillow_1.jpg?v=5", bookCover: "img/works/pillow_cover.jpg", age: "לילדים ולנוער צעיר", genre: "פנטזיה", long: 1,
    sub: "סיפור המשך ל\"הכול בשליטה!\"",
    tag: "הלחש הכי פשוט בספר של אמא אמור לסדר את החדר בתוך דקה. אז למה הגרביים מסרבות להתקפל, החולצות רוקדות ולס, ונוגה נשארת עם בלגן גדול עוד יותר?",
    other: ["control", "📖 לסיפור הראשון: הכול בשליטה!"],
    file: "works_pillow.json?v=1", text: null,
    pics: { 2: ["pillow_1", "נוגה כועסת על גרב מפוספסת שיושבת על כיסא ומצביעה"], 6: ["pillow_2", "סבתא אגוזיה מניפה תות נוצץ מעל סיר מבעבע, ונוגה ופיקסל מביטים בפליאה"], 7: ["pillow_3", "פיקסל יורק את התות, ונוגה, סבתא ודוד זיגזג נדהמים"], 10: ["pillow_4", "סבתא מספרת על שוק הלילה, וכולם מקשיבים מרותקים"],
-    11: ["pillow_5", "סבא וסבתא הצעירים בשוק הלילה, ודרקון כיס מעיף צנצנות וארגזים"], 12: ["pillow_6", "סבא וסבתא הצעירים על אבני הרחוב, והמכחול שבור לשניים"], 13: ["pillow_7", "סבתא מנסה לאחות את המכחול השבור בקסם"] } }
+    11: ["pillow_5", "סבא וסבתא הצעירים בשוק הלילה, ודרקון כיס מעיף צנצנות וארגזים"], 12: ["pillow_6", "סבא וסבתא הצעירים על אבני הרחוב, והמכחול שבור לשניים"], 13: ["pillow_7", "סבתא מנסה לאחות את המכחול השבור בקסם"],
+    17: ["pillow_8", "הבגדים עפים בקסם אל הארון בחדר של נוגה"], brk: ["pillow_9", "נוגה ופיקסל ישנים על הכרית"] }, brk: 71 },
+ { id: "fate", n: "יד הגורל", cover: "img/works/fate_1.jpg", bookCover: "img/works/fate_cover.jpg", fullCover: 1, age: "לנוער בוגר ולמבוגרים", genre: "פנטזיה אפלה", theme: "dark", plain: 1,
+   tag: "הוא מעולם לא איחר לעבודתו. השמות נצרבים על כף ידו, הוא קוצר את הנשמות וחוזר הביתה אל האישה שהוא אוהב. היא לא יודעת מי הוא באמת, והוא כבר רוצה לפרוש. אבל אי אפשר לרמות את הגורל.",
+   file: "works_fate.json?v=1", text: null,
+   pics: { 2: ["fate_1", "גבר בעל כנפיים שחורות מציץ מעבר לעיתון באישה שחוצה את הרחוב בלילה", "tall"], 7: ["fate_2", "המוות עומד מול הגורל, שיושב על ספסל בבית הקברות", "tall"] } }
 ];
+const chips = s => `<p class="wkchips"><span class="wkage">👤 ${esc(s.age)}</span><span class="wkgen">${esc(s.genre)}</span></p>`;
 
 /* ---------- ניתוב פנימי ---------- */
 const parts = () => location.hash.slice(1).split("/");
@@ -71,14 +77,14 @@ function filmPage(f, t) {
   return `<article class="card wkpage"><a class="wkback" href="#works/films">→ לכל הסרטים</a><div class="wkph"><img src="${thumb(f.yt)}" alt="" loading="lazy"><div><h3>${esc(f.n)}</h3><p class="wkmeta"><span>${f.year}</span><span>${esc(f.genre)}</span><span>${esc(f.len)}</span><span>התפקיד שלי: ${esc(f.role)}</span></p><p>${esc(f.tag)}</p></div></div>${nav}<div class="wkbody" role="tabpanel">${body}</div></article>`;
 }
 
-const storyCard = s => `<div class="card proj wkproj"><a class="wkpthumb" href="#works/stories/${s.id}/book" aria-label="${esc(s.n)} – לקריאה"><img src="${s.cover}" alt="איור מתוך ${esc(s.n)}" loading="lazy"></a><h4>${esc(s.n)}</h4><small class="projsub">סיפור קצר · ${esc(s.age)} · ${s.comic ? "ספר מאויר וקומיקס" : "ספר מאויר"}</small>${s.sub ? `<p class="wkseq">${esc(s.sub)}</p>` : ""}<p>${esc(s.tag)}</p>
+const storyCard = s => `<div class="card proj wkproj"><a class="wkpthumb" href="#works/stories/${s.id}/book" aria-label="${esc(s.n)} – לקריאה"><img src="${s.cover}" alt="איור מתוך ${esc(s.n)}" loading="lazy"></a><h4>${esc(s.n)}</h4><small class="projsub">סיפור קצר · ${s.comic ? "ספר מאויר וקומיקס" : "ספר מאויר"}</small>${chips(s)}${s.sub ? `<p class="wkseq">${esc(s.sub)}</p>` : ""}<p>${esc(s.tag)}</p>
  <p class="projrole"><b>התפקיד שלי:</b> כתיבה${s.credit ? " · <b>הגהה:</b> מיקי מלץ" : ""}</p><div class="wkbtns"><a class="btn fire" href="#works/stories/${s.id}/book">📖 קריאה בספר</a>${s.comic ? `<a class="btn ghost" href="#works/stories/${s.id}/comic">💬 גרסת קומיקס</a>` : ""}</div></div>`;
 
 function storyPage(s, mode) {
   mode = mode === "comic" && s.comic ? "comic" : "book";
-  return `<article class="card wkpage wkread"><a class="wkback" href="#works/stories">→ לכל הסיפורים</a><h3 class="wkst">${esc(s.n)}</h3><p class="wkmeta" style="justify-content:center"><span>מאת דניאל רימון</span>${s.sub ? `<span>${esc(s.sub)}</span>` : ""}</p>
+  return `<article class="card wkpage wkread"><a class="wkback" href="#works/stories">→ לכל הסיפורים</a><h3 class="wkst">${esc(s.n)}</h3><p class="wkmeta" style="justify-content:center"><span>מאת דניאל רימון</span>${s.sub ? `<span>${esc(s.sub)}</span>` : ""}<span class="wkage">👤 ${esc(s.age)}</span><span class="wkgen">${esc(s.genre)}</span></p>
   ${s.comic ? `<nav class="pjtabs wkft" aria-label="גרסה"><a class="btn ${mode === "book" ? "fire" : "ghost"}" href="#works/stories/${s.id}/book">📖 הספר</a><a class="btn ${mode === "comic" ? "fire" : "ghost"}" href="#works/stories/${s.id}/comic">💬 הקומיקס</a></nav>` : ""}
-  <div class="fbk" id="fbk" data-story="${s.id}" data-mode="${mode}"><div class="fbstage"><div class="fbbook" id="fbbook"></div></div>
+  <div class="fbk${s.theme ? " fb" + s.theme : ""}" id="fbk" data-story="${s.id}" data-mode="${mode}"><div class="fbstage"><div class="fbbook" id="fbbook"></div></div>
    <div class="fbctl"><button type="button" class="btn ghost" data-fb="prev" aria-label="העמוד הקודם">→ הקודם</button><span id="fbpos" aria-live="polite"></span><button type="button" class="btn fire" data-fb="next" aria-label="העמוד הבא">הבא ←</button></div>
    <p class="note fbhint">אפשר לדפדף בלחיצה על העמוד, בחיצים במקלדת או בהחלקה באצבע.</p></div></article>`;
 }
@@ -88,7 +94,7 @@ function R_works() {
   const S = sec === "stories" ? "stories" : "films";
   let inner;
   if (S === "films") { const f = FILMS.find(x => x.id === id); inner = f ? filmPage(f, sub) : `<div class="projs wkprojs">${FILMS.map(filmCard).join("")}</div>`; }
-  else { const s = STORIES.find(x => x.id === id); inner = s ? storyPage(s, sub) : `<div class="projs wkprojs">${STORIES.map(storyCard).join("")}</div>`; if (s) setTimeout(fbInit, 0); }
+  else { const s = STORIES.find(x => x.id === id); inner = s ? storyPage(s, sub) : `<div class="projs wkprojs wkst3">${STORIES.map(storyCard).join("")}</div>`; if (s) setTimeout(fbInit, 0); }
   return head(tabs(S)) + inner + `</div></div>`;
 }
 
@@ -99,17 +105,18 @@ const storyText = async s => { if (s.text) return s.text; const r = await fetch(
 
 /* עימוד הטקסט לעמודים בגודל קבוע */
 const em = t => esc(t).replace(/\*([^*\s]+)\*/g, "<em>$1</em>");   /* מילים בנטוי: *מילה* */
-function paginate(P, imgs, pics, brk) {
+function paginate(P, imgs, pics, brk, plain) {
   const m = document.createElement("div"); m.className = "fbpage fbtext fbmeasure"; m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;width:${PW}px;height:${PH}px`;
   m.innerHTML = `<div class="fbin"></div>`; document.body.appendChild(m); const box = m.firstChild;
   const pages = []; let cur = []; let pend = [];
   /* pics: איור ברוחב העמוד בראש העמוד, לפי מספר העמוד המודפס; brk: פסקה שפותחת עמוד חדש עם האיור pics.brk */
-  let pic = null; const top = p => { pic = p || (pics && pics[pages.length + 2]) || null; m.classList.toggle("haspic", !!pic); }; top();
+  let pic = null; const top = p => { pic = p || (pics && pics[pages.length + 2]) || null; m.classList.toggle("haspic", !!pic); m.classList.toggle("tall", !!pic && pic[2] === "tall"); }; top();
   const fits = () => box.scrollHeight <= box.clientHeight;
   const flush = () => { if (cur.length) pages.push({ t: "text", h: cur.join(""), pic }); cur = []; top(); box.innerHTML = ""; while (pend.length) pages.push({ t: "img", src: pend.shift() }); };
   P.forEach((p, i) => {
     if (brk && i === brk) { flush(); top(pics.brk); }
-    const cls = p.length < 40 && !/^"/.test(p) ? ' class="fbshort"' : "";
+    if (p === "***") { if (!cur.length) return; const h = '<p class="fbsep">✦</p>'; box.insertAdjacentHTML("beforeend", h); if (fits()) cur.push(h); else flush(); return; }   /* מעבר בין סצנות */
+    const cls = !plain && p.length < 40 && !/^"/.test(p) ? ' class="fbshort"' : "";
     const html = `<p${cls}>${em(p)}</p>`; box.insertAdjacentHTML("beforeend", html);
     if (fits()) cur.push(html);
     else { box.lastChild.remove(); let w = p.split(" "), first = true, guard = 0;
@@ -130,20 +137,20 @@ async function buildPages(s, mode) {
   if (mode === "comic") return [{ t: "comic", src: s.comic[0], cover: 1 }, ...s.comic.slice(1).map(src => ({ t: "comic", src })), { t: "end" }];
   const P = await storyText(s); /* העימוד חייב את הגופן עצמו: טוענים אותו במפורש לפני המדידה */
   try { await Promise.race([Promise.all(['16.5px "Frank Ruhl Libre"', 'italic 16.5px "Frank Ruhl Libre"'].map(f => document.fonts.load(f, "אבגd1.,\"' " + P.join("").slice(0, 4000)))), new Promise(r => setTimeout(r, 5000))]); await document.fonts.ready; } catch (e) {}
-  const body = paginate(P, s.imgs, s.pics, s.brk);
+  const body = paginate(P, s.imgs, s.pics, s.brk, s.plain);
   return [{ t: "cover", src: s.bookCover || s.cover, n: s.n, s }, { t: "title", n: s.n, s }, ...body, { t: "end" }];
 }
 
 const pageHtml = (p, i, total) => {
   if (!p) return `<div class="fbpage fbblank"></div>`;
   const num = i > 1 && p.t === "text" ? `<span class="fbnum">${i}</span>` : "";
-  if (p.t === "cover") return `<div class="fbpage fbcover${p.s.long ? " long" : ""}"><img src="${p.src}" alt="" draggable="false"><div class="fbct"><h4>${esc(p.n)}</h4><span>מאת דניאל רימון</span></div></div>`;
-  if (p.t === "title") return `<div class="fbpage fbtitle${p.s.long ? " long" : ""}"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>${p.s.dedic || esc(p.s.sub || "")}</p>${p.s.credit ? `<div class="fbcred"><span>${esc(p.s.credit)}</span><b class="fblogo" role="img" aria-label="הלוגו של קהילת אורות הצפון">\uE027</b></div>` : ""}</div></div>`;
-  if (p.t === "text") return `<div class="fbpage fbtext${p.pic ? " haspic" : ""}">${p.pic ? `<img class="fbpic" src="img/works/${p.pic[0]}.jpg?v=4" alt="${esc(p.pic[1])}" draggable="false">` : `<div class="fbhead">${esc(FB.s.n)}</div>`}<div class="fbin">${p.h}</div>${num}</div>`;
+  if (p.t === "cover") return `<div class="fbpage fbcover${p.s.long ? " long" : ""}${p.s.fullCover ? " full" : ""}"><img src="${p.src}" alt="${p.s.fullCover ? `כריכת ${esc(p.n)}, מאת דניאל רימון` : ""}" draggable="false">${p.s.fullCover ? "" : `<div class="fbct"><h4>${esc(p.n)}</h4><span>מאת דניאל רימון</span></div>`}</div>`;
+  if (p.t === "title") return `<div class="fbpage fbtitle${p.s.long ? " long" : ""}"><div><small>סיפור מאת</small><span>דניאל רימון</span><h4>${esc(p.n)}</h4><i>✦ ✦ ✦</i><p>${p.s.dedic || esc(p.s.sub || p.s.genre)}</p>${p.s.credit ? `<div class="fbcred"><span>${esc(p.s.credit)}</span><b class="fblogo" role="img" aria-label="הלוגו של קהילת אורות הצפון">\uE027</b></div>` : ""}</div></div>`;
+  if (p.t === "text") return `<div class="fbpage fbtext${p.pic ? " haspic" + (p.pic[2] ? " " + p.pic[2] : "") : ""}">${p.pic ? `<img class="fbpic" src="img/works/${p.pic[0]}.jpg?v=5" alt="${esc(p.pic[1])}" draggable="false">` : `<div class="fbhead">${esc(FB.s.n)}</div>`}<div class="fbin">${p.h}</div>${num}</div>`;
   if (p.t === "img") return `<div class="fbpage fbimg"><img src="${p.src}" alt="איור מתוך הסיפור" loading="lazy" draggable="false"></div>`;
   if (p.t === "comic") return `<div class="fbpage fbcomic"><img src="${p.src}" alt="עמוד ${i + 1} בקומיקס" ${i > 2 ? 'loading="lazy"' : ""} draggable="false"></div>`;
   const st = FB.s, cm = FB.mode === "comic";
-  return `<div class="fbpage fbend"><div><h4>סוף</h4><p>אהבתם את הסיפור?<br>ספרו לנו מה חשבתם.</p><a class="btn fire" href="#contact">לכתוב לדניאל</a>${st.comic ? `<a class="btn ghost" href="#works/stories/${st.id}/${cm ? "book" : "comic"}">${cm ? "📖 לקריאה בגרסת הספר" : "💬 לגרסת הקומיקס"}</a>` : ""}<a class="btn ghost" href="#works/stories/${st.other[0]}/book">${esc(st.other[1])}</a>${!cm && st.src ? `<p class="fbsrc">${st.src}</p>` : ""}</div></div>`;
+  return `<div class="fbpage fbend"><div><h4>סוף</h4><p>אהבתם את הסיפור?<br>ספרו לנו מה חשבתם.</p><a class="btn fire" href="#contact">לכתוב לדניאל</a>${st.comic ? `<a class="btn ghost" href="#works/stories/${st.id}/${cm ? "book" : "comic"}">${cm ? "📖 לקריאה בגרסת הספר" : "💬 לגרסת הקומיקס"}</a>` : ""}${st.other ? `<a class="btn ghost" href="#works/stories/${st.other[0]}/book">${esc(st.other[1])}</a>` : `<a class="btn ghost" href="#works/stories">📚 לכל הסיפורים</a>`}${!cm && st.src ? `<p class="fbsrc">${st.src}</p>` : ""}</div></div>`;
 };
 
 const single = () => innerWidth < 820;
